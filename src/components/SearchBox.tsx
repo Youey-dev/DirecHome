@@ -153,9 +153,6 @@ export const SearchBox: React.FC<{
                   <span className="text-[16px] font-semibold text-slate-900">{s.label}</span>
                   <span className="text-[14px] text-slate-500"> · {s.detail}</span>
                 </span>
-                <span className={`flex-none text-[13px] tabular-nums ${s.count ? 'text-emerald-800 font-semibold' : 'text-slate-400'}`}>
-                  {s.count ? `${s.count} ${s.count === 1 ? 'home' : 'homes'}` : 'No homes yet'}
-                </span>
               </li>
             );
           })}

@@ -152,7 +152,7 @@ async function cityMeta(province: ProvincePage, slug: string): Promise<(PageMeta
       province.code,
     )}</h1><p style="max-width:1240px;margin:0 auto;padding:8px 16px"><a href="${esc(provincePath(province.slug))}">Selling in ${esc(
       province.name,
-    )}: what to know</a></p>${await listingLinksHtml(`${inCity.length} homes for sale by owner in ${name}`, inCity)}</main>${SITE_FOOTER}`,
+    )}: what to know</a></p>${await listingLinksHtml(`Homes for sale by owner in ${name}`, inCity)}</main>${SITE_FOOTER}`,
   };
 }
 

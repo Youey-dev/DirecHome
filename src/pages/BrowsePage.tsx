@@ -171,7 +171,7 @@ export const BrowsePage: React.FC<BrowsePageProps> = ({
       <div className="flex flex-col gap-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
           <h1 className="text-[28px] sm:text-[40px] leading-[1.1] font-semibold tracking-[-0.03em] text-slate-900">
-            <span className="tabular-nums">{filteredListings.length}</span> {filteredListings.length === 1 ? 'home' : 'homes'} for sale by owner {where}
+            Homes for sale by owner {where}
           </h1>
           {hasActiveFilters && (
             <button
