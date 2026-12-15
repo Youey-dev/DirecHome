@@ -108,12 +108,26 @@ async function listingLinksHtml(heading: string, rowsIn?: LinkRow[] | null): Pro
   return `<section style="max-width:1240px;margin:0 auto;padding:24px 16px"><h2>${esc(heading)}</h2><ul>${items}</ul></section>`;
 }
 
+/** A schema.org list of homes for sale, so search engines see which listings a page shows. */
+function listingItemList(name: string, rows: LinkRow[]): Record<string, unknown> {
+  return {
+    '@type': 'ItemList',
+    name,
+    numberOfItems: rows.length,
+    itemListElement: rows.map((r, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: `${SITE_URL}/listing/${r.id}`,
+      name: `${r.headline}, ${r.city}, ${r.province}`,
+    })),
+  };
+}
+
 /** Live listings in one province (only public ones come back to an anonymous read). */
 const provinceRows = (code: string) => readPublic<LinkRow[]>(`listings?status=eq.live&province=eq.${encodeURIComponent(code)}&${LINK_FIELDS}`);
 
 /** Links under a province page: its live listings, and its cities that have their own page. */
-async function provinceExtrasHtml(province: ProvincePage): Promise<string> {
-  const rows = await provinceRows(province.code);
+async function provinceExtrasHtml(province: ProvincePage, rows: LinkRow[] | null): Promise<string> {
   if (!rows || !rows.length) return '';
   const cities = countCities(rows).filter((c) => c.count >= CITY_PAGE_MIN_LISTINGS);
   const cityLinks = cities.length
@@ -147,6 +161,7 @@ async function cityMeta(province: ProvincePage, slug: string): Promise<(PageMeta
           { '@type': 'ListItem', position: 3, name, item: `${SITE_URL}${path}` },
         ],
       },
+      listingItemList(`Homes for sale by owner in ${name}, ${province.code}`, inCity),
     ],
     body: `${SIMPLE_HEADER}<main><h1 style="max-width:1240px;margin:0 auto;padding:24px 16px 0">Homes for sale by owner in ${esc(name)}, ${esc(
       province.code,
@@ -224,7 +239,44 @@ async function listingMeta(id: string): Promise<(PageMeta & { body?: string }) |
     '</main>',
     SITE_FOOTER,
   ].join('');
+  // What the page is about, for search engines: a home for sale by its owner, with its price and basics.
+  const pageUrl = `${SITE_URL}/listing/${id}`;
+  const homeType = /condo|apartment/i.test(l.property_type ?? '') ? 'Apartment' : 'House';
+  const jsonLd: Record<string, unknown>[] = [
+    {
+      '@type': 'RealEstateListing',
+      name: l.headline,
+      url: pageUrl,
+      description: shorten(l.description ?? '', 500),
+      ...(photos.length ? { image: photos.slice(0, 6).map((ph) => ph.url) } : {}),
+      offers: { '@type': 'Offer', price: Number(l.price), priceCurrency: 'CAD', availability: 'https://schema.org/InStock' },
+      about: {
+        '@type': homeType,
+        numberOfBedrooms: Number(l.bedrooms),
+        numberOfBathroomsTotal: Number(l.bathrooms),
+        ...(l.sqft ? { floorSize: { '@type': 'QuantitativeValue', value: Number(l.sqft), unitCode: 'FTK' } } : {}),
+        ...(l.year_built ? { yearBuilt: Number(l.year_built) } : {}),
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: l.city,
+          addressRegion: l.province,
+          addressCountry: 'CA',
+        },
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+        ...(province
+          ? [{ '@type': 'ListItem', position: 2, name: province.name, item: `${SITE_URL}${provincePath(province.slug)}` }]
+          : []),
+        { '@type': 'ListItem', position: province ? 3 : 2, name: shorten(l.headline, 70), item: pageUrl },
+      ],
+    },
+  ];
   return {
+    jsonLd,
     title: `${shorten(l.headline, 70)} · ${money(Number(l.price))} · OwnersMarket`,
     description: shorten(`${facts}. For sale by owner: message the owner to book a viewing. ${l.description}`, 200),
     image: photo?.url,
@@ -298,7 +350,9 @@ export default async (request: Request, context: { next: () => Promise<Response>
   const provinceMatch = path.match(PROVINCE_PATH_RE);
   const province = provinceMatch ? provinceBySlug(provinceMatch[1]) : undefined;
   if (province && body) {
-    const extras = await provinceExtrasHtml(province);
+    const rows = await provinceRows(province.code);
+    if (rows && rows.length && meta.jsonLd) meta.jsonLd.push(listingItemList(`Homes for sale by owner in ${province.name}`, rows));
+    const extras = await provinceExtrasHtml(province, rows);
     if (extras) body = body.includes('<footer') ? body.replace('<footer', `${extras}<footer`) : body + extras;
   }
   if (path === '/' || path === '/browse') {
