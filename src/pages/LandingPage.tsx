@@ -64,8 +64,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
       {/* One question */}
       <section className="mx-auto max-w-[760px] pt-12 pb-16 sm:pt-24 sm:pb-24 lg:pt-[120px] lg:pb-[112px] flex flex-col items-center gap-7 sm:gap-9 text-center">
-        <h1 className="text-[40px] sm:text-[60px] lg:text-[76px] leading-[1.02] font-semibold tracking-[-0.035em] text-slate-900 text-balance">
-          Where do you want to live?
+        <h1 className="text-[36px] sm:text-[52px] lg:text-[64px] leading-[1.05] font-semibold tracking-[-0.035em] text-slate-900 text-balance">
+          Homes for sale by owner in Canada, no commission
         </h1>
         <SearchBox
           size="large"
@@ -76,7 +76,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           onPick={(sug) => go({ query: sug.query || undefined, province: sug.province ?? undefined })}
         />
         <p className="text-[17px] sm:text-[18px] leading-normal text-slate-600 text-balance">
-          Homes for sale by their owners, across Canada.{' '}
+          Where do you want to live? Search by city or neighbourhood.{' '}
           <NavLink to="wizard" onNavigate={onNavigate} className={link}>
             Selling yours?
           </NavLink>

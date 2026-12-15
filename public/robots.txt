@@ -2,7 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /dashboard
 Disallow: /admin
-Disallow: /sell
 Disallow: /saved
 
 Sitemap: https://ownersmarket.ca/sitemap.xml
