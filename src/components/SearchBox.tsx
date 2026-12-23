@@ -24,7 +24,7 @@ export const SearchBox: React.FC<{
   listings: SearchableListing[];
   size?: 'large' | 'normal';
   placeholder?: string;
-}> = ({ value, onChange, onSubmit, onPick, listings, size = 'normal', placeholder = 'City, province or postal code' }) => {
+}> = ({ value, onChange, onSubmit, onPick, listings, size = 'normal', placeholder = 'City or postal code' }) => {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);

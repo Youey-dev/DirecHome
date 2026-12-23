@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { Listing, PropertyType, isListingLive } from '../types/listing';
+import React, { useEffect, useState, useMemo } from 'react';
+import { Listing, isListingLive } from '../types/listing';
 import { ListingCard } from '../components/ListingCard';
 import { RecentlySold } from '../components/RecentlySold';
 import { AlertBox } from '../components/AlertBox';
@@ -8,27 +8,21 @@ import { listingMatchesQuery, parseQuery } from '../lib/placeSearch';
 import { MapLibreMap } from '../components/LazyMap';
 import { OPEN_PROVINCES, ALL_PROVINCES, provinceName } from '../data/cities';
 import { SlidersHorizontal, X } from 'lucide-react';
+import { filtersToSearch, PROPERTY_TYPE_OPTIONS, type BrowseFilters, type BrowseSort, type BrowseView } from '../lib/browseFilters';
+import { useDialog } from '../hooks/useDialog';
+import { SellerPrompt } from '../components/SellerPrompt';
 
 interface BrowsePageProps {
   listings: Listing[];
   savedIds: string[];
   onToggleFavorite: (e: React.MouseEvent, id: string) => void;
   onSelectListing: (id: string) => void;
-  /** Filters handed over from the homepage search box. */
+  /** Filters read from the page address. */
   initialFilters?: BrowseFilters;
   /** Signed in: alerts save in one tap. Otherwise the alert box asks to sign in. */
   signedIn?: boolean;
   onSignIn?: () => void;
-}
-
-export interface BrowseFilters {
-  query?: string;
-  province?: string;
-  propertyType?: string;
-  minPrice?: number;
-  maxPrice?: number;
-  minBeds?: number;
-  minBaths?: number;
+  onNavigate: (tab: string) => void;
 }
 
 export const BrowsePage: React.FC<BrowsePageProps> = ({
@@ -38,9 +32,10 @@ export const BrowsePage: React.FC<BrowsePageProps> = ({
   onSelectListing,
   initialFilters,
   signedIn = false,
-  onSignIn
+  onSignIn,
+  onNavigate
 }) => {
-  const [viewMode, setViewMode] = useState<'split' | 'list' | 'map'>('split');
+  const [viewMode, setViewMode] = useState<BrowseView>(initialFilters?.view ?? 'split');
   const [selectedListingId, setSelectedListingId] = useState<string | undefined>(undefined);
   
   // Filter States
@@ -51,11 +46,31 @@ export const BrowsePage: React.FC<BrowsePageProps> = ({
   const [maxPrice, setMaxPrice] = useState<number | ''>(initialFilters?.maxPrice ?? '');
   const [minBeds, setMinBeds] = useState<number>(initialFilters?.minBeds ?? 0);
   const [minBaths, setMinBaths] = useState<number>(initialFilters?.minBaths ?? 0);
-  const [agentsOnly, setAgentsOnly] = useState<boolean>(false);
-  const [sortBy, setSortBy] = useState<'newest' | 'price_asc' | 'price_desc'>('newest');
+  const [agentsOnly, setAgentsOnly] = useState<boolean>(initialFilters?.agentsOnly ?? false);
+  const [sortBy, setSortBy] = useState<BrowseSort>(initialFilters?.sort ?? 'newest');
   
   // Mobile filter drawer state
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const drawerRef = useDialog<HTMLDivElement>(mobileFiltersOpen, () => setMobileFiltersOpen(false));
+
+  // Keep the filters in the page address, so Back, refresh and shared links bring this search back
+  useEffect(() => {
+    const search = filtersToSearch({
+      query: searchQuery,
+      province: selectedProvince !== ALL_PROVINCES ? selectedProvince : undefined,
+      propertyType: propertyType !== 'All' ? propertyType : undefined,
+      minPrice: minPrice || undefined,
+      maxPrice: maxPrice || undefined,
+      minBeds,
+      minBaths,
+      agentsOnly,
+      sort: sortBy,
+      view: viewMode,
+    });
+    if (window.location.pathname === '/browse' && window.location.search !== search) {
+      window.history.replaceState(window.history.state, '', `/browse${search}`);
+    }
+  }, [searchQuery, selectedProvince, propertyType, minPrice, maxPrice, minBeds, minBaths, agentsOnly, sortBy, viewMode]);
 
   const realLiveCount = listings.filter((l) => isListingLive(l) && !l.isExample).length;
   const liveListings = useMemo(() => listings.filter((l) => isListingLive(l)), [listings]);
@@ -135,7 +150,7 @@ export const BrowsePage: React.FC<BrowsePageProps> = ({
     searchQuery.trim() !== '';
 
   const where = selectedProvince === ALL_PROVINCES ? 'across Canada' : `in ${provinceName(selectedProvince)}`;
-  const viewChip = (mode: 'split' | 'list' | 'map', label: string, extra = '') => (
+  const viewChip = (mode: BrowseView, label: string, extra = '') => (
     <button
       type="button"
       onClick={() => setViewMode(mode)}
@@ -183,7 +198,7 @@ export const BrowsePage: React.FC<BrowsePageProps> = ({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 xl:[&_.om-chip]:px-4 xl:[&_select.om-chip]:pr-9">
           {/* Phones and tablets: the full filter list opens in a panel */}
           <button
             type="button"
@@ -241,10 +256,9 @@ export const BrowsePage: React.FC<BrowsePageProps> = ({
             className="om-chip hidden lg:inline-flex"
           >
             <option value="All">Home type</option>
-            <option value="Single Family Detached">Detached house</option>
-            <option value="Townhouse">Townhouse</option>
-            <option value="Condo / apartment">Condo / Apartment</option>
-            <option value="Acreage / farm">Acreage / Farm</option>
+            {PROPERTY_TYPE_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
           </select>
 
           <button
@@ -259,7 +273,7 @@ export const BrowsePage: React.FC<BrowsePageProps> = ({
           <select
             aria-label="Sort by"
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as any)}
+            onChange={(e) => setSortBy(e.target.value as BrowseSort)}
             className="om-chip"
           >
             <option value="newest">Newest first</option>
@@ -269,30 +283,13 @@ export const BrowsePage: React.FC<BrowsePageProps> = ({
 
           {/* Views */}
           <div role="group" aria-label="View" className="flex items-center gap-2 lg:ml-auto">
-            {/* On phones the list-and-map view shows the list only, so "List" reads as chosen */}
-            {viewChip('list', 'List', viewMode === 'split' ? 'max-md:!bg-slate-900 max-md:!text-white max-md:!border-slate-900' : '')}
-            {viewChip('split', 'List and map', 'hidden md:inline-flex')}
+            {/* On phones and tablets the list-and-map view shows the list only, so "List" reads as chosen */}
+            {viewChip('list', 'List', viewMode === 'split' ? 'max-lg:!bg-slate-900 max-lg:!text-white max-lg:!border-slate-900' : '')}
+            {viewChip('split', 'List and map', 'hidden lg:inline-flex')}
             {viewChip('map', 'Map')}
           </div>
         </div>
       </div>
-
-      {/* New-listing alert for this search */}
-      {onSignIn && (
-        <AlertBox
-          signedIn={signedIn}
-          onSignIn={onSignIn}
-          criteria={{
-            query: searchQuery.trim() || null,
-            province: selectedProvince !== ALL_PROVINCES ? selectedProvince : null,
-            propertyType: propertyType !== 'All' ? propertyType : null,
-            minPrice: minPrice === '' ? null : minPrice,
-            maxPrice: maxPrice === '' ? null : maxPrice,
-            minBeds: minBeds || null,
-            minBaths: minBaths || null,
-          }}
-        />
-      )}
 
       {/* Main Content Area */}
       {filteredListings.length === 0 ? (
@@ -375,13 +372,35 @@ export const BrowsePage: React.FC<BrowsePageProps> = ({
         </>
       )}
 
+      {/* New-listing alert for this search */}
+      {onSignIn && (
+        <AlertBox
+          signedIn={signedIn}
+          onSignIn={onSignIn}
+          criteria={{
+            query: searchQuery.trim() || null,
+            province: selectedProvince !== ALL_PROVINCES ? selectedProvince : null,
+            propertyType: propertyType !== 'All' ? propertyType : null,
+            minPrice: minPrice === '' ? null : minPrice,
+            maxPrice: maxPrice === '' ? null : maxPrice,
+            minBeds: minBeds || null,
+            minBaths: minBaths || null,
+          }}
+        />
+      )}
+
       {/* Up to three real homes their owners sold (hidden until there are some) */}
       <RecentlySold />
+
+      <SellerPrompt
+        title={selectedProvince === ALL_PROVINCES ? 'Selling your own home?' : `Selling your home in ${provinceName(selectedProvince)}?`}
+        onNavigate={onNavigate}
+      />
 
       {/* Mobile Filters Drawer */}
       {mobileFiltersOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 flex justify-end animate-fadeIn" role="dialog" aria-modal="true" aria-labelledby="filters-title">
-          <div className="bg-white w-full max-w-sm h-full p-6 overflow-y-auto space-y-6 rounded-l-2xl">
+          <div ref={drawerRef} tabIndex={-1} className="bg-white outline-none w-full max-w-sm h-full p-6 overflow-y-auto space-y-6 rounded-l-2xl">
             <div className="flex items-center justify-between pb-2">
               <h2 id="filters-title" className="text-[22px] font-semibold tracking-[-0.02em] text-slate-900">Filter homes</h2>
               <button
@@ -444,10 +463,9 @@ export const BrowsePage: React.FC<BrowsePageProps> = ({
                 className="w-full h-12 px-3 bg-white border border-hairline-strong rounded-xl text-[16px]"
               >
                 <option value="All">All types</option>
-                <option value="Detached house">Single Family Detached</option>
-                <option value="Townhouse">Townhouse</option>
-                <option value="Condo / apartment">Condo / Apartment</option>
-                <option value="Acreage / farm">Acreage / Farm</option>
+                {PROPERTY_TYPE_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
               </select>
             </div>
 

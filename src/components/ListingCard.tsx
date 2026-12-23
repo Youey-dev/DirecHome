@@ -9,6 +9,8 @@ interface ListingCardProps {
   isFavorited: boolean;
   onToggleFavorite: (e: React.MouseEvent, id: string) => void;
   onSelect: (id: string) => void;
+  /** Near the top of the page: load its photo right away. */
+  priority?: boolean;
 }
 
 const TYPE_LABEL: Record<string, string> = {
@@ -23,7 +25,8 @@ export const ListingCard: React.FC<ListingCardProps> = ({
   listing,
   isFavorited,
   onToggleFavorite,
-  onSelect
+  onSelect,
+  priority = false
 }) => {
   const coverPhoto = listing.photos.find((p) => p.isCover) || listing.photos[0];
   const place = [listing.neighborhood, listing.city, listing.province].filter(Boolean).join(', ');
@@ -47,7 +50,9 @@ export const ListingCard: React.FC<ListingCardProps> = ({
             alt={`${listing.headline}, ${listing.city}`}
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-            loading="lazy"
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : 'auto'}
+            decoding="async"
           />
         ) : null}
 

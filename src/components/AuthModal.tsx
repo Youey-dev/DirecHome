@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { trackEvent } from '../lib/analytics';
 import { 
@@ -54,6 +55,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
   }, [isOpen, initialMode]);
 
+  const dialogRef = useDialog<HTMLDivElement>(isOpen, onClose);
   if (!isOpen) return null;
 
   const resetCaptcha = () => {
@@ -112,7 +114,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col">
+      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title ?? (mode === 'signup' ? 'Create account' : mode === 'signin' ? 'Sign in' : 'Reset your password')} className="outline-none bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col">
         
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
@@ -122,13 +124,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <span className="font-semibold text-slate-900 text-[22px] leading-[1.1] block">
                 OwnersMarket
               </span>
-              <span className="text-[10px] text-slate-400 font-medium">Homes for sale by owner across Canada</span>
+              <span className="text-[13px] text-slate-500 font-medium">Homes for sale by owner across Canada</span>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
+            className="p-1.5 text-slate-500 hover:text-slate-600 rounded-lg min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -138,13 +140,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* Dynamic Context Header (If triggered with specific intent) */}
         {(title || subtitle) && (
           <div className="bg-emerald-50/70 border-b border-emerald-100/60 px-6 py-3">
-            {title && <h3 className="text-xs font-bold text-emerald-950">{title}</h3>}
-            {subtitle && <p className="text-[11px] text-emerald-800 mt-0.5 leading-snug">{subtitle}</p>}
+            {title && <h3 className="text-[17px] font-bold text-emerald-950 leading-snug">{title}</h3>}
+            {subtitle && <p className="text-[14px] text-slate-700 mt-0.5 leading-snug">{subtitle}</p>}
           </div>
         )}
 
         {/* Tab switch between Sign In and Sign Up */}
-        <div className="flex border-b border-slate-200 bg-slate-50 text-xs font-semibold shrink-0">
+        <div className="flex border-b border-slate-200 bg-slate-50 text-[13px] font-semibold shrink-0">
           <button
             type="button"
             onClick={() => { setMode('signin'); clearError(); setLocalError(null); }}
@@ -178,19 +180,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </div>
               <h4 className="text-base font-bold text-slate-900">{successMsg}</h4>
               {successMsg === 'Check your email' ? (
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-[13px] text-slate-600 leading-relaxed">
                   {mode === 'reset'
                     ? 'If an account exists for that address, we have sent a link to reset your password.'
                     : 'We sent a confirmation link to your email address. Click it to activate your account; it brings you back to this page, signed in. Open it on this device and browser so anything you started here is still waiting. Check your spam folder if you don’t see it within a few minutes.'}
                 </p>
               ) : (
-                <p className="text-xs text-slate-500">One moment…</p>
+                <p className="text-[13px] text-slate-500">One moment…</p>
               )}
               {successMsg === 'Check your email' && (
                 <button
                   type="button"
                   onClick={onClose}
-                  className="mt-2 text-xs font-semibold text-emerald-800 underline cursor-pointer"
+                  className="mt-2 text-[13px] font-semibold text-emerald-800 underline cursor-pointer"
                 >
                   Close
                 </button>
@@ -199,14 +201,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {mode === 'reset' && (
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-[13px] text-slate-600 leading-relaxed">
                   Enter the email you signed up with and we will send you a link to choose a new password.
                 </p>
               )}
               
               {/* One account for everything */}
               {mode === 'signup' && (
-                <p className="text-xs text-slate-600 bg-emerald-50 border border-emerald-100 rounded-xl p-3 leading-relaxed">
+                <p className="text-[13px] text-slate-600 bg-emerald-50 border border-emerald-100 rounded-xl p-3 leading-relaxed">
                   One free account lets you browse homes, message owners, book viewings <strong>and</strong> list your own home.
                 </p>
               )}
@@ -214,40 +216,42 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               {/* Full Name for Sign Up */}
               {mode === 'signup' && (
                 <div>
-                  <label htmlFor="auth-fullname" className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label htmlFor="auth-fullname" className="block text-[13px] font-semibold text-slate-700 mb-1">
                     Full name
                   </label>
                   <div className="relative">
                     <input
                       id="auth-fullname"
                       type="text"
+                      autoComplete="name"
                       required
                       placeholder="e.g. Jordan Smith"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       className="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"
                     />
-                    <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                    <User className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
                   </div>
                 </div>
               )}
 
               {/* Email */}
               <div>
-                <label htmlFor="auth-email" className="block text-xs font-semibold text-slate-700 mb-1">
+                <label htmlFor="auth-email" className="block text-[13px] font-semibold text-slate-700 mb-1">
                   Email address
                 </label>
                 <div className="relative">
                   <input
                     id="auth-email"
                     type="email"
+                    autoComplete="email"
                     required
                     placeholder="name@example.ca"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"
                   />
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                  <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
                 </div>
               </div>
 
@@ -255,21 +259,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               {mode === 'signup' && (
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label htmlFor="auth-phone" className="text-xs font-semibold text-slate-700">
+                    <label htmlFor="auth-phone" className="text-[13px] font-semibold text-slate-700">
                       Phone number (optional)
                     </label>
-                    <span className="text-[10px] text-slate-400">Canadian number</span>
+                    <span className="text-[13px] text-slate-500">Canadian number</span>
                   </div>
                   <div className="relative">
                     <input
                       id="auth-phone"
                       type="tel"
+                      autoComplete="tel"
                       placeholder="604-555-0199"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       className="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"
                     />
-                    <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                    <Phone className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
                   </div>
                 </div>
               )}
@@ -278,15 +283,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               {mode !== 'reset' && (
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label htmlFor="auth-password" className="text-xs font-semibold text-slate-700">
+                  <label htmlFor="auth-password" className="text-[13px] font-semibold text-slate-700">
                     Password
                   </label>
-                  {mode === 'signup' && <span className="text-[10px] text-slate-400">At least 10 characters</span>}
+                  {mode === 'signup' && <span className="text-[13px] text-slate-500">At least 10 characters</span>}
                   {mode === 'signin' && (
                     <button
                       type="button"
                       onClick={() => { setMode('reset'); clearError(); setLocalError(null); }}
-                      className="text-[11px] font-semibold text-emerald-800 hover:underline cursor-pointer"
+                      className="text-[13px] font-semibold text-emerald-800 hover:underline cursor-pointer"
                     >
                       Forgot password?
                     </button>
@@ -296,6 +301,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <input
                     id="auth-password"
                     type="password"
+                    autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                     required
                     minLength={mode === 'signup' ? 10 : undefined}
                     placeholder="••••••••"
@@ -303,7 +309,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"
                   />
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                  <Lock className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
                 </div>
               </div>
               )}
@@ -318,12 +324,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     onChange={(e) => setTermsAccepted(e.target.checked)}
                     className="w-4 h-4 accent-emerald-700 rounded cursor-pointer mt-0.5 shrink-0"
                   />
-                  <div className="text-[11px] text-slate-600 leading-normal">
+                  <div className="text-[13px] text-slate-600 leading-normal">
                     <span>I agree to the </span>
                     <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-bold text-slate-900 underline">Terms of use</a>
                     <span> and </span>
                     <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-bold text-slate-900 underline">Privacy policy</a>.
-                    <span className="text-[10px] text-slate-400 block mt-0.5">
+                    <span className="text-[13px] text-slate-500 block mt-0.5">
                       We record the date and version you accepted ({TERMS_VERSION}).
                     </span>
                   </div>
@@ -332,7 +338,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
               {/* Error Alert */}
               {(error || localError) && (
-                <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs flex items-center gap-2">
+                <div role="alert" className="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-[13px] flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
                   <span>{error || localError}</span>
                 </div>
@@ -350,7 +356,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 {loading ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Processing...</span>
+                    <span>One moment…</span>
                   </>
                 ) : (
                   <>

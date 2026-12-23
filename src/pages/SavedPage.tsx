@@ -23,14 +23,14 @@ export const SavedPage: React.FC<SavedPageProps> = ({
   return (
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 pb-20 space-y-6">
       <div className="border-b border-slate-200 pb-4">
-        <div className="flex items-center gap-2 text-xs font-semibold text-rose-600">
+        <div className="flex items-center gap-2 text-[13px] font-semibold text-rose-600">
           <Heart className="w-4 h-4 fill-rose-500" />
           <span>Your shortlist</span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
           Saved homes
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+        <p className="text-sm text-slate-500 mt-0.5">
           Keep track of homes you want to tour or watch for price changes.
         </p>
       </div>
@@ -41,7 +41,7 @@ export const SavedPage: React.FC<SavedPageProps> = ({
             <Heart className="w-7 h-7" />
           </div>
           <h3 className="text-lg font-bold text-slate-900">No saved homes yet</h3>
-          <p className="text-xs text-slate-500 leading-relaxed">
+          <p className="text-[13px] text-slate-500 leading-relaxed">
             Tap the heart on any listing to save it to your shortlist.
           </p>
           <button

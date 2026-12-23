@@ -44,7 +44,7 @@ export const ConversationSafetyActions: React.FC<{
         <button
           type="button"
           onClick={() => setReporting(true)}
-          className="inline-flex items-center gap-1 px-2 py-1.5 text-[11px] font-semibold text-slate-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg cursor-pointer min-h-[36px]"
+          className="inline-flex items-center gap-1 px-2 py-1.5 text-[13px] font-semibold text-slate-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg cursor-pointer min-h-[36px]"
         >
           <Flag className="w-3.5 h-3.5" /> Report
         </button>
@@ -52,7 +52,7 @@ export const ConversationSafetyActions: React.FC<{
           type="button"
           onClick={() => (blocked ? void toggleBlock() : setConfirmBlock(true))}
           disabled={busy}
-          className="inline-flex items-center gap-1 px-2 py-1.5 text-[11px] font-semibold text-slate-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg cursor-pointer min-h-[36px] disabled:opacity-50"
+          className="inline-flex items-center gap-1 px-2 py-1.5 text-[13px] font-semibold text-slate-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg cursor-pointer min-h-[36px] disabled:opacity-50"
         >
           <Ban className="w-3.5 h-3.5" /> {blocked ? 'Unblock' : 'Block'}
         </button>
@@ -64,7 +64,7 @@ export const ConversationSafetyActions: React.FC<{
             They won’t be able to message you, make offers on your listings or request viewings. They aren’t told that you blocked
             them. You can unblock them here at any time.
           </p>
-          {error && <p className="mt-3 text-xs text-rose-700">{error}</p>}
+          {error && <p className="mt-3 text-[13px] text-rose-700">{error}</p>}
           <div className="mt-5 flex justify-end gap-2">
             <button
               type="button"
@@ -137,7 +137,7 @@ const ReportPersonDialog: React.FC<{
     <Dialog title={`Report ${otherName}`} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <fieldset>
-          <legend className="text-xs font-semibold text-slate-700 mb-2">What happened?</legend>
+          <legend className="text-[13px] font-semibold text-slate-700 mb-2">What happened?</legend>
           <div className="space-y-1.5">
             {USER_REPORT_REASONS.map((r) => (
               <label key={r.value} className="flex items-center gap-2 text-sm text-slate-800 cursor-pointer">
@@ -155,7 +155,7 @@ const ReportPersonDialog: React.FC<{
           </div>
         </fieldset>
         <label className="block">
-          <span className="text-xs font-semibold text-slate-700">Details (optional)</span>
+          <span className="text-[13px] font-semibold text-slate-700">Details (optional)</span>
           <textarea
             value={details}
             onChange={(e) => setDetails(e.target.value)}
@@ -169,8 +169,8 @@ const ReportPersonDialog: React.FC<{
           <input type="checkbox" checked={alsoBlock} onChange={(e) => setAlsoBlock(e.target.checked)} className="accent-emerald-700" />
           Also block {otherName}
         </label>
-        <p className="text-[11px] text-slate-500">Our team can read this conversation to review your report. {otherName} isn’t told who reported them.</p>
-        {error && <p className="text-xs text-rose-700">{error}</p>}
+        <p className="text-[13px] text-slate-500">Our team can read this conversation to review your report. {otherName} isn’t told who reported them.</p>
+        {error && <p className="text-[13px] text-rose-700">{error}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold cursor-pointer min-h-[44px]">
             Cancel
@@ -193,7 +193,7 @@ const Dialog: React.FC<{ title: string; onClose: () => void; children: React.Rea
     <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl">
       <div className="flex items-start justify-between gap-3 mb-3">
         <h2 className="text-base font-bold text-slate-900">{title}</h2>
-        <button type="button" onClick={onClose} aria-label="Close" className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer">
+        <button type="button" onClick={onClose} aria-label="Close" className="p-1 text-slate-500 hover:text-slate-600 cursor-pointer">
           <X className="w-5 h-5" />
         </button>
       </div>
@@ -204,14 +204,14 @@ const Dialog: React.FC<{ title: string; onClose: () => void; children: React.Rea
 
 /** Under a message the sender wrote that is waiting for a safety check. */
 export const HeldMessageNote: React.FC = () => (
-  <div className="text-[10px] text-amber-800 mt-0.5 px-1 max-w-[80%] text-right">
+  <div className="text-[13px] text-amber-800 mt-0.5 px-1 max-w-[80%] text-right">
     Waiting for a quick safety check before it’s delivered (it mentions another app and contact details).
   </div>
 );
 
 /** Shown instead of the message box when sending isn't possible. */
 export const MessagingBlockedNotice: React.FC<{ kind: 'suspended' | 'blocked'; otherName?: string }> = ({ kind, otherName }) => (
-  <div role="status" className="p-3 bg-slate-100 border-t border-slate-200 text-xs text-slate-700 text-center">
+  <div role="status" className="p-3 bg-slate-100 border-t border-slate-200 text-[13px] text-slate-700 text-center">
     {kind === 'suspended' ? (
       <>
         Your account can’t send messages right now. If you think this is a mistake, email{' '}

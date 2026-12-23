@@ -1,0 +1,52 @@
+import { readFileSync } from 'fs';
+import { filtersFromSearch, filtersToSearch, PROPERTY_TYPE_OPTIONS, type BrowseFilters } from '../src/lib/browseFilters';
+import { draftHasContent } from '../src/lib/listingDraft';
+import { similarHomes } from '../src/lib/similarHomes';
+import { photoCaption } from '../src/lib/photoCaption';
+import type { Listing } from '../src/types/listing';
+
+export function runBrowseTests() {
+  console.log('🧪 Testing browse filters, drafts and similar homes...');
+  const ok = (cond: boolean, what: string) => {
+    if (!cond) throw new Error(`Browse: ${what}`);
+  };
+  const codes = ['BC', 'AB', 'ON'];
+
+  // Filters survive a trip through the page address
+  const full: BrowseFilters = {
+    query: 'Fort St. John & area', province: 'BC', propertyType: 'Condo / Apartment', minPrice: 100000, maxPrice: 500000,
+    minBeds: 2, minBaths: 1.5, agentsOnly: true, sort: 'price_asc', view: 'list',
+  };
+  ok(JSON.stringify(filtersFromSearch(filtersToSearch(full), codes)) === JSON.stringify(full), 'filters come back from the address unchanged');
+  ok(filtersToSearch({}) === '' && filtersToSearch({ sort: 'newest', view: 'split' }) === '', 'no filters leaves a clean address');
+  const bad = filtersFromSearch('?province=ZZ&type=castle&min=abc&max=-5&beds=999&sort=x&view=y&agents=no', codes);
+  ok(Object.values(bad).every((v) => v === undefined), 'unknown values are ignored');
+
+  // Every type a seller can pick in the listing form must be findable by buyers (Condo and Acreage once were not)
+  const wizard = readFileSync(new URL('../src/pages/WizardPage.tsx', import.meta.url), 'utf8');
+  for (const { value } of PROPERTY_TYPE_OPTIONS) {
+    ok(wizard.includes(`'${value}'`), `the listing form offers "${value}"`);
+    ok(filtersFromSearch(filtersToSearch({ propertyType: value }), codes).propertyType === value, `"${value}" can be filtered`);
+  }
+
+  // Opening the form isn't a draft
+  ok(!draftHasContent(null) && !draftHasContent({}), 'nothing is not a draft');
+  ok(!draftHasContent({ bedrooms: 3, bathrooms: 2, parkingSpaces: 1, price: 0, city: ' ', photos: [] }), 'starting values are not a draft');
+  ok(draftHasContent({ city: 'Langley' }) && draftHasContent({ price: 500000 }), 'typed fields are a draft');
+
+  // Similar homes
+  const home = (id: string, city: string, province: string, price: number, extra: Partial<Listing> = {}) =>
+    ({ id, city, province, price, status: 'live', ...extra }) as Listing;
+  const me = home('me', 'Langley', 'BC', 800000);
+  const ids = similarHomes(me, [
+    me, home('far', 'Kelowna', 'BC', 800000), home('near', 'langley', 'BC', 1200000), home('nearer', 'Langley', 'BC', 850000),
+    home('ab', 'Calgary', 'AB', 800000), home('sold', 'Langley', 'BC', 800000, { status: 'sold' }),
+    home('sample', 'Langley', 'BC', 800000, { isExample: true }),
+  ]).map((l) => l.id);
+  ok(ids.join() === 'nearer,near,far', `same city first, then closest in price (got ${ids.join()})`);
+
+  // File names never show as captions
+  for (const c of ['IMG_2231', 'DSC01234', '20261103_142210', 'PXL_20261103', 'a8f3e9c1b2', '', null]) ok(photoCaption(c) === null, `"${c}" is hidden`);
+  ok(photoCaption('Kitchen with island') === 'Kitchen with island', 'real captions stay');
+  console.log('   ✓ Browse filters, drafts, similar homes and captions passed\n');
+}

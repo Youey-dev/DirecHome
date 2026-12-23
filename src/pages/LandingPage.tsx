@@ -4,13 +4,10 @@ import { rememberPromo, type HomepagePromo } from '../lib/promo';
 import React, { useState } from 'react';
 import { Listing, isListingLive } from '../types/listing';
 import { ListingCard } from '../components/ListingCard';
-import { calculateBCCommission, formatCAD, formatCADCents, LISTING_FEE_CAD_PER_MONTH } from '../lib/commissionCalc';
-import type { BrowseFilters } from './BrowsePage';
+import { SavingsQuickLook } from '../components/SavingsQuickLook';
+import { savePrefill } from '../lib/listingDraft';
+import type { BrowseFilters } from '../lib/browseFilters';
 import { NavLink } from '../components/NavLink';
-
-/** Example used in the savings section; kept in step with the savings estimator. */
-const EXAMPLE_PRICE = 750000;
-const EXAMPLE_MONTHS = 3;
 
 interface LandingPageProps {
   listings: Listing[];
@@ -37,10 +34,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
   const [query, setQuery] = useState('');
 
-  const example = calculateBCCommission(EXAMPLE_PRICE, false);
-  const exampleFees = LISTING_FEE_CAD_PER_MONTH * EXAMPLE_MONTHS;
-  const exampleKeep = example.traditionalTotalCommission - exampleFees;
-
   const go = (filters: BrowseFilters) => {
     if (onSearch) onSearch(filters);
     else onNavigate('browse');
@@ -63,7 +56,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   return (
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
       {/* One question */}
-      <section className="mx-auto max-w-[760px] pt-12 pb-16 sm:pt-24 sm:pb-24 lg:pt-[120px] lg:pb-[112px] flex flex-col items-center gap-7 sm:gap-9 text-center">
+      <section className="mx-auto max-w-[760px] pt-10 pb-12 sm:pt-20 sm:pb-20 lg:pt-[88px] lg:pb-[88px] flex flex-col items-center gap-7 sm:gap-9 text-center">
         <h1 className="text-[36px] sm:text-[52px] lg:text-[64px] leading-[1.05] font-semibold tracking-[-0.035em] text-slate-900 text-balance">
           Homes for sale by owner in Canada, no commission
         </h1>
@@ -76,9 +69,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           onPick={(sug) => go({ query: sug.query || undefined, province: sug.province ?? undefined })}
         />
         <p className="text-[17px] sm:text-[18px] leading-normal text-slate-600 text-balance">
-          Where do you want to live? Search by city or neighbourhood.{' '}
-          <NavLink to="wizard" onNavigate={onNavigate} className={link}>
-            Selling yours?
+          Search by city or neighbourhood. Have a home to sell?{' '}
+          <NavLink to="wizard" onNavigate={onNavigate} className={link} onClick={() => promo && rememberPromo(promo.code)}>
+            List it yourself
           </NavLink>
         </p>
       </section>
@@ -87,14 +80,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <section aria-label="Homes for sale" className="flex flex-col items-center gap-10">
         {shownListings.length > 0 && (
           <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-10">
-            {shownListings.map((listing) => (
+            {shownListings.map((listing, i) => (
+              // Phones show the first three, so what comes after isn't six screens away
+              <div key={listing.id} className={i > 2 ? 'max-sm:hidden' : ''}>
               <ListingCard
-                key={listing.id}
+                priority={i === 0}
                 listing={listing}
                 isFavorited={savedIds.includes(listing.id)}
                 onToggleFavorite={onToggleFavorite}
                 onSelect={onSelectListing}
               />
+              </div>
             ))}
           </div>
         )}
@@ -103,32 +99,42 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </NavLink>
       </section>
 
-      {/* One quiet seller row */}
-      <section
-        aria-labelledby="sell-heading"
-        className="mt-20 sm:mt-28 py-12 sm:py-14 border-t border-hairline flex flex-col md:flex-row md:items-center md:justify-between gap-7 md:gap-12"
-      >
-        <div className="flex flex-col gap-2.5 max-w-[40em]">
-          <h2 id="sell-heading" className={h2}>Selling? List it yourself.</h2>
-          <p className="text-[17px] sm:text-[18px] leading-normal text-slate-600">
-            Add your photos and price, and buyers message you directly. No commission
-            {promo
-              ? promo.message?.trim()
-                ? `. ${promo.message.trim()}`
-                : `, and ${promo.months === 1 ? 'your first month is' : `your first ${promo.months} months are`} free.`
-              : '.'}
-          </p>
+      {/* For sellers: what it is, what it takes, and the way in */}
+      <section aria-labelledby="sell-heading" className="mt-16 sm:mt-24 rounded-2xl bg-fern p-6 sm:p-10 lg:p-12 flex flex-col gap-8">
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 lg:gap-12">
+          <div className="flex flex-col gap-3 max-w-[36em]">
+            <h2 id="sell-heading" className="text-[32px] sm:text-[44px] leading-[1.05] font-semibold tracking-[-0.035em] text-slate-900">
+              Selling? List it yourself.
+            </h2>
+            <p className="text-[17px] sm:text-[19px] leading-normal text-slate-700">
+              Add your photos and price, and buyers message you directly. No commission
+              {promo
+                ? promo.message?.trim()
+                  ? `. ${promo.message.trim()}`
+                  : `, and ${promo.months === 1 ? 'your first month is' : `your first ${promo.months} months are`} free.`
+                : '.'}
+            </p>
+          </div>
+          <button onClick={startListing} className="self-start lg:self-auto flex-none om-btn om-btn-dark !min-h-[56px] !px-[30px] !text-[17px]">
+            List your home
+          </button>
         </div>
-        <button
-          onClick={startListing}
-          className="self-start md:self-auto flex-none inline-flex items-center h-14 px-[30px] rounded-xl bg-slate-900 hover:bg-slate-950 text-white text-[17px] font-semibold cursor-pointer"
-        >
-          List your home
-        </button>
+        <ul className="grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-5 pt-7 border-t border-emerald-200 text-[16px] leading-normal text-slate-700">
+          {[
+            ['Free to create', 'No account or card to start. You pay only after your listing is approved and you choose to go live.'],
+            ['You stay in charge', 'You set the price, answer buyers and pick the viewing times. Your address stays private until you say so.'],
+            ['Signs included', 'Print a lawn sign, window sign and feature sheet. Each has a QR code that opens your listing.'],
+          ].map(([title, text]) => (
+            <li key={title}>
+              <b className="block font-semibold text-[17px] text-slate-900">{title}</b>
+              {text}
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* The details, kept quiet: how it works for buyers and sellers, what it could save, and the guides */}
-      <section aria-labelledby="how-heading" className="py-12 sm:py-14 border-t border-hairline flex flex-col gap-10">
+      <section aria-labelledby="how-heading" className="py-14 sm:py-20 flex flex-col gap-10">
         <h2 id="how-heading" className={h2}>How it works</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16">
           {[
@@ -166,44 +172,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      <section aria-labelledby="save-heading" className="py-12 sm:py-14 border-t border-hairline grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16">
-        <div className="flex flex-col gap-3">
-          <h2 id="save-heading" className={h2}>What selling it yourself could save</h2>
-          <p className="text-[16px] leading-relaxed text-slate-600">
-            On a {formatCAD(EXAMPLE_PRICE)} home, an example commission of 7% on the first $100,000 and 2.5% on the rest, plus 5% GST, comes to about {formatCAD(example.traditionalTotalCommission)}. Rates vary by province and are always negotiable, and HST provinces pay more tax, so treat this as an estimate.
-          </p>
-          <p className="text-[16px] leading-relaxed text-slate-600">
-            If you like, you can mark your listing “Agents welcome” and say what you would pay a buyer’s agent. It’s your choice, and paid by you.
-          </p>
-        </div>
-        <div className="flex flex-col gap-3 md:pt-1">
-          <dl className="flex flex-col text-[16px]">
-            <div className="flex justify-between items-baseline gap-4 py-3 border-b border-hairline">
-              <dt className="text-slate-600">Example commission (estimate)</dt>
-              <dd className="font-semibold text-slate-600 line-through tabular-nums">{formatCAD(example.traditionalTotalCommission)}</dd>
-            </div>
-            <div className="flex justify-between items-baseline gap-4 py-3 border-b border-hairline">
-              <dt className="text-slate-600">OwnersMarket, listed for {EXAMPLE_MONTHS} months</dt>
-              <dd className="font-semibold text-slate-900 tabular-nums">{formatCADCents(exampleFees)}</dd>
-            </div>
-            <div className="flex justify-between items-baseline gap-4 py-3">
-              <dt className="font-semibold text-slate-900">You could keep about</dt>
-              <dd className="text-[28px] font-semibold tracking-[-0.02em] text-emerald-700 tabular-nums">{formatCAD(exampleKeep)}</dd>
-            </div>
-          </dl>
-          <p className="text-[14px] text-slate-600">
-            An estimate, before your lawyer or notary fees. If your buyer uses an agent, that agent may ask you to pay their commission.
-          </p>
-          <div className="flex flex-wrap gap-x-6">
-            <NavLink to="calculator" onNavigate={onNavigate} className={`${link} min-h-[44px] inline-flex items-center`}>
-              Estimate it with your own price
-            </NavLink>
-            <NavLink to="pricing" onNavigate={onNavigate} className={`${link} min-h-[44px] inline-flex items-center`}>
-              See pricing
-            </NavLink>
-          </div>
-        </div>
-      </section>
+      <SavingsQuickLook
+        onNavigate={onNavigate}
+        headingClass={h2}
+        onStart={(price, province) => {
+          savePrefill({ price, province });
+          startListing();
+        }}
+      />
 
       <section aria-labelledby="guides-heading" className="pt-12 sm:pt-14 border-t border-hairline flex flex-col gap-6">
         <h2 id="guides-heading" className={h2}>Free step-by-step guides</h2>

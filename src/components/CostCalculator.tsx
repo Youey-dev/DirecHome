@@ -7,7 +7,7 @@ const signed = (n: number) => (n < 0 ? `− ${cad(-n)}` : cad(n));
 /** A whole-dollar input that shows commas and accepts only digits. */
 const MoneyInput: React.FC<{ label: string; value: number; onChange: (n: number) => void; suffix?: string }> = ({ label, value, onChange, suffix }) => (
   <label className="block">
-    <span className="block text-xs font-semibold text-slate-700 mb-1">{label}</span>
+    <span className="block text-[13px] font-semibold text-slate-700 mb-1">{label}</span>
     <span className="relative block">
       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">$</span>
       <input
@@ -16,7 +16,7 @@ const MoneyInput: React.FC<{ label: string; value: number; onChange: (n: number)
         onChange={(e) => onChange(Number(e.target.value.replace(/\D/g, '').slice(0, 10)) || 0)}
         className="w-full pl-7 pr-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700"
       />
-      {suffix && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs">{suffix}</span>}
+      {suffix && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-[13px]">{suffix}</span>}
     </span>
   </label>
 );
@@ -69,7 +69,7 @@ export const CostCalculator: React.FC<{
           <div>
             <div className="flex items-baseline justify-between gap-2">
               <div className="font-semibold text-slate-900">Monthly</div>
-              <span className="text-xs text-slate-500">Estimate</span>
+              <span className="text-[13px] text-slate-500">Estimate</span>
             </div>
             <div className="font-semibold text-[35px] leading-[1.1] text-slate-900 mt-1">
               {cad(r.totalMonth)}
@@ -81,7 +81,7 @@ export const CostCalculator: React.FC<{
           <div className="grid grid-cols-2 gap-3">
             <MoneyInput label="Price" value={price} onChange={setPrice} />
             <label className="block">
-              <span className="block text-xs font-semibold text-slate-700 mb-1">Down payment</span>
+              <span className="block text-[13px] font-semibold text-slate-700 mb-1">Down payment</span>
               <select
                 value={downPct}
                 onChange={(e) => setDownPct(Number(e.target.value))}
@@ -95,7 +95,7 @@ export const CostCalculator: React.FC<{
               </select>
             </label>
             <label className="block">
-              <span className="block text-xs font-semibold text-slate-700 mb-1">Interest rate</span>
+              <span className="block text-[13px] font-semibold text-slate-700 mb-1">Interest rate</span>
               <span className="relative block">
                 <input
                   inputMode="decimal"
@@ -107,7 +107,7 @@ export const CostCalculator: React.FC<{
               </span>
             </label>
             <label className="block">
-              <span className="block text-xs font-semibold text-slate-700 mb-1">Amortization</span>
+              <span className="block text-[13px] font-semibold text-slate-700 mb-1">Amortization</span>
               <select
                 value={years}
                 onChange={(e) => setYears(Number(e.target.value))}
@@ -130,7 +130,7 @@ export const CostCalculator: React.FC<{
               {price >= 1_500_000 ? ' (20%: homes of $1.5M and over need 20% down)' : ''}.
             </p>
           )}
-          <p className="text-xs text-slate-500">
+          <p className="text-[13px] text-slate-500">
             {r.premium > 0
               ? `Includes ${cad(r.premium)} of CMHC mortgage insurance, added to the mortgage because the down payment is under 20%. `
               : ''}
@@ -152,7 +152,7 @@ export const CostCalculator: React.FC<{
                   <span className="text-slate-700">{l.label}</span>
                   <span className={`tabular-nums ${l.amount < 0 ? 'text-emerald-800 font-semibold' : 'text-slate-900'}`}>{signed(l.amount)}</span>
                 </div>
-                {l.note && <div className="text-xs text-slate-500 mt-0.5">{l.note}</div>}
+                {l.note && <div className="text-[13px] text-slate-500 mt-0.5">{l.note}</div>}
               </div>
             ))}
             <div className="flex justify-between gap-3 py-2 border-t-2 border-slate-200 font-bold text-slate-900">
@@ -160,7 +160,7 @@ export const CostCalculator: React.FC<{
               <span className="tabular-nums">{cad(r.cashToClose)}</span>
             </div>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-[13px] text-slate-500">
             An estimate to help you plan, not advice. First-time buyer relief has conditions; your lawyer or notary confirms the exact
             amounts.
           </p>

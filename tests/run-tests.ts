@@ -25,6 +25,7 @@ import { runListingNewsTests } from './listingNews.test';
 import { runBuyingCostTests } from './buyingCosts.test';
 import { runSearchTests } from './search.test';
 import { runMonitoringTests } from './monitoring.test';
+import { runBrowseTests } from './browse.test';
 
 async function main() {
   console.log('====================================================');
@@ -45,6 +46,7 @@ async function main() {
     runArticleTests();
     runBuyingCostTests();
     runSearchTests();
+    runBrowseTests();
     runEmailTests();
     runTextTests();
     runAgentTests();

@@ -835,7 +835,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ activeUser, onNavigate, on
         <div className="space-y-4">
           <div className="flex flex-col md:flex-row gap-3">
             <label className="flex-1 flex items-center gap-2 bg-white border border-slate-300 rounded-xl px-3 min-h-[44px]">
-              <Search className="w-4 h-4 text-slate-400" />
+              <Search className="w-4 h-4 text-slate-500" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -921,7 +921,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ activeUser, onNavigate, on
       {tab === 'people' && (
         <div className="space-y-4">
           <label className="flex items-center gap-2 bg-white border border-slate-300 rounded-xl px-3 min-h-[44px]">
-            <Search className="w-4 h-4 text-slate-400" />
+            <Search className="w-4 h-4 text-slate-500" />
             <input
               value={peopleQuery}
               onChange={(e) => setPeopleQuery(e.target.value)}

@@ -199,7 +199,7 @@ export const ArticlePage: React.FC<{ slug: string; onNavigate: Nav }> = ({ slug,
 // All guides: /guides
 // ---------------------------------------------------------------------------
 const NewTag = () => (
-  <span className="ml-2 align-[2px] inline-block text-[11px] font-bold tracking-wide text-emerald-800 border border-emerald-700 rounded-full px-[7px] py-px">
+  <span className="ml-2 align-[2px] inline-block text-[13px] font-bold tracking-wide text-emerald-800 border border-emerald-700 rounded-full px-[7px] py-px">
     NEW
   </span>
 );

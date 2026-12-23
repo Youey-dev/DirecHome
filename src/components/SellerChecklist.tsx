@@ -58,7 +58,7 @@ export const SellerChecklist: React.FC<{
                   onChange={() => toggle(step.key)}
                   className="mt-0.5 w-[18px] h-[18px] accent-emerald-700 shrink-0"
                 />
-                <span className={`leading-relaxed text-[13px] ${done.includes(step.key) ? 'text-slate-400 line-through' : 'text-slate-800'}`}>
+                <span className={`leading-relaxed text-[13px] ${done.includes(step.key) ? 'text-slate-500 line-through' : 'text-slate-800'}`}>
                   {step.label}
                 </span>
               </label>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Loader2, X } from 'lucide-react';
 import type { Listing, OfferCondition, OfferFinancing } from '../types/listing';
 import { db } from '../lib/db';
+import { useDialog } from '../hooks/useDialog';
 import { formatCAD } from '../lib/commissionCalc';
 import { CONDITION_LABEL, FINANCING_LABEL, localToIso } from '../lib/listingNews';
 
@@ -33,6 +34,7 @@ export const OfferModal: React.FC<{ listing: Listing; isOpen: boolean; onClose: 
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const dialogRef = useDialog<HTMLFormElement>(isOpen, () => !busy && onClose());
   if (!isOpen) return null;
 
   const value = money(amount);
@@ -69,7 +71,7 @@ export const OfferModal: React.FC<{ listing: Listing; isOpen: boolean; onClose: 
   };
 
   const input = 'w-full px-3 py-2.5 rounded-lg border border-slate-300 text-[15px] focus:outline-none focus:ring-2 focus:ring-emerald-700';
-  const label = 'block text-xs font-semibold text-slate-800 mb-1';
+  const label = 'block text-[13px] font-semibold text-slate-800 mb-1';
 
   return (
     <div
@@ -77,11 +79,13 @@ export const OfferModal: React.FC<{ listing: Listing; isOpen: boolean; onClose: 
       onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}
     >
       <form
+        ref={dialogRef}
+        tabIndex={-1}
         onSubmit={submit}
         role="dialog"
         aria-modal="true"
         aria-labelledby="offer-title"
-        className="bg-white w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 space-y-4 shadow-2xl"
+        className="outline-none bg-white w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 space-y-4 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -98,7 +102,7 @@ export const OfferModal: React.FC<{ listing: Listing; isOpen: boolean; onClose: 
             <span className={label}>Your offer</span>
             <input required inputMode="numeric" value={amount} onChange={(e) => setAmount(plain(money(e.target.value)))} className={input} />
             {value > 0 && Math.abs(diff) >= 0.001 && (
-              <span className="block text-xs text-slate-500 mt-1">
+              <span className="block text-[13px] text-slate-500 mt-1">
                 {diff < 0 ? `${(diff * -100).toFixed(1)}% under asking` : `${(diff * 100).toFixed(1)}% over asking`}
               </span>
             )}
@@ -138,7 +142,7 @@ export const OfferModal: React.FC<{ listing: Listing; isOpen: boolean; onClose: 
               );
             })}
           </div>
-          {conditions.length === 0 && <p className="text-xs text-slate-500 mt-1">No conditions (a “firm” offer).</p>}
+          {conditions.length === 0 && <p className="text-[13px] text-slate-500 mt-1">No conditions (a “firm” offer).</p>}
         </fieldset>
 
         <label className="block">
@@ -157,7 +161,7 @@ export const OfferModal: React.FC<{ listing: Listing; isOpen: boolean; onClose: 
           <textarea rows={3} maxLength={1000} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="A little about you, and anything flexible (dates, inclusions…)" className={input} />
         </label>
 
-        <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-slate-800 leading-relaxed">
+        <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-[13px] text-slate-800 leading-relaxed">
           This is <strong>not a binding offer or contract</strong>. It lets the owner know what you’d pay and on what terms, so they can
           accept, counter or decline. If you agree, you both sign a contract of purchase and sale prepared by a lawyer, notary or realtor.
           Never send a deposit through a message.

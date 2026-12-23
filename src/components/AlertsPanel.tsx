@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Bell, Loader2, Search } from 'lucide-react';
 import { db } from '../lib/db';
 import type { ListingAlert } from '../lib/alerts';
-import type { BrowseFilters } from '../pages/BrowsePage';
+import type { BrowseFilters } from '../lib/browseFilters';
 
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
 

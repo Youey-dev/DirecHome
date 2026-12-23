@@ -143,7 +143,7 @@ export const OffersPanel: React.FC<{ onToast: (m: string) => void; onMessageBuye
                         <tr className={top ? 'bg-emerald-50/60' : ''}>
                           <td className="px-4 py-3 font-semibold text-slate-900">
                             {o.buyerName}
-                            {top && list.length > 1 && <div className="text-[11px] font-bold text-emerald-800">HIGHEST</div>}
+                            {top && list.length > 1 && <div className="text-[13px] font-bold text-emerald-800">HIGHEST</div>}
                           </td>
                           <td className="px-4 py-3 font-semibold text-xl tabular-nums">{formatCAD(o.amount)}</td>
                           <td className="px-4 py-3 text-slate-600">{pct(o)}</td>
@@ -160,7 +160,7 @@ export const OffersPanel: React.FC<{ onToast: (m: string) => void; onMessageBuye
                                 <button onClick={() => setReply({ offer: o, action: 'decline' })} className="px-1 text-xs underline text-slate-600 cursor-pointer">Decline</button>
                               </span>
                             ) : (
-                              <span className={`text-[11px] font-bold px-2 py-0.5 rounded ${st.cls}`}>
+                              <span className={`text-[13px] font-bold px-2 py-0.5 rounded ${st.cls}`}>
                                 {st.label}
                                 {o.status === 'countered' && o.counterAmount ? ` at ${formatCAD(o.counterAmount)}` : ''}
                               </span>
@@ -211,7 +211,7 @@ export const OffersPanel: React.FC<{ onToast: (m: string) => void; onMessageBuye
                   {o.reply && <div className="text-slate-600 mt-1">The owner says: “{o.reply}”</div>}
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className={`text-[11px] font-bold px-2 py-0.5 rounded ${st.cls}`}>{st.label}</span>
+                  <span className={`text-[13px] font-bold px-2 py-0.5 rounded ${st.cls}`}>{st.label}</span>
                   {(o.status === 'open' || o.status === 'countered') && !isExpired(o) && (
                     <button onClick={() => void withdraw(o)} className="text-xs underline text-slate-600 cursor-pointer">Withdraw</button>
                   )}

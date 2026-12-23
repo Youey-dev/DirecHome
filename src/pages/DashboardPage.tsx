@@ -10,7 +10,7 @@ import { PromoteListing } from '../components/PromoteListing';
 import { SharePromptModal, sharePromptSeen } from '../components/SharePromptModal';
 import { DeleteListingDialog } from '../components/DeleteListingDialog';
 import { AlertsPanel } from '../components/AlertsPanel';
-import type { BrowseFilters } from './BrowsePage';
+import type { BrowseFilters } from '../lib/browseFilters';
 import { ScamWarning } from '../components/ScamWarning';
 import { ConversationSafetyActions, HeldMessageNote, MessagingBlockedNotice } from '../components/ConversationSafety';
 import { findLink, linkBlockedMessage } from '../lib/linkGuard';
@@ -458,7 +458,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   Questions about your listing, payments or the site. We usually reply within 1 business day, in Messages and by email.
                 </p>
               </div>
-              <button type="button" onClick={() => setContactOpen(false)} aria-label="Close" className="p-2 -m-2 text-slate-400 hover:text-slate-700 cursor-pointer">
+              <button type="button" onClick={() => setContactOpen(false)} aria-label="Close" className="p-2 -m-2 text-slate-500 hover:text-slate-700 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -564,49 +564,49 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       {/* Top Stats Overview */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
+          <div className="flex items-center justify-between text-slate-500 text-xs">
             <span>Views</span>
-            <Eye className="w-4 h-4 text-slate-400" />
+            <Eye className="w-4 h-4 text-slate-500" />
           </div>
           <div className="text-2xl font-bold text-slate-900 mt-2 tabular-nums">
             {totalViews.toLocaleString()}
           </div>
-          <div className="text-[11px] text-emerald-800 font-medium mt-1">Across all properties</div>
+          <div className="text-[13px] text-emerald-800 font-medium mt-1">Across all properties</div>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
+          <div className="flex items-center justify-between text-slate-500 text-xs">
             <span>Saved by buyers</span>
             <Heart className="w-4 h-4 text-rose-400" />
           </div>
           <div className="text-2xl font-bold text-slate-900 mt-2 tabular-nums">
             {totalSaves.toLocaleString()}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">Direct buyer interest</div>
+          <div className="text-[13px] text-slate-500 mt-1">Direct buyer interest</div>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
+          <div className="flex items-center justify-between text-slate-500 text-xs">
             <span>Viewing appointments</span>
             <Calendar className="w-4 h-4 text-emerald-700" />
           </div>
           <div className="text-2xl font-bold text-slate-900 mt-2 tabular-nums">
             {myViewings.length}
           </div>
-          <div className="text-[11px] text-emerald-800 font-medium mt-1">
+          <div className="text-[13px] text-emerald-800 font-medium mt-1">
             {pendingViewings} pending confirmation
           </div>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
+          <div className="flex items-center justify-between text-slate-500 text-xs">
             <span>Conversations</span>
             <MessageSquare className="w-4 h-4 text-blue-500" />
           </div>
           <div className="text-2xl font-bold text-slate-900 mt-2 tabular-nums">
             {threads.length}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">{unreadMessages} unread</div>
+          <div className="text-[13px] text-slate-500 mt-1">{unreadMessages} unread</div>
         </div>
       </div>
 
@@ -623,7 +623,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <span className="flex items-center gap-1.5">
             My Homes ({myListings.length})
             {unreadListingNews > 0 && (
-              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">
+              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[11px] font-bold flex items-center justify-center">
                 {unreadListingNews}
               </span>
             )}
@@ -640,7 +640,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         >
           <span>Viewings ({myViewings.length + myRequests.length})</span>
           {pendingViewings + unreadViewingUpdates > 0 && (
-            <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">
+            <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[11px] font-bold flex items-center justify-center">
               {pendingViewings + unreadViewingUpdates}
             </span>
           )}
@@ -657,7 +657,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <span className="flex items-center gap-1.5">
             Messages ({threads.length})
             {unreadMessages > 0 && (
-              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">
+              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[11px] font-bold flex items-center justify-center">
                 {unreadMessages}
               </span>
             )}
@@ -675,7 +675,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <span className="flex items-center gap-1.5">
             Offers
             {unreadOfferNews > 0 && (
-              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">
+              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[11px] font-bold flex items-center justify-center">
                 {unreadOfferNews}
               </span>
             )}
@@ -717,7 +717,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         <div className="space-y-4">
           {myListings.length === 0 ? (
             <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center max-w-md mx-auto space-y-4">
-              <Building2 className="w-10 h-10 text-slate-400 mx-auto" />
+              <Building2 className="w-10 h-10 text-slate-500 mx-auto" />
               <h3 className="text-lg font-bold text-slate-900">No listings created yet</h3>
               <p className="text-xs text-slate-500">
                 You can create a complete listing with direct photos in under 15 minutes.
@@ -750,7 +750,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center justify-between gap-2">
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full  ${
+                          className={`text-[13px] font-bold px-2 py-0.5 rounded-full  ${
                             listing.status === 'live' && !isListingLive(listing)
                               ? 'bg-amber-100 text-amber-900'
                               : listing.status === 'live'
@@ -769,7 +769,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                             : ({ live: 'Live', paused: listing.adminHold ? 'Paused by OwnersMarket' : 'Paused', sold: 'Sold', draft: 'Draft', rejected: 'Needs changes' } as Record<string, string>)[listing.status] ?? listing.status}
                         </span>
 
-                        <span className="text-xs text-slate-400 tabular-nums">
+                        <span className="text-xs text-slate-500 tabular-nums">
                           {listing.viewsCount} views
                         </span>
                       </div>
@@ -782,7 +782,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                         {listing.streetAddress}, {listing.city}
                       </div>
 
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[13px] text-slate-500">
                         {listing.bedrooms} bds · {listing.bathrooms} ba · {listing.sqft} sqft
                       </div>
                     </div>
@@ -1068,7 +1068,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
                       <button
                         onClick={() => handleDelete(listing.id)}
-                        className="p-2 text-slate-400 hover:text-rose-600 rounded-lg min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
+                        className="p-2 text-slate-500 hover:text-rose-600 rounded-lg min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
                         title="Delete listing"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -1087,7 +1087,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         <div className="space-y-4">
           {myViewings.length === 0 && myRequests.length === 0 && (
             <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center max-w-md mx-auto space-y-3">
-              <Calendar className="w-10 h-10 text-slate-400 mx-auto" />
+              <Calendar className="w-10 h-10 text-slate-500 mx-auto" />
               <h3 className="text-lg font-bold text-slate-900">No viewings yet</h3>
               <p className="text-xs text-slate-500">
                 Requests from buyers for your homes will appear here, and so will the viewings you ask for on other homes.
@@ -1113,7 +1113,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
                     <div className="flex items-center gap-2">
                       <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full  ${
+                        className={`text-[13px] font-bold px-2 py-0.5 rounded-full  ${
                           viewing.status === 'confirmed'
                             ? 'bg-emerald-100 text-emerald-900'
                             : viewing.status === 'declined'
@@ -1123,7 +1123,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                       >
                         {viewing.status.charAt(0).toUpperCase() + viewing.status.slice(1)}
                       </span>
-                      <span className="text-xs text-slate-400">
+                      <span className="text-xs text-slate-500">
                         Requested {new Date(viewing.createdAt).toLocaleDateString()}
                       </span>
                     </div>
@@ -1189,7 +1189,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                         <div className="text-sm font-bold text-slate-900">{v.listingTitle}</div>
                         <div className="text-xs text-slate-500">{v.listingAddress}</div>
                       </div>
-                      <span className={`self-start text-[10px] font-bold px-2.5 py-1 rounded-full  ${chip.cls}`}>
+                      <span className={`self-start text-[13px] font-bold px-2.5 py-1 rounded-full  ${chip.cls}`}>
                         {chip.text}
                       </span>
                     </div>
@@ -1238,7 +1238,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           {/* Threads list (4 cols) */}
           <div className="md:col-span-4 border-r border-slate-200 overflow-y-auto max-h-[600px] divide-y divide-slate-100">
             {threads.length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-400">
+              <div className="p-8 text-center text-xs text-slate-500">
                 No conversations yet. Messages you send or receive about a home will appear here.
               </div>
             ) : (
@@ -1255,17 +1255,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                       {thread.unreadCount > 0 && <span className="w-2 h-2 rounded-full bg-rose-600 shrink-0" aria-label="Unread" />}
                       {otherName(thread)}
                       {thread.isAdminThread && thread.buyerId !== activeUser.id && (
-                        <span className="text-[10px] font-bold bg-amber-200 text-amber-950 px-1.5 py-0.5 rounded">OwnersMarket</span>
+                        <span className="text-[13px] font-bold bg-amber-200 text-amber-950 px-1.5 py-0.5 rounded">OwnersMarket</span>
                       )}
                     </span>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[13px] text-slate-500">
                       {new Date(thread.updatedAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}
                     </span>
                   </div>
                   <div className="text-xs text-slate-600 truncate font-medium">
                     {thread.listingTitle}
                   </div>
-                  <div className="text-xs text-slate-400 truncate mt-1">
+                  <div className="text-xs text-slate-500 truncate mt-1">
                     {thread.messages[thread.messages.length - 1]?.content || 'Started chat'}
                   </div>
                 </button>
@@ -1314,7 +1314,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                         key={msg.id}
                         className={`flex flex-col ${isSellerMe ? 'items-end' : 'items-start'}`}
                       >
-                        <div className="text-[10px] text-slate-400 mb-0.5 px-1">
+                        <div className="text-[13px] text-slate-500 mb-0.5 px-1">
                           {msg.senderName} · {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </div>
                         <div
@@ -1338,7 +1338,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 ) : (
                 <>
                 {replyLink && (
-                  <p role="alert" className="px-4 pt-2 bg-white border-t border-slate-200 text-[11px] text-rose-700">
+                  <p role="alert" className="px-4 pt-2 bg-white border-t border-slate-200 text-[13px] text-rose-700">
                     {linkBlockedMessage(replyLink)}
                   </p>
                 )}
@@ -1366,7 +1366,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 )}
               </>
             ) : (
-              <div className="h-full flex items-center justify-center text-slate-400 text-xs">
+              <div className="h-full flex items-center justify-center text-slate-500 text-xs">
                 Select a conversation thread to view messages
               </div>
             )}
