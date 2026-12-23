@@ -13,8 +13,13 @@ import { CostCalculator } from '../components/CostCalculator';
 import { priceDrop } from '../lib/listingNews';
 import { formatCAD } from '../lib/commissionCalc';
 import { viewsLabel } from '../lib/viewCount';
-import { CONTRACT_NOTICE } from '../lib/legalText';
+import { provinceName } from '../data/cities';
 import { db, isGuestUser } from '../lib/db';
+import { similarHomes } from '../lib/similarHomes';
+import { ListingCard } from '../components/ListingCard';
+import { SellerPrompt } from '../components/SellerPrompt';
+import { trackEvent } from '../lib/analytics';
+import { savePendingAction, takePendingAction } from '../lib/pendingAction';
 import { 
   Heart, 
   Share2, 
@@ -53,6 +58,11 @@ interface ListingDetailPageProps {
   onListYourHome?: () => void;
   /** The seller's own preview while creating a listing: nothing is clickable or counted. */
   previewMode?: boolean;
+  /** Every listing on the site, to suggest similar homes. */
+  otherListings?: Listing[];
+  savedIds?: string[];
+  onSelectListing?: (id: string) => void;
+  onNavigate?: (tab: string) => void;
 }
 
 export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
@@ -63,7 +73,11 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
   onBack,
   onOpenAuth,
   onListYourHome,
-  previewMode
+  previewMode,
+  otherListings = [],
+  savedIds = [],
+  onSelectListing,
+  onNavigate
 }) => {
   // Example listings show how a home looks on OwnersMarket; they are not for sale.
   // A seller's preview behaves the same way (no buttons, no view counting) with its own wording.
@@ -90,26 +104,60 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
   // Visitors can write their message first; they create an account to send it
   const handleOpenMessage = () => setMessageModalOpen(true);
 
+  const askToSignIn = (action: 'viewing' | 'offer' | 'report', title: string, subtitle: string) => {
+    savePendingAction(listing.id, action);
+    trackEvent('signup_prompt', { from: action });
+    onOpenAuth?.('signup', { title, subtitle });
+  };
+
+  // Signed in to do something here: carry on with it
+  useEffect(() => {
+    if (isExample || isGuestUser(activeUser)) return;
+    const action = takePendingAction((a) => a.listingId === listing.id && a.action !== 'save')?.action;
+    if (!action || listing.userId === activeUser.id) return;
+    if (action === 'viewing') setViewingModalOpen(true);
+    else if (action === 'offer') setOfferOpen(true);
+    else setReportModalOpen(true);
+  }, [activeUser.id, listing.id]);
+  const similar = isExample ? [] : similarHomes(listing, otherListings);
+
   const handleOpenViewing = () => {
-    if (isGuestUser(activeUser)) onOpenAuth?.('signin');
+    if (isGuestUser(activeUser))
+      askToSignIn('viewing', 'Create a free account to request a viewing', 'Pick a time next. The owner confirms it, and we email you.');
     else setViewingModalOpen(true);
   };
 
   const handleOpenOffer = () => {
     if (isGuestUser(activeUser))
-      onOpenAuth?.('signup', { title: 'Create a free account to make an offer', subtitle: 'The owner sees your offer in their dashboard and replies to you here.' });
+      askToSignIn('offer', 'Create a free account to make an offer', 'The owner sees your offer in their dashboard and replies to you here.');
     else setOfferOpen(true);
   };
 
   const handleOpenReport = () => {
-    if (isGuestUser(activeUser)) onOpenAuth?.('signin');
+    if (isGuestUser(activeUser))
+      askToSignIn('report', 'Create a free account to report this listing', 'We review every report, and may email you if we need to know more.');
     else setReportModalOpen(true);
   };
 
-  const handleShare = () => {
-    navigator.clipboard.writeText(window.location.href);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
+  const handleShare = async () => {
+    const url = `${window.location.origin}/listing/${listing.id}`;
+    trackEvent('share_listing');
+    // Phones: the usual share menu (Messages, WhatsApp, Facebook...). Computers: copy the link.
+    if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+      try {
+        await navigator.share({ title: listing.headline, url });
+        return;
+      } catch (err) {
+        if ((err as Error)?.name === 'AbortError') return; // closed the menu: nothing to do
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      window.prompt('Copy this link:', url);
+    }
   };
 
   return (
@@ -130,7 +178,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
           <button
             onClick={handleShare}
             className="om-chip"
-            title="Copy listing link"
+            title="Share this listing"
           >
             {copiedLink ? <Check className="w-4 h-4 text-emerald-700" aria-hidden="true" /> : <Share2 className="w-4 h-4" aria-hidden="true" />}
             <span aria-live="polite">{copiedLink ? 'Link copied' : 'Share'}</span>
@@ -235,7 +283,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
           </div>
 
           {/* Key facts */}
-          <dl className="flex flex-wrap gap-x-12 gap-y-4 py-6 border-y border-hairline">
+          <dl className="grid grid-cols-2 sm:flex sm:flex-wrap gap-x-6 sm:gap-x-12 gap-y-4 py-6 border-y border-hairline">
             {[
               { label: 'Bedrooms', value: String(listing.bedrooms) },
               { label: 'Bathrooms', value: String(listing.bathrooms) },
@@ -511,6 +559,21 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
           </div>
         </aside>
       </div>
+
+      {similar.length > 0 && onSelectListing && (
+        <section aria-labelledby="similar-heading" className="pt-10 border-t border-hairline flex flex-col gap-6">
+          <h2 id="similar-heading" className="text-[26px] sm:text-[30px] leading-[1.1] font-semibold tracking-[-0.03em] text-slate-900">
+            More homes for sale by owner in {provinceName(listing.province)}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-10">
+            {similar.map((l) => (
+              <ListingCard key={l.id} listing={l} isFavorited={savedIds.includes(l.id)} onToggleFavorite={onToggleFavorite} onSelect={onSelectListing} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {!isExample && !isOwner && onNavigate && <SellerPrompt onNavigate={onNavigate} />}
 
       {/* Mobile Sticky Bottom CTA Bar (< lg) */}
       <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-hairline px-4 py-3 flex items-center justify-between gap-3">

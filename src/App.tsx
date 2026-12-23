@@ -7,13 +7,9 @@ import { isSupabaseConfigured } from './lib/supabase';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { LandingPage } from './pages/LandingPage';
-import { BrowsePage, BrowseFilters } from './pages/BrowsePage';
-import { ListingDetailPage } from './pages/ListingDetailPage';
-import { SavedPage } from './pages/SavedPage';
-import { HowItWorksPage } from './pages/HowItWorksPage';
-import { AboutPage } from './pages/AboutPage';
-import { PricingPage } from './pages/PricingPage';
-import { CityPage, ProvincePage, RegionsPage } from './pages/ProvincePage';
+import { filtersFromSearch, filtersToSearch, type BrowseFilters } from './lib/browseFilters';
+import { draftHasContent, savePrefill } from './lib/listingDraft';
+import { OPEN_PROVINCES } from './data/cities';
 import { CITY_PATH_RE, PROVINCE_PATH_RE, cityTitle, provinceBySlug } from '../netlify/edge-functions/lib/regions.ts';
 import { ARTICLE_META } from '../netlify/edge-functions/lib/articles.ts';
 import { SavingsCalculator } from './components/SavingsCalculator';
@@ -24,10 +20,23 @@ import { SetupNotice } from './components/SetupNotice';
 import { PromoBar } from './components/PromoBar';
 import type { HomepagePromo } from './lib/promo';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { savePendingAction, takePendingAction } from './lib/pendingAction';
 import { TAB_PATHS, pathFor } from './lib/routes';
 import { initAnalytics, trackEvent, trackPageView } from './lib/analytics';
 
-// Heavier pages load only when visited (keeps the first page load fast)
+// Every page except the homepage loads only when visited (keeps the first page load fast).
+// The two that most visitors open next are fetched quietly once the first page is up.
+const loadBrowse = () => import('./pages/BrowsePage');
+const loadDetail = () => import('./pages/ListingDetailPage');
+const BrowsePage = lazy(() => loadBrowse().then((m) => ({ default: m.BrowsePage })));
+const ListingDetailPage = lazy(() => loadDetail().then((m) => ({ default: m.ListingDetailPage })));
+const SavedPage = lazy(() => import('./pages/SavedPage').then((m) => ({ default: m.SavedPage })));
+const HowItWorksPage = lazy(() => import('./pages/HowItWorksPage').then((m) => ({ default: m.HowItWorksPage })));
+const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
+const PricingPage = lazy(() => import('./pages/PricingPage').then((m) => ({ default: m.PricingPage })));
+const ProvincePage = lazy(() => import('./pages/ProvincePage').then((m) => ({ default: m.ProvincePage })));
+const CityPage = lazy(() => import('./pages/ProvincePage').then((m) => ({ default: m.CityPage })));
+const RegionsPage = lazy(() => import('./pages/ProvincePage').then((m) => ({ default: m.RegionsPage })));
 const WizardPage = lazy(() => import('./pages/WizardPage').then((m) => ({ default: m.WizardPage })));
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
 type DashboardIntent = { tab: 'listings' | 'viewings' | 'messages' | 'offers' | 'alerts'; threadId?: string; nonce: number };
@@ -156,8 +165,9 @@ function MainApp() {
     return t === 'listings' || t === 'viewings' || t === 'messages' || t === 'offers' || t === 'alerts' ? { tab: t, nonce: Date.now() } : null;
   });
   const [unreadCount, setUnreadCount] = useState(0);
-  // Filters from the homepage search box, handed to the browse page
-  const [browseFilters, setBrowseFilters] = useState<BrowseFilters | undefined>(undefined);
+  // The browse page reads its filters from the page address. This number changes each time someone
+  // arrives there (a menu click, a search, Back), so the page starts again from the new address.
+  const [browseVisit, setBrowseVisit] = useState(0);
   const [dashboardBadge, setDashboardBadge] = useState(0);
 
   // Keep the screen in sync with the database cache
@@ -165,7 +175,7 @@ function MainApp() {
     const sync = () => {
       setListings(db.getListings());
       setSavedIds(db.getSavedIds());
-      setHasDraft(!!db.getDraft());
+      setHasDraft(draftHasContent(db.getDraft()));
       setDataReady(db.isLoaded());
       setLoadError(db.getLoadError());
       setUnreadCount(db.getUnreadNotificationCount());
@@ -182,16 +192,56 @@ function MainApp() {
     return db.subscribe(sync);
   }, [activeUser.id]);
 
-  // Browser back / forward buttons
+  // Browser back / forward buttons: the page, its filters, and how far down it was scrolled
+  const restoreScroll = useRef<number | null>(null);
   useEffect(() => {
     const onPop = () => {
       const { tab, listingId } = parsePath(window.location.pathname);
+      restoreScroll.current = Number(window.history.state?.scrollY) || 0;
       setCurrentTab(tab);
       setSelectedListingId(listingId);
+      setBrowseVisit((n) => n + 1);
       setEditListing(null);
     };
+    // Remember the scroll position with each page in the history
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        window.history.replaceState({ ...window.history.state, scrollY: Math.round(window.scrollY) }, '');
+      }, 250);
+    };
     window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+  useEffect(() => {
+    const y = restoreScroll.current;
+    if (y === null) return;
+    restoreScroll.current = null;
+    // The page may still be drawing (or downloading), so wait until it's tall enough, up to a second
+    const started = performance.now();
+    let frame = 0;
+    const settle = () => {
+      if (document.documentElement.scrollHeight >= y + window.innerHeight || performance.now() - started > 1000) {
+        window.scrollTo({ top: y, behavior: 'instant' });
+      } else frame = requestAnimationFrame(settle);
+    };
+    frame = requestAnimationFrame(settle);
+    return () => cancelAnimationFrame(frame);
+  }, [currentTab, selectedListingId, browseVisit]);
+
+  // Fetch the pages people open next, once the browser has nothing better to do
+  useEffect(() => {
+    const t = setTimeout(() => {
+      void loadBrowse().catch(() => {});
+      void loadDetail().catch(() => {});
+    }, 2500);
+    return () => clearTimeout(t);
   }, []);
 
   const pageTitle = titleFor(currentTab, selectedListingId);
@@ -239,15 +289,23 @@ function MainApp() {
     return db.onIncomingNotification((n) => showToast(`🔔 ${n.title}`));
   }, [showToast]);
 
-  const handleNavigate = useCallback((tab: string, listingId?: string) => {
+  const handleNavigate = useCallback((tab: string, listingId?: string, search = '') => {
     const nextListing = ['detail', 'example', 'province', 'city', 'article'].includes(tab) ? listingId ?? null : null;
     setSelectedListingId(nextListing);
     setEditListing(null); // every normal "List your home" starts a NEW listing
     setCurrentTab(tab);
-    const path = pathFor(tab, nextListing);
-    if (window.location.pathname !== path) window.history.pushState({}, '', path);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const path = pathFor(tab, nextListing) + search;
+    // Keep this page's scroll position for the Back button before leaving it
+    if (window.location.pathname + window.location.search !== path) {
+      window.history.replaceState({ ...window.history.state, scrollY: Math.round(window.scrollY) }, '');
+      // "Back to homes" on a listing returns to the list it was opened from
+      const fromList = tab === 'detail' && /^\/($|browse|saved|for-sale-by-owner)/.test(window.location.pathname);
+      window.history.pushState(fromList ? { fromList } : {}, '', path);
+    }
+    setBrowseVisit((n) => n + 1);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
+  const handleBrowse = useCallback((filters: BrowseFilters) => handleNavigate('browse', undefined, filtersToSearch(filters)), [handleNavigate]);
 
   const [authCopy, setAuthCopy] = useState<{ title?: string; subtitle?: string }>({});
   const handleOpenAuth = (mode: 'signin' | 'signup' = 'signin', opts: { title?: string; subtitle?: string } = {}) => {
@@ -286,10 +344,21 @@ function MainApp() {
     }
   };
 
+  // A home someone tried to save while signed out is saved once they're in
+  useEffect(() => {
+    if (isGuestUser(activeUser) || !dataReady) return;
+    const id = takePendingAction((a) => a.action === 'save')?.listingId;
+    if (!id || db.getSavedIds().includes(id)) return;
+    db.toggleFavorite(id)
+      .then(() => showToast('Saved. Find it under Saved homes.'))
+      .catch((err) => showToast(err?.message || 'Could not update your saved homes.'));
+  }, [activeUser.id, dataReady]);
+
   const handleToggleFavorite = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
     if (isGuestUser(activeUser)) {
-      handleOpenAuth('signup');
+      savePendingAction(id, 'save');
+      handleOpenAuth('signup', { title: 'Create a free account to save this home', subtitle: 'We’ll keep it in your saved homes and tell you if the price drops.' });
       return;
     }
     try {
@@ -345,18 +414,16 @@ function MainApp() {
               onSelectListing={handleSelectListing}
               onNavigate={handleNavigate}
               promo={homepagePromo}
-              onSearch={(filters) => {
-                setBrowseFilters(filters);
-                handleNavigate('browse');
-              }}
+              onSearch={handleBrowse}
             />
           )}
 
           {currentTab === 'browse' &&
             (dataReady ? (
               <BrowsePage
-                key={JSON.stringify(browseFilters ?? {})}
-                initialFilters={browseFilters}
+                key={browseVisit}
+                initialFilters={filtersFromSearch(window.location.search, OPEN_PROVINCES.map((p) => p.code))}
+                onNavigate={handleNavigate}
                 listings={listings.filter((l) => isListingLive(l))}
                 savedIds={savedIds}
                 onToggleFavorite={handleToggleFavorite}
@@ -371,11 +438,20 @@ function MainApp() {
           {currentTab === 'detail' &&
             (currentListing ? (
               <ListingDetailPage
+                key={currentListing.id}
                 listing={currentListing}
+                otherListings={listings}
+                savedIds={savedIds}
+                onSelectListing={handleSelectListing}
+                onNavigate={handleNavigate}
                 activeUser={activeUser}
                 isFavorited={savedIds.includes(currentListing.id)}
                 onToggleFavorite={handleToggleFavorite}
-                onBack={() => handleNavigate('browse')}
+                onBack={() => {
+                  // Opened from a list of homes: go back to it, filters, scroll position and all
+                  if (window.history.state?.fromList) window.history.back();
+                  else handleNavigate('browse');
+                }}
                 onOpenAuth={handleOpenAuth}
               />
             ) : dataReady ? (
@@ -415,10 +491,7 @@ function MainApp() {
                 activeUser={activeUser}
                 onNavigate={handleNavigate}
                 intent={dashboardIntent}
-                onBrowse={(filters) => {
-                  setBrowseFilters(filters);
-                  handleNavigate('browse');
-                }}
+                onBrowse={handleBrowse}
                 onEditListing={(listing) => {
                   handleNavigate('wizard');
                   // Continue any changes still waiting for review
@@ -507,7 +580,13 @@ function MainApp() {
                   Estimate what you could save using an example commission rate. Commission rates vary by province and are negotiable. All figures are estimates.
                 </p>
               </div>
-              <SavingsCalculator onApplyToListing={() => handleNavigate('wizard')} onNavigate={handleNavigate} />
+              <SavingsCalculator
+                onApplyToListing={(price, province) => {
+                  savePrefill({ price, province });
+                  handleNavigate('wizard');
+                }}
+                onNavigate={handleNavigate}
+              />
             </div>
           )}
         </Suspense>

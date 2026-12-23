@@ -28,7 +28,7 @@ export const PasswordRecoveryModal: React.FC = () => {
             <KeyRound className="h-5 w-5 text-emerald-600" />
             <h2 className="text-lg font-bold">Choose a new password</h2>
           </div>
-          <button type="button" onClick={dismissRecovery} aria-label="Close" className="text-slate-400 hover:text-slate-600">
+          <button type="button" onClick={dismissRecovery} aria-label="Close" className="text-slate-500 hover:text-slate-600">
             <X className="h-5 w-5" />
           </button>
         </div>

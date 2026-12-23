@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import React, { useState, useEffect, useRef } from 'react';
 import { savePendingMessage } from '../lib/pendingMessage';
 import { trackEvent } from '../lib/analytics';
@@ -52,6 +53,8 @@ export const MessageModal: React.FC<MessageModalProps> = ({
     if (isOpen && currentThread && currentThread.unreadCount > 0) void db.markThreadRead(currentThread.id);
   }, [isOpen, currentThread?.id, currentThread?.unreadCount]);
 
+  const dialogRef = useDialog<HTMLDivElement>(isOpen, onClose);
+
   // IMPORTANT: every hook must run before this line, otherwise React crashes when the window opens
   if (!isOpen) return null;
 
@@ -94,7 +97,7 @@ export const MessageModal: React.FC<MessageModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-white rounded-2xl max-w-lg w-full h-[600px] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
+      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="message-title" className="outline-none bg-white rounded-2xl max-w-lg w-full h-[600px] max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
         
         {/* Header */}
         <div className="px-6 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -103,13 +106,13 @@ export const MessageModal: React.FC<MessageModalProps> = ({
               {(listing.sellerName || 'H').charAt(0).toUpperCase()}
             </div>
             <div>
-              <div className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <div id="message-title" className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <span>{listing.sellerName}</span>
-                <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded">
+                <span className="text-[13px] font-semibold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded">
                   Homeowner
                 </span>
               </div>
-              <div className="text-xs text-slate-500 truncate max-w-[220px]">
+              <div className="text-[13px] text-slate-500 truncate max-w-[220px]">
                 {listing.neighborhood}, {listing.city}
               </div>
             </div>
@@ -126,7 +129,7 @@ export const MessageModal: React.FC<MessageModalProps> = ({
           )}
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 rounded-lg min-h-[44px] min-w-[44px] flex items-center justify-center"
+            className="p-2 text-slate-500 hover:text-slate-600 rounded-lg min-h-[44px] min-w-[44px] flex items-center justify-center"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -138,7 +141,7 @@ export const MessageModal: React.FC<MessageModalProps> = ({
 
         {/* Rate limit status alert if approaching limit */}
         {!currentThread && (
-          <div className="px-4 py-2 bg-slate-100/80 border-b border-slate-200 text-[11px] text-slate-600 flex items-center justify-between">
+          <div className="px-4 py-2 bg-slate-100/80 border-b border-slate-200 text-[13px] text-slate-600 flex items-center justify-between">
             <span className="flex items-center gap-1.5">
               <ShieldAlert className="w-3.5 h-3.5 text-slate-500" />
               <span>Messages go directly to the homeowner. To prevent spam, new conversations are limited to 5 per hour (2 for accounts under a day old).</span>
@@ -147,13 +150,13 @@ export const MessageModal: React.FC<MessageModalProps> = ({
         )}
 
         {info && (
-          <div role="status" className="p-3 bg-emerald-50 border-b border-emerald-200 text-xs text-emerald-900">
+          <div role="status" className="p-3 bg-emerald-50 border-b border-emerald-200 text-[13px] text-emerald-900">
             {info}
           </div>
         )}
 
         {rateLimitError && (
-          <div className="p-3 bg-rose-50 border-b border-rose-200 text-xs text-rose-800 flex items-start gap-2">
+          <div className="p-3 bg-rose-50 border-b border-rose-200 text-[13px] text-rose-800 flex items-start gap-2">
             <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
             <p>{rateLimitError}</p>
           </div>
@@ -162,12 +165,12 @@ export const MessageModal: React.FC<MessageModalProps> = ({
         {/* Messages Body */}
         <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/50">
           {(!currentThread || currentThread.messages.length === 0) ? (
-            <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400 space-y-2">
+            <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500 space-y-2">
               <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
                 <Sparkles className="w-6 h-6" />
               </div>
               <div className="text-sm font-semibold text-slate-700">Start a direct conversation</div>
-              <p className="text-xs text-slate-500 max-w-xs">
+              <p className="text-[13px] text-slate-500 max-w-xs">
                 Ask about heating bills, recent upgrades, strata rules, or preferred possession dates directly.
               </p>
             </div>
@@ -180,7 +183,7 @@ export const MessageModal: React.FC<MessageModalProps> = ({
                   key={msg.id}
                   className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
                 >
-                  <div className="text-[10px] text-slate-400 mb-1 px-1">
+                  <div className="text-[13px] text-slate-500 mb-1 px-1">
                     {msg.senderName} · {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </div>
                   <div
@@ -201,7 +204,7 @@ export const MessageModal: React.FC<MessageModalProps> = ({
         </div>
 
         {/* Active Account Identity */}
-        <div className="px-4 py-1.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+        <div className="px-4 py-1.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[13px] text-slate-500">
           <span className="flex items-center gap-1.5 truncate">
             <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
             {isGuest ? (
@@ -210,7 +213,7 @@ export const MessageModal: React.FC<MessageModalProps> = ({
               <span>Sending as: <strong className="text-slate-800">{activeUser.name}</strong> ({activeUser.email || 'your account'})</span>
             )}
           </span>
-          <span className="text-[10px] text-slate-400 shrink-0">Direct to owner</span>
+          <span className="text-[13px] text-slate-500 shrink-0">Direct to owner</span>
         </div>
 
         {/* Input Footer */}
@@ -219,7 +222,7 @@ export const MessageModal: React.FC<MessageModalProps> = ({
         ) : (
         <>
         {linkFound && (
-          <p role="alert" className="px-4 pt-2 bg-white border-t border-slate-200 text-[11px] text-rose-700">
+          <p role="alert" className="px-4 pt-2 bg-white border-t border-slate-200 text-[13px] text-rose-700">
             Links can’t be sent in messages, for everyone’s safety. Please remove “{linkFound}”.
           </p>
         )}

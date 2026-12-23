@@ -1,9 +1,14 @@
+import { useDialog } from '../hooks/useDialog';
 import React, { useState } from 'react';
 import { trackEvent } from '../lib/analytics';
 import { Listing, UserProfile } from '../types/listing';
 import { db } from '../lib/db';
 import { Calendar, Clock, X, CheckCircle2, ShieldCheck, Mail, AlertCircle } from 'lucide-react';
 import { stripHtml, stripHtmlKeepLines, validateEmail, validatePhone } from '../lib/security';
+
+/** A day as YYYY-MM-DD on the visitor's own calendar (UTC would say tomorrow on a Canadian evening). */
+const localDay = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 interface ViewingModalProps {
   listing: Listing;
@@ -23,7 +28,7 @@ export const ViewingModal: React.FC<ViewingModalProps> = ({
   const [preferredDate, setPreferredDate] = useState(() => {
     const d = new Date();
     d.setDate(d.getDate() + 2);
-    return d.toISOString().split('T')[0];
+    return localDay(d);
   });
   const [preferredTimeSlot, setPreferredTimeSlot] = useState<'morning' | 'afternoon' | 'evening'>('afternoon');
   const [buyerName, setBuyerName] = useState(activeUser.name || '');
@@ -43,6 +48,8 @@ export const ViewingModal: React.FC<ViewingModalProps> = ({
       setErrorMsg(null);
     }
   }, [isOpen, activeUser]);
+
+  const dialogRef = useDialog<HTMLDivElement>(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -95,17 +102,17 @@ export const ViewingModal: React.FC<ViewingModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="viewing-title" className="outline-none bg-white rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200">
         
         {/* Modal Header */}
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
           <div>
-            <h3 className="text-lg font-bold text-slate-900">Request a private viewing</h3>
-            <p className="text-xs text-slate-500 truncate max-w-xs">{listing.headline}</p>
+            <h3 id="viewing-title" className="text-lg font-bold text-slate-900">Request a private viewing</h3>
+            <p className="text-[13px] text-slate-500 truncate max-w-xs">{listing.headline}</p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 min-h-[44px] min-w-[44px] flex items-center justify-center"
+            className="p-2 text-slate-500 hover:text-slate-600 rounded-lg hover:bg-slate-100 min-h-[44px] min-w-[44px] flex items-center justify-center"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -133,14 +140,14 @@ export const ViewingModal: React.FC<ViewingModalProps> = ({
         ) : (
           <form onSubmit={handleSubmit} className="p-6 space-y-4">
             {/* Direct-contact reminder */}
-            <div className="bg-emerald-50 text-emerald-900 p-3 rounded-xl text-xs flex items-center gap-2 border border-emerald-200/80">
+            <div className="bg-emerald-50 text-emerald-900 p-3 rounded-xl text-[13px] flex items-center gap-2 border border-emerald-200/80">
               <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
-              <span>OwnersMarket connects you directly with the homeowner with zero broker pressure.</span>
+              <span>OwnersMarket connects you directly with the homeowner. There’s no agent in between.</span>
             </div>
 
             {/* Date selection */}
             <div>
-              <label htmlFor="viewing-preferred-date" className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label htmlFor="viewing-preferred-date" className="block text-[13px] font-semibold text-slate-700 mb-1.5">
                 Preferred date
               </label>
               <div className="relative">
@@ -148,7 +155,7 @@ export const ViewingModal: React.FC<ViewingModalProps> = ({
                   id="viewing-preferred-date"
                   type="date"
                   required
-                  min={new Date().toISOString().split('T')[0]}
+                  min={localDay(new Date())}
                   value={preferredDate}
                   onChange={(e) => setPreferredDate(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700"
@@ -158,7 +165,7 @@ export const ViewingModal: React.FC<ViewingModalProps> = ({
 
             {/* Time Slot */}
             <div>
-              <span className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <span className="block text-[13px] font-semibold text-slate-700 mb-1.5">
                 Preferred time of day
               </span>
               <div className="grid grid-cols-3 gap-2">
@@ -171,14 +178,14 @@ export const ViewingModal: React.FC<ViewingModalProps> = ({
                     key={slot.id}
                     type="button"
                     onClick={() => setPreferredTimeSlot(slot.id as any)}
-                    className={`p-2.5 rounded-xl text-xs border text-center transition-all cursor-pointer min-h-[44px] ${
+                    className={`p-2.5 rounded-xl text-[13px] border text-center transition-all cursor-pointer min-h-[44px] ${
                       preferredTimeSlot === slot.id
                         ? 'border-emerald-700 bg-emerald-50 text-emerald-900 font-semibold ring-1 ring-emerald-700'
                         : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                     }`}
                   >
                     <div className="font-semibold">{slot.label}</div>
-                    <div className="text-[10px] text-slate-500">{slot.time}</div>
+                    <div className="text-[13px] text-slate-500">{slot.time}</div>
                   </button>
                 ))}
               </div>
@@ -187,7 +194,7 @@ export const ViewingModal: React.FC<ViewingModalProps> = ({
             {/* Contact details */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label htmlFor="viewing-buyer-name" className="block text-xs font-semibold text-slate-700 mb-1">Your full name</label>
+                <label htmlFor="viewing-buyer-name" className="block text-[13px] font-semibold text-slate-700 mb-1">Your full name</label>
                 <input
                   id="viewing-buyer-name"
                   type="text"
@@ -198,7 +205,7 @@ export const ViewingModal: React.FC<ViewingModalProps> = ({
                 />
               </div>
               <div>
-                <label htmlFor="viewing-buyer-phone" className="block text-xs font-semibold text-slate-700 mb-1">Phone number</label>
+                <label htmlFor="viewing-buyer-phone" className="block text-[13px] font-semibold text-slate-700 mb-1">Phone number</label>
                 <input
                   id="viewing-buyer-phone"
                   type="tel"
@@ -211,7 +218,7 @@ export const ViewingModal: React.FC<ViewingModalProps> = ({
             </div>
 
             <div>
-              <label htmlFor="viewing-buyer-email" className="block text-xs font-semibold text-slate-700 mb-1">Email for your confirmation</label>
+              <label htmlFor="viewing-buyer-email" className="block text-[13px] font-semibold text-slate-700 mb-1">Email for your confirmation</label>
               <input
                 id="viewing-buyer-email"
                 type="email"
@@ -224,7 +231,7 @@ export const ViewingModal: React.FC<ViewingModalProps> = ({
 
             {/* Notes */}
             <div>
-              <label htmlFor="viewing-buyer-notes" className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="viewing-buyer-notes" className="block text-[13px] font-semibold text-slate-700 mb-1">
                 Note for homeowner (optional)
               </label>
               <textarea
@@ -233,13 +240,13 @@ export const ViewingModal: React.FC<ViewingModalProps> = ({
                 placeholder="e.g., Pre-approved buyer, flexible on schedule, have a question about the lot..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 placeholder:text-slate-400"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 placeholder:text-slate-500"
               />
             </div>
 
             {/* Error Message */}
             {errorMsg && (
-              <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs flex items-center gap-2">
+              <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-[13px] flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
                 <span>{errorMsg}</span>
               </div>
@@ -261,7 +268,7 @@ export const ViewingModal: React.FC<ViewingModalProps> = ({
                 disabled={submitting}
                 className="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white font-semibold text-sm rounded-xl transition-all shadow-sm min-h-[44px] flex items-center gap-2 cursor-pointer"
               >
-                {submitting ? 'Sending...' : 'Send Viewing Request'}
+                {submitting ? 'Sending…' : 'Send viewing request'}
               </button>
             </div>
           </form>

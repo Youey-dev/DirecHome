@@ -223,7 +223,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               Terms of use and advertising agreement
             </h1>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-slate-500 mt-1">
               Last updated: November 23, 2026 · Applies across Canada
             </p>
           </div>
@@ -324,7 +324,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               Privacy policy
             </h1>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-slate-500 mt-1">
               Applies across Canada · Last updated: November 24, 2026
             </p>
           </div>
@@ -471,7 +471,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
                   <span>Delete my account and data</span>
                 </button>
               </div>
-              <p className="text-[11px] text-rose-800 leading-relaxed">
+              <p className="text-[13px] text-rose-800 leading-relaxed">
                 Deleting your account removes your profile, listings, photos, saved homes and conversations from the live site immediately. Remaining copies (such as backups) are erased within 30 days, except records we must keep for tax or legal reasons. Cancel any active listing subscription first.
               </p>
             </div>
@@ -493,7 +493,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               Community and listing rules
             </h1>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-slate-500 mt-1">
               Standards for sellers and buyers across Canada · Last updated: October 14, 2026
             </p>
           </div>
@@ -528,7 +528,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               Email notifications and CASL
             </h1>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-slate-500 mt-1">
               Email preferences and unsubscribe
             </p>
           </div>
@@ -591,7 +591,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
             )}
 
             <div className="pt-2 flex items-center justify-between">
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[13px] text-slate-500">
                 You can unsubscribe or change preferences at any time in compliance with CASL.
               </span>
               <button

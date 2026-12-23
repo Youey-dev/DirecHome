@@ -29,7 +29,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onNavi
   return (
     <aside 
       aria-label="Cookie & Privacy Consent"
-      className="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-md z-50 bg-white text-slate-900 border border-hairline rounded-2xl p-4 sm:p-5 shadow-xl animate-fade-in"
+      className="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-md z-40 bg-white text-slate-900 border border-hairline rounded-2xl p-4 sm:p-5 shadow-xl animate-fade-in"
     >
       <div className="flex items-start gap-3">
         <div className="space-y-2 flex-1">
@@ -48,7 +48,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onNavi
 
           {analyticsAvailable ? (
             <p className="text-[13px] text-slate-600 leading-relaxed">
-              We use essential browser storage to keep you signed in and remember your listing draft. We also use Google Analytics to count visits and see which pages help people, so we can improve the site. We never use it for advertising or sell your personal data. You can turn analytics off here, or any time from "Cookie settings" at the bottom of the page.
+              We store what keeps you signed in and saves your listing draft. We also use Google Analytics to count visits, never for ads, and we never sell your data. Change this any time in “Cookie settings” at the bottom of the page.
             </p>
           ) : (
             <p className="text-[13px] text-slate-600 leading-relaxed">

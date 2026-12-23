@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Heart, ShieldCheck, LayoutDashboard, LogOut, ChevronDown } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Heart, ShieldCheck, LayoutDashboard, LogOut, ChevronDown, Menu, X } from 'lucide-react';
 import { AppNotification, UserProfile } from '../types/listing';
 import { useAuth } from '../context/AuthContext';
 import { NotificationBell } from './NotificationBell';
@@ -30,6 +30,18 @@ export const Header: React.FC<HeaderProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
 
+  // Escape closes whichever menu is open
+  useEffect(() => {
+    if (!mobileMenuOpen && !userDropdownOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMobileMenuOpen(false);
+      setUserDropdownOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [mobileMenuOpen, userDropdownOpen]);
+
   const isGuest = activeUser.isGuest || activeUser.role === 'guest' || !activeUser.email;
 
   const handleNav = (tab: string) => {
@@ -55,7 +67,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="relative z-40 w-full bg-white">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 sm:py-5 flex flex-wrap items-center justify-between gap-x-7 gap-y-1">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 sm:py-5 flex items-center justify-between gap-x-2 sm:gap-x-6">
         {/* Brand */}
         <NavLink
           to="landing"
@@ -67,26 +79,23 @@ export const Header: React.FC<HeaderProps> = ({
           <span>OwnersMarket</span>
         </NavLink>
 
-        {/* Signed in: bell and account menu sit beside the logo on phones, at the end of the row on wider screens */}
-        <nav aria-label="Main" className="order-last sm:order-none w-full sm:w-auto sm:ml-auto flex flex-wrap items-center gap-x-6 sm:gap-x-7 -mt-1 sm:mt-0">
-          <NavLink to="browse" onNavigate={handleNav} className={linkClass(currentTab === 'browse')}>
+        {/* Phones: one row. The links live in the menu; "Sell" stays in sight. */}
+        <nav aria-label="Main" className="ml-auto flex items-center gap-x-1 sm:gap-x-5 lg:gap-x-7">
+          <NavLink to="browse" onNavigate={handleNav} className={`${linkClass(currentTab === 'browse')} max-md:hidden`}>
             Browse
-          </NavLink>
-          <NavLink to="wizard" onNavigate={handleNav} className={linkClass(currentTab === 'wizard')}>
-            {hasDraft ? 'Resume listing' : 'Sell'}
           </NavLink>
           <NavLink
             to="guides"
             onNavigate={handleNav}
-            className={linkClass(['guides', 'article', 'guide-selling', 'guide-bc', 'guide-buying'].includes(currentTab))}
+            className={`${linkClass(['guides', 'article', 'guide-selling', 'guide-bc', 'guide-buying'].includes(currentTab))} max-md:hidden`}
           >
             Guides
           </NavLink>
-          <NavLink to="pricing" onNavigate={handleNav} className={linkClass(currentTab === 'pricing')}>
+          <NavLink to="pricing" onNavigate={handleNav} className={`${linkClass(currentTab === 'pricing')} max-md:hidden`}>
             Pricing
           </NavLink>
           {!isGuest && (
-            <button onClick={() => handleNav('dashboard')} className={`${linkClass(currentTab === 'dashboard')} hidden md:inline-flex gap-1.5`}>
+            <button onClick={() => handleNav('dashboard')} className={`${linkClass(currentTab === 'dashboard')} max-md:hidden gap-1.5`}>
               Dashboard
               {dashboardBadge > 0 && (
                 <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-rose-700 text-white text-[11px] font-semibold inline-flex items-center justify-center">
@@ -97,19 +106,37 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
           {isGuest && (
-            <button onClick={() => onOpenAuth('signin')} className={linkClass(false)}>
+            <button onClick={() => onOpenAuth('signin')} className={`${linkClass(false)} max-md:hidden`}>
               Sign in
             </button>
           )}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className={`${linkClass(mobileMenuOpen)} gap-1`}
+            className={`${linkClass(mobileMenuOpen)} gap-1 max-md:hidden`}
             aria-expanded={mobileMenuOpen}
             aria-controls="site-menu"
           >
             More
             <ChevronDown className={`w-4 h-4 transition-transform ${mobileMenuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
+          <NavLink
+            to="wizard"
+            onNavigate={handleNav}
+            aria-current={currentTab === 'wizard' ? 'page' : undefined}
+            className={`om-btn om-btn-dark !min-h-[44px] !px-4 sm:!px-5 !text-[15px] whitespace-nowrap ${isGuest ? '' : 'max-md:hidden'}`}
+          >
+            {hasDraft ? (
+              <>
+                <span className="sm:hidden">Resume</span>
+                <span className="max-sm:hidden">Resume listing</span>
+              </>
+            ) : (
+              <>
+                <span className="sm:hidden">Sell</span>
+                <span className="max-sm:hidden">List your home</span>
+              </>
+            )}
+          </NavLink>
         </nav>
 
         {!isGuest && (
@@ -195,12 +222,36 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
         )}
+
+        <button
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="md:hidden w-11 h-11 -mr-2 flex items-center justify-center rounded-full text-slate-900 hover:bg-mist cursor-pointer"
+          aria-label={mobileMenuOpen ? 'Close menu' : 'Menu'}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="site-menu"
+        >
+          {mobileMenuOpen ? <X className="w-6 h-6" aria-hidden="true" /> : <Menu className="w-6 h-6" aria-hidden="true" />}
+        </button>
       </div>
 
-      {/* "More": everything else, at every screen size */}
+      {/* "More" on wide screens; the whole menu on phones */}
       {mobileMenuOpen && (
         <div id="site-menu" className="max-w-[1200px] mx-auto px-4 sm:px-6 pb-6">
           <div className="border-t border-hairline pt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8">
+            <NavLink to="browse" onNavigate={handleNav} className={`${drawerItem} md:hidden`}>
+              Browse homes
+            </NavLink>
+            <NavLink to="wizard" onNavigate={handleNav} className={`${drawerItem} md:hidden`}>
+              {hasDraft ? 'Resume your listing' : 'List your home'}
+            </NavLink>
+            <NavLink to="pricing" onNavigate={handleNav} className={`${drawerItem} md:hidden`}>
+              Pricing
+            </NavLink>
+            {isGuest && (
+              <button onClick={() => { setMobileMenuOpen(false); onOpenAuth('signin'); }} className={`${drawerItem} md:hidden`}>
+                <span>Sign in</span>
+              </button>
+            )}
             {isGuest && (
               <button onClick={() => { setMobileMenuOpen(false); onOpenAuth('signup'); }} className={drawerItem}>
                 <span>Create an account</span>

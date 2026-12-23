@@ -62,14 +62,14 @@ const CtaButtons: React.FC<{ onNavigate: Nav }> = ({ onNavigate }) => (
   <div className="flex flex-wrap gap-3">
     <button
       onClick={() => onNavigate('wizard')}
-      className="px-6 py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-md cursor-pointer min-h-[48px]"
+      className="om-btn om-btn-dark"
     >
       List your home
     </button>
     <NavLink
       to="browse"
       onNavigate={onNavigate}
-      className="px-6 py-3.5 border border-slate-300 bg-white hover:border-slate-500 font-semibold rounded-md min-h-[48px] inline-flex items-center"
+      className="om-btn om-btn-outline"
     >
       Browse all homes
     </NavLink>

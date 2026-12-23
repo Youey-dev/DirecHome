@@ -108,6 +108,17 @@ body {
   outline-offset: 2px;
 }
 
+/* iPhones zoom the whole page in when a field with text under 16px is tapped, and stay zoomed.
+   So on phones, every field's text is at least 16px. */
+@media (max-width: 767px) {
+  :is(input, select, textarea):is([class*="text-sm"], [class*="text-xs"], [class*="text-[13px]"], [class*="text-[15px]"]) { font-size: 16px; }
+}
+
+/* People who ask their device for less movement get none */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
 /* Shared button and chip styles */
 @layer components {
 .om-btn {

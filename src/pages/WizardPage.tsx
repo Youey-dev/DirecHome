@@ -14,7 +14,6 @@ import { AGENT_FIXED_RANGE, AGENT_OFFER_NOTICE, AGENT_PERCENT_RANGE, describeAge
 import { 
   Building2, 
   MapPin, 
-  DollarSign, 
   Camera, 
   FileText, 
   Gift, 
@@ -27,7 +26,6 @@ import {
   Star, 
   AlertCircle, 
   Lock, 
-  Sparkles,
   HelpCircle,
   Eye,
   ShieldAlert,
@@ -38,6 +36,7 @@ import { sanitizeHtml, stripHtml, stripHtmlKeepLines, validateCanadianPostalCode
 import { isGuestUser } from '../lib/db';
 import { loadDraftPhotos, saveDraftPhotos } from '../lib/draftPhotos';
 import { trackEvent } from '../lib/analytics';
+import { draftHasContent, takePrefill } from '../lib/listingDraft';
 import { ListingDetailPage } from './ListingDetailPage';
 interface WizardPageProps {
   activeUser: UserProfile;
@@ -51,12 +50,14 @@ interface WizardPageProps {
 const STEPS = [
   { id: 1, title: 'Address and type', subtitle: 'Where is your home located?' },
   { id: 2, title: 'Details and price', subtitle: 'Size, rooms and asking price' },
-  { id: 3, title: 'Photos', subtitle: 'Upload clear photos (resized on your device)' },
+  { id: 3, title: 'Photos', subtitle: 'Your first photo is the one buyers see in search' },
   { id: 4, title: 'Description', subtitle: 'What makes your home special?' },
   { id: 5, title: 'Buyers and agents', subtitle: 'Optional: whether buyers’ agents are welcome' },
   { id: 6, title: 'Review and submit', subtitle: 'Confirm and send your listing for review' }
 ];
 
+
+const SQFT_PER_ACRE = 43_560;
 
 export const WizardPage: React.FC<WizardPageProps> = ({
   activeUser,
@@ -66,8 +67,17 @@ export const WizardPage: React.FC<WizardPageProps> = ({
   onOpenAuth
 }) => {
   const [currentStep, setCurrentStep] = useState(1);
-  const [lastSaved, setLastSaved] = useState<string>('Just now');
+  const [lastSaved, setLastSaved] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+  // Counts presses of the button, so pressing it again on the same problem shows the message again
+  const [attempt, setAttempt] = useState(0);
+  // The button is at the bottom and the message at the top: bring the message to the person
+  useEffect(() => {
+    if (!validationError) return;
+    errorRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    errorRef.current?.focus({ preventScroll: true });
+  }, [validationError, attempt]);
   const [uploadingProgress, setUploadingProgress] = useState<Record<string, number>>({});
   const [isSubmittedSuccess, setIsSubmittedSuccess] = useState(false);
   const [submittedSummary, setSubmittedSummary] = useState<{ streetAddress: string; city: string; price: number; offersCashback: boolean; cashbackAmount: number; photoCount: number; outcome: 'new' | 'rereview' | 'updated' } | null>(null);
@@ -134,6 +144,17 @@ export const WizardPage: React.FC<WizardPageProps> = ({
     if (!editListing && draft?.id) {
       db.clearDraft();
       draft = null;
+    }
+    // Numbers from the savings estimator fill in what the draft doesn't have yet
+    if (!editListing) {
+      const prefill = takePrefill();
+      if (prefill) {
+        draft = {
+          ...draft,
+          price: draft?.price || prefill.price,
+          province: draft?.province || (draft?.city ? undefined : prefill.province),
+        };
+      }
     }
     if (!draft) return;
     if (draft.id) {
@@ -227,8 +248,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
     if (isSubmittedSuccess) return;
     if (editingId) return; // edits are not autosaved into the new-listing draft
     const timer = setTimeout(() => {
-      db.saveDraft({
-        id: editingId ?? undefined,
+      const draft = {
         streetAddress,
         unitNumber,
         city,
@@ -261,8 +281,11 @@ export const WizardPage: React.FC<WizardPageProps> = ({
         agentCommissionType,
         agentCommissionValue,
         showAddress
-      });
-      setLastSaved(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+      };
+      // Opening the form isn't a draft yet: wait until something has been filled in
+      if (!draftHasContent(draft) && !db.getDraft()) return;
+      db.saveDraft(draft);
+      setLastSaved(new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
     }, 600);
 
     return () => clearTimeout(timer);
@@ -277,11 +300,12 @@ export const WizardPage: React.FC<WizardPageProps> = ({
   const commissionBreakdown = calculateBCCommission(price, offersCashback, cashbackType, cashbackAmount, province || undefined);
 
   // Photo Upload Handler with Browser Resizing & Validation
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+  const addPhotos = async (files: File[]) => {
+    if (files.length === 0) return;
 
     setValidationError(null);
+    // One message for the whole batch, so a second bad photo doesn't hide the first
+    const problems: string[] = [];
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
@@ -290,7 +314,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
       // 1. Validate file (size, dimension, tiny/blurry rejection)
       const validation = await validateImageFile(file);
       if (!validation.valid) {
-        setValidationError(validation.reason || 'Image does not meet quality requirements.');
+        problems.push(`${file.name}: ${validation.reason || 'this photo can’t be used.'}`);
         continue;
       }
 
@@ -309,27 +333,34 @@ export const WizardPage: React.FC<WizardPageProps> = ({
             id: processed.id,
             url: processed.url,
             thumbnailUrl: processed.thumbnailUrl,
-            caption: file.name.replace(/\.[^/.]+$/, ''),
             isCover: prev.length === 0,
             width: processed.width,
             height: processed.height,
             fileSize: processed.fileSize
           }
         ]);
-
-        // Clear progress
+      } catch {
+        problems.push(`${file.name}: this photo couldn’t be opened. Try saving it as a JPG first.`);
+      } finally {
         setUploadingProgress((prev) => {
           const next = { ...prev };
           delete next[tempId];
           return next;
         });
-      } catch (err: any) {
-        setValidationError(`Failed to process ${file.name}: ${err.message || 'unknown error'}`);
       }
     }
 
-    // Reset input
-    e.target.value = '';
+    if (problems.length) {
+      const shown = problems.slice(0, 3).join(' ');
+      setValidationError(problems.length > 3 ? `${shown} And ${problems.length - 3} more.` : shown);
+    }
+  };
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    const files = Array.from(input.files ?? []) as File[];
+    input.value = ''; // so the same photo can be chosen again
+    await addPhotos(files);
   };
 
   // The first photo is the cover. Sellers move photos with the arrows (any screen) or by dragging (computer).
@@ -339,6 +370,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
   const removePhoto = (photoId: string) => setPhotos((prev) => coverFirst(prev.filter((p) => p.id !== photoId)));
   const [dragFrom, setDragFrom] = useState<number | null>(null);
   const [dragOver, setDragOver] = useState<number | null>(null);
+  const [filesOver, setFilesOver] = useState(false);
 
   useEffect(() => {
     if (currentStep !== 6 || photos.length === 0) return;
@@ -370,6 +402,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
 
   // Step Navigation Validation
   const handleNext = async () => {
+    setAttempt((n) => n + 1);
     setValidationError(null);
 
     if (currentStep === 1) {
@@ -537,6 +570,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
       askToSignUp();
       return;
     }
+    setAttempt((n) => n + 1);
     if (!termsAccepted && !adminEditing) {
       setValidationError('Please accept the OwnersMarket Terms of Use and Privacy Policy to submit your listing.');
       return;
@@ -627,7 +661,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
               ? 'Your changes are live'
               : submittedSummary.outcome === 'rereview'
                 ? 'Your changes are in review'
-                : 'Your Listing is in Review!'}
+                : 'Your listing is in review'}
           </h2>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-lg mx-auto">
             {adminEditing ? (
@@ -647,7 +681,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
         </div>
 
         <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200 text-left space-y-3">
-          <div className="text-xs font-semibold text-slate-400">
+          <div className="text-[13px] font-semibold text-slate-500">
             Listing summary
           </div>
           <div className="flex justify-between text-sm py-1 border-b border-slate-200/60">
@@ -684,13 +718,12 @@ export const WizardPage: React.FC<WizardPageProps> = ({
 
       {/* Top Header Bar: Step info + Live Saved Indicator */}
       <div className="mb-6 space-y-3">
-        <div className="flex items-center justify-between text-xs">
+        <div className="flex items-center justify-between text-[13px]">
           <span className="font-semibold text-emerald-800">
             Step {currentStep} of {STEPS.length}: {STEPS[currentStep - 1].title}
           </span>
-          <span className="text-slate-400 flex items-center gap-1.5 tabular-nums">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Saved to draft ({lastSaved})</span>
+          <span className="text-slate-500 flex items-center gap-1.5 tabular-nums">
+            {editingId ? 'Changes save at the last step' : lastSaved ? `Saved on this device, ${lastSaved}` : null}
           </span>
         </div>
 
@@ -718,21 +751,22 @@ export const WizardPage: React.FC<WizardPageProps> = ({
 
         {/* Actionable Error Banner if validation fails */}
         {validationError && (
-          <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl text-xs sm:text-sm text-rose-800 flex items-start gap-2.5 animate-shake">
+          <div ref={errorRef} role="alert" tabIndex={-1} className="p-4 bg-rose-50 border border-rose-200 rounded-xl text-[15px] text-rose-800 flex items-start gap-2.5 scroll-mt-24 focus:outline-none">
             <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-            <div>
-              <span className="font-semibold block">Please fix the following:</span>
-              <span>{validationError}</span>
-            </div>
+            <span className="min-w-0 break-words">{validationError}</span>
           </div>
         )}
 
         {/* ---------------- STEP 1: Address & Property Type ---------------- */}
         {currentStep === 1 && (
           <div className="space-y-6">
-            <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-3 text-xs text-emerald-900">
-              🔒 Your exact street address stays private unless you choose to show it below. Buyers see your neighbourhood and an approximate map area until you confirm a viewing.
-            </div>
+            {!editListing && (
+              <ul className="bg-emerald-50 border border-emerald-100 rounded-xl p-4 text-[15px] leading-relaxed text-emerald-950 list-disc pl-8 space-y-0.5">
+                <li>Takes about 15 minutes. You can stop and come back on this device.</li>
+                <li>Free to create. {LISTING_FEE_LABEL}/month starts only once we approve it and you choose to go live.</li>
+                <li>Have your photos and your last property tax bill handy.</li>
+              </ul>
+            )}
 
             {/* Street Address */}
             <div>
@@ -743,18 +777,19 @@ export const WizardPage: React.FC<WizardPageProps> = ({
                 id="wizard-street-address"
                 type="text"
                 placeholder="e.g. 20876 77A Avenue"
+                autoComplete="address-line1"
                 value={streetAddress}
                 onChange={(e) => setStreetAddress(e.target.value)}
                 className="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white min-h-[44px]"
               />
-              <span className="text-[11px] text-slate-400 mt-1 block">
-                Kept private until you approve a buyer's viewing request, unless you choose to show it below.
+              <span className="text-[13px] text-slate-500 mt-1 block">
+                Private until you confirm a viewing, unless you choose to show it below. Buyers see your neighbourhood and an approximate map area.
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label htmlFor="wizard-unit-number" className="block text-xs font-semibold text-slate-700 mb-1">Unit / suite # (optional)</label>
+                <label htmlFor="wizard-unit-number" className="block text-[13px] font-semibold text-slate-700 mb-1">Unit / suite # (optional)</label>
                 <input
                   id="wizard-unit-number"
                   type="text"
@@ -766,7 +801,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
               </div>
 
               <div>
-                <label htmlFor="wizard-city-input" className="block text-xs font-semibold text-slate-700 mb-1">City or town</label>
+                <label htmlFor="wizard-city-input" className="block text-[13px] font-semibold text-slate-700 mb-1">City or town</label>
                 <input
                   id="wizard-city-input"
                   type="text"
@@ -785,7 +820,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
               </div>
 
               <div>
-                <label htmlFor="wizard-province-select" className="block text-xs font-semibold text-slate-700 mb-1">Province or territory</label>
+                <label htmlFor="wizard-province-select" className="block text-[13px] font-semibold text-slate-700 mb-1">Province or territory</label>
                 <select
                   id="wizard-province-select"
                   value={province}
@@ -798,15 +833,16 @@ export const WizardPage: React.FC<WizardPageProps> = ({
                     <option key={p.code} value={p.code}>{p.name}</option>
                   ))}
                 </select>
-                <p className="mt-1 text-xs text-slate-500">{QUEBEC_COMING_SOON}</p>
+                <p className="mt-1 text-[13px] text-slate-500">{QUEBEC_COMING_SOON}</p>
               </div>
 
               <div>
-                <label htmlFor="wizard-postal-code" className="block text-xs font-semibold text-slate-700 mb-1">Postal code</label>
+                <label htmlFor="wizard-postal-code" className="block text-[13px] font-semibold text-slate-700 mb-1">Postal code</label>
                 <input
                   id="wizard-postal-code"
                   type="text"
                   placeholder="e.g. V2Y 3K9"
+                  autoComplete="postal-code"
                   value={postalCode}
                   onChange={(e) => setPostalCode(e.target.value.toUpperCase())}
                   className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm min-h-[44px]"
@@ -816,7 +852,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
 
             {/* Neighborhood */}
             <div>
-              <label htmlFor="wizard-neighborhood" className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="wizard-neighborhood" className="block text-[13px] font-semibold text-slate-700 mb-1">
                 Neighbourhood name
               </label>
               <input
@@ -840,7 +876,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
                 />
                 <span>
                   <span className="block text-sm font-semibold text-slate-900">Show my exact address on the listing</span>
-                  <span className="block text-xs text-slate-600 leading-relaxed mt-0.5">
+                  <span className="block text-[13px] text-slate-600 leading-relaxed mt-0.5">
                     Anyone can then see your street address and where your home is on the map, and can drive by before booking a viewing. Leave
                     it off to show only your neighbourhood and an approximate area. You can change this any time by editing your listing.
                   </span>
@@ -850,7 +886,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
 
             {/* Property Type Radio Cards */}
             <div>
-              <span className="block text-xs font-semibold text-slate-700 mb-2">
+              <span className="block text-[13px] font-semibold text-slate-700 mb-2">
                 Property type
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -885,25 +921,20 @@ export const WizardPage: React.FC<WizardPageProps> = ({
           <div className="space-y-6">
             {/* Price */}
             <div>
-              <div className="flex justify-between items-baseline mb-1">
-                <label htmlFor="wizard-asking-price" className="text-sm font-semibold text-slate-900">
-                  Asking price ($ CAD)
-                </label>
-                <span className="text-xl font-extrabold text-slate-900 tabular-nums">
-                  {formatCAD(price)}
-                </span>
-              </div>
+              <label htmlFor="wizard-asking-price" className="block mb-1 text-sm font-semibold text-slate-900">
+                Asking price ($ CAD)
+              </label>
               <input
                 id="wizard-asking-price"
-                type="number"
-                step="5000"
-                min="50000"
-                value={price || ''}
-                onChange={(e) => setPrice(Number(e.target.value))}
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-base font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white min-h-[44px]"
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="e.g. 650,000"
+                value={price ? price.toLocaleString('en-CA') : ''}
+                onChange={(e) => setPrice(Number(e.target.value.replace(/\..*$/, '').replace(/\D/g, '').slice(0, 9)))}
+                className="w-full px-4 py-3 tabular-nums bg-slate-50 border border-slate-300 rounded-xl text-base font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white min-h-[44px]"
               />
               {editListing && ['live', 'paused'].includes(editListing.status) && isAlertableDrop(editListing.price, price) ? (
-                <div className="mt-2 rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-950">
+                <div className="mt-2 rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-[13px] text-emerald-950">
                   <strong>
                     That’s {formatCAD(editListing.price - price)} less ({(((editListing.price - price) / editListing.price) * 100).toFixed(1)}%).
                   </strong>{' '}
@@ -912,8 +943,12 @@ export const WizardPage: React.FC<WizardPageProps> = ({
                     : 'It shows “Price reduced” in search for 14 days, and anyone who saves your home is told about future drops.'}
                 </div>
               ) : (
-                <span className="text-[11px] text-slate-400 mt-1 block">
-                  Direct sellers price fairly based on recent neighbourhood sales without broker markup.
+                <span className="text-[13px] text-slate-500 mt-1 block">
+                  Not sure yet? Read{' '}
+                  <a href="/guides/how-to-research-your-asking-price" target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-800 underline underline-offset-2">
+                    how to research your asking price
+                  </a>
+                  . You can change it any time.
                 </span>
               )}
             </div>
@@ -921,10 +956,11 @@ export const WizardPage: React.FC<WizardPageProps> = ({
             {/* Beds and Baths */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor="wizard-bedrooms" className="block text-xs font-semibold text-slate-700 mb-1">Bedrooms</label>
+                <label htmlFor="wizard-bedrooms" className="block text-[13px] font-semibold text-slate-700 mb-1">Bedrooms</label>
                 <input
                   id="wizard-bedrooms"
                   type="number"
+                  inputMode="numeric"
                   min="0"
                   max="12"
                   value={bedrooms}
@@ -934,10 +970,11 @@ export const WizardPage: React.FC<WizardPageProps> = ({
               </div>
 
               <div>
-                <label htmlFor="wizard-bathrooms" className="block text-xs font-semibold text-slate-700 mb-1">Bathrooms</label>
+                <label htmlFor="wizard-bathrooms" className="block text-[13px] font-semibold text-slate-700 mb-1">Bathrooms</label>
                 <input
                   id="wizard-bathrooms"
                   type="number"
+                  inputMode="decimal"
                   step="0.5"
                   min="1"
                   max="10"
@@ -951,10 +988,11 @@ export const WizardPage: React.FC<WizardPageProps> = ({
             {/* Size & Year */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label htmlFor="wizard-interior-sqft" className="block text-xs font-semibold text-slate-700 mb-1">Interior area (sq ft)</label>
+                <label htmlFor="wizard-interior-sqft" className="block text-[13px] font-semibold text-slate-700 mb-1">Interior area (sq ft)</label>
                 <input
                   id="wizard-interior-sqft"
                   type="number"
+                  inputMode="numeric"
                   step="25"
                   placeholder="e.g. 2400"
                   value={sqft || ''}
@@ -964,22 +1002,41 @@ export const WizardPage: React.FC<WizardPageProps> = ({
               </div>
 
               <div>
-                <label htmlFor="wizard-lot-sqft" className="block text-xs font-semibold text-slate-700 mb-1">Lot size (sq ft)</label>
+                <label htmlFor="wizard-lot-size" className="block text-[13px] font-semibold text-slate-700 mb-1">
+                  Lot size ({propertyType === 'Acreage / Farm' ? 'acres' : 'sq ft'})
+                </label>
                 <input
-                  id="wizard-lot-sqft"
+                  id="wizard-lot-size"
                   type="number"
-                  placeholder="e.g. 5000"
-                  value={lotSqft || ''}
-                  onChange={(e) => setLotSqft(Number(e.target.value))}
+                  inputMode="decimal"
+                  min="0"
+                  step="any"
+                  placeholder={propertyType === 'Acreage / Farm' ? 'e.g. 4.5' : 'e.g. 5000'}
+                  value={
+                    propertyType === 'Acreage / Farm'
+                      ? (lotAcres ?? (lotSqft ? Math.round((lotSqft / SQFT_PER_ACRE) * 100) / 100 : ''))
+                      : lotSqft || ''
+                  }
+                  onChange={(e) => {
+                    const n = Number(e.target.value);
+                    if (propertyType === 'Acreage / Farm') {
+                      setLotAcres(n || undefined);
+                      setLotSqft(Math.round(n * SQFT_PER_ACRE));
+                    } else {
+                      setLotSqft(n);
+                      setLotAcres(undefined);
+                    }
+                  }}
                   className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm min-h-[44px]"
                 />
               </div>
 
               <div>
-                <label htmlFor="wizard-year-built" className="block text-xs font-semibold text-slate-700 mb-1">Year built</label>
+                <label htmlFor="wizard-year-built" className="block text-[13px] font-semibold text-slate-700 mb-1">Year built</label>
                 <input
                   id="wizard-year-built"
                   type="number"
+                  inputMode="numeric"
                   placeholder="e.g. 2018"
                   value={yearBuilt || ''}
                   onChange={(e) => setYearBuilt(Number(e.target.value))}
@@ -991,10 +1048,11 @@ export const WizardPage: React.FC<WizardPageProps> = ({
             {/* Parking & Taxes */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label htmlFor="wizard-parking-spaces" className="block text-xs font-semibold text-slate-700 mb-1">Parking spaces</label>
+                <label htmlFor="wizard-parking-spaces" className="block text-[13px] font-semibold text-slate-700 mb-1">Parking spaces</label>
                 <input
                   id="wizard-parking-spaces"
                   type="number"
+                  inputMode="numeric"
                   min="0"
                   value={parkingSpaces}
                   onChange={(e) => setParkingSpaces(Number(e.target.value))}
@@ -1003,10 +1061,11 @@ export const WizardPage: React.FC<WizardPageProps> = ({
               </div>
 
               <div>
-                <label htmlFor="wizard-annual-taxes" className="block text-xs font-semibold text-slate-700 mb-1">Annual taxes ($ CAD)</label>
+                <label htmlFor="wizard-annual-taxes" className="block text-[13px] font-semibold text-slate-700 mb-1">Annual taxes ($ CAD)</label>
                 <input
                   id="wizard-annual-taxes"
                   type="number"
+                  inputMode="numeric"
                   placeholder="e.g. 4800"
                   value={propertyTaxesAnnual || ''}
                   onChange={(e) => setPropertyTaxesAnnual(Number(e.target.value))}
@@ -1016,12 +1075,13 @@ export const WizardPage: React.FC<WizardPageProps> = ({
 
               {(propertyType === 'Condo / Apartment' || propertyType === 'Townhouse') && (
                 <div>
-                  <label htmlFor="wizard-strata-fee" className="block text-xs font-semibold text-slate-700 mb-1">Monthly strata ($)</label>
+                  <label htmlFor="wizard-strata-fee" className="block text-[13px] font-semibold text-slate-700 mb-1">Strata or condo fee ($ a month)</label>
                   <input
                     id="wizard-strata-fee"
                     type="number"
                     placeholder="e.g. 350"
-                    value={strataFee}
+                    inputMode="numeric"
+                    value={strataFee || ''}
                     onChange={(e) => setStrataFee(Number(e.target.value))}
                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm min-h-[44px]"
                   />
@@ -1034,53 +1094,64 @@ export const WizardPage: React.FC<WizardPageProps> = ({
         {/* ---------------- STEP 3: Photos (Direct & Resized) ---------------- */}
         {currentStep === 3 && (
           <div className="space-y-6">
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-1">
-              <div className="font-semibold text-slate-900 flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-emerald-700" />
-                <span>Photos are resized automatically</span>
-              </div>
-              <p>
-                Photos taken on your iPhone or Android phone are resized right in your browser (max 1600px long side) with thumbnail generation. Upload is fast and won't use heavy mobile data.
-              </p>
-            </div>
+            <p className="text-[15px] leading-relaxed text-slate-600">
+              Phone photos are fine. Shoot in daylight, hold the phone sideways, and show the front, kitchen, living areas, bedrooms,
+              bathrooms and yard.
+            </p>
 
             {/* Upload Drop Zone / Button */}
-            <div className="border-2 border-dashed border-slate-300 hover:border-emerald-700 rounded-2xl p-6 sm:p-8 text-center transition-colors bg-slate-50/50">
+            <div
+              onDragOver={(e) => {
+                if (!e.dataTransfer.types.includes('Files')) return;
+                e.preventDefault();
+                setFilesOver(true);
+              }}
+              onDragLeave={() => setFilesOver(false)}
+              onDrop={(e) => {
+                if (!e.dataTransfer.types.includes('Files')) return;
+                e.preventDefault();
+                setFilesOver(false);
+                void addPhotos(Array.from(e.dataTransfer.files) as File[]);
+              }}
+              className={`border-2 border-dashed rounded-2xl text-center transition-colors focus-within:border-emerald-700 focus-within:ring-2 focus-within:ring-emerald-700 ${
+                filesOver ? 'border-emerald-700 bg-emerald-50' : 'border-slate-300 hover:border-emerald-700 bg-slate-50/50'
+              }`}
+            >
               <input
                 id="photo-input"
                 type="file"
                 multiple
                 accept="image/*"
                 onChange={handlePhotoUpload}
-                className="hidden"
+                className="sr-only"
               />
               <label
                 htmlFor="photo-input"
-                className="cursor-pointer flex flex-col items-center justify-center space-y-3"
+                className="cursor-pointer p-6 sm:p-8 flex flex-col items-center justify-center space-y-3"
               >
                 <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shadow-sm">
                   <Camera className="w-6 h-6" />
                 </div>
                 <div>
-                  <div className="text-sm font-bold text-slate-900">
-                    Tap to upload photos or take picture
+                  <div className="text-[17px] font-semibold text-slate-900">
+                    Add your photos<span className="hidden sm:inline">, or drop them here</span>
                   </div>
-                  <div className="text-xs text-slate-500 mt-0.5">
-                    Select 10 to 40 photos · JPG, PNG, HEIC · Min 600px wide
+                  <div className="text-[14px] text-slate-600 mt-0.5">
+                    10 to 40 is best. You need at least 2.
                   </div>
                 </div>
-                <div className="px-4 py-2 bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-sm">
-                  Choose photos from your phone or computer
+                <div className="px-4 py-2 bg-emerald-700 text-white rounded-xl text-[13px] font-semibold shadow-sm">
+                  Choose photos
                 </div>
               </label>
             </div>
 
             {/* Uploading progress indicators */}
             {Object.keys(uploadingProgress).length > 0 && (
-              <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-xs text-emerald-900 space-y-2">
+              <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-[13px] text-emerald-900 space-y-2">
                 <div className="font-semibold flex items-center gap-2">
                   <Upload className="w-4 h-4 animate-bounce text-emerald-700" />
-                  <span>Resizing and processing photos on device...</span>
+                  <span>Getting your photos ready…</span>
                 </div>
                 {Object.entries(uploadingProgress).map(([id, prog]) => (
                   <div key={id} className="w-full bg-emerald-200 rounded-full h-1.5 overflow-hidden">
@@ -1092,7 +1163,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
 
             {/* Current Photos Grid */}
             <div>
-              <div className="flex items-center justify-between mb-3 text-xs">
+              <div className="flex items-center justify-between mb-3 text-[13px]">
                 <span className="font-semibold text-slate-700">
                   {photos.length} {photos.length === 1 ? 'photo' : 'photos'} uploaded
                 </span>
@@ -1138,11 +1209,11 @@ export const WizardPage: React.FC<WizardPageProps> = ({
                         draggable={false}
                         className="absolute inset-0 w-full h-full object-cover"
                       />
-                      <span className="absolute top-2 left-2 bg-white/95 text-slate-900 text-[11px] font-bold min-w-[22px] h-[22px] px-1.5 rounded-full shadow-sm flex items-center justify-center tabular-nums">
+                      <span className="absolute top-2 left-2 bg-white/95 text-slate-900 text-[13px] font-bold min-w-[22px] h-[22px] px-1.5 rounded-full shadow-sm flex items-center justify-center tabular-nums">
                         {index + 1}
                       </span>
                       {index === 0 && (
-                        <span className="absolute top-2 left-9 bg-emerald-700 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm flex items-center gap-1">
+                        <span className="absolute top-2 left-9 bg-emerald-700 text-white text-[13px] font-bold px-2 py-0.5 rounded-full shadow-sm flex items-center gap-1">
                           <Star className="w-3 h-3 fill-white" aria-hidden="true" />
                           Cover
                         </span>
@@ -1216,14 +1287,14 @@ export const WizardPage: React.FC<WizardPageProps> = ({
                 onChange={(e) => setHeadline(e.target.value)}
                 className="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold min-h-[44px]"
               />
-              <span className="text-[11px] text-slate-400 mt-1 block">Keep it concise and highlight the biggest asset.</span>
+              <span className="text-[13px] text-slate-500 mt-1 block">Keep it concise and highlight the biggest asset.</span>
             </div>
 
             <div>
               <label htmlFor="wizard-full-description" className="block text-sm font-semibold text-slate-900 mb-1">
                 Full description
               </label>
-              <p id="wizard-description-tip" className="text-xs text-slate-500 mb-2">
+              <p id="wizard-description-tip" className="text-[13px] text-slate-500 mb-2">
                 Leave a blank line between paragraphs. Start a line with a dash (-) to make a bulleted list, for example for room sizes.
               </p>
               <textarea
@@ -1248,7 +1319,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
             {/* Prompt helpers */}
             <div className="space-y-4 pt-2 border-t border-slate-100">
               <div>
-                <label htmlFor="wizard-recent-upgrades" className="block text-xs font-semibold text-slate-700 mb-1">
+                <label htmlFor="wizard-recent-upgrades" className="block text-[13px] font-semibold text-slate-700 mb-1">
                   Recent upgrades (comma separated)
                 </label>
                 <input
@@ -1262,7 +1333,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
               </div>
 
               <div>
-                <label htmlFor="wizard-inclusions" className="block text-xs font-semibold text-slate-700 mb-1">
+                <label htmlFor="wizard-inclusions" className="block text-[13px] font-semibold text-slate-700 mb-1">
                   Inclusions (what stays with the home?)
                 </label>
                 <input
@@ -1276,7 +1347,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
               </div>
 
               <div>
-                <label htmlFor="wizard-neighborhood-highlights" className="block text-xs font-semibold text-slate-700 mb-1">
+                <label htmlFor="wizard-neighborhood-highlights" className="block text-[13px] font-semibold text-slate-700 mb-1">
                   Neighbourhood and school notes
                 </label>
                 <input
@@ -1300,7 +1371,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
               <div className="flex items-start justify-between gap-4 p-4 bg-slate-50 rounded-xl border border-slate-200">
                 <label htmlFor="wizard-agents-welcome" className="cursor-pointer">
                   <div className="text-sm font-bold text-slate-900">Agents welcome: pay a buyer's agent commission?</div>
-                  <div className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                  <div className="text-[13px] text-slate-600 mt-0.5 leading-relaxed">
                     Many buyers work with a real estate agent. Tick this to show agents that you'll pay their commission if their client buys
                     your home. Your listing gets an "Agents welcome" badge, and agents can find it with a filter.
                   </div>
@@ -1317,7 +1388,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
               {agentsWelcome && (
                 <div className="space-y-4 bg-slate-50 p-5 rounded-2xl border border-slate-200">
                   <fieldset className="space-y-2">
-                    <legend className="text-xs font-semibold text-slate-700 mb-1">Commission you would pay the buyer's agent's brokerage</legend>
+                    <legend className="text-[13px] font-semibold text-slate-700 mb-1">Commission you would pay the buyer's agent's brokerage</legend>
                     {([
                       ['percent', 'A percentage of the sale price'],
                       ['fixed', 'A fixed amount'],
@@ -1339,7 +1410,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
 
                   {agentCommissionType !== 'negotiable' && (
                     <label className="block">
-                      <span className="block text-xs font-semibold text-slate-700 mb-1">
+                      <span className="block text-[13px] font-semibold text-slate-700 mb-1">
                         {agentCommissionType === 'percent' ? 'Percentage of the sale price (%)' : 'Amount ($ CAD)'}
                       </span>
                       <input
@@ -1353,14 +1424,14 @@ export const WizardPage: React.FC<WizardPageProps> = ({
                         className="w-full sm:w-56 px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm"
                       />
                       {agentCommissionType === 'percent' && Number(agentCommissionValue) > 0 && (
-                        <span className="block text-xs text-slate-500 mt-1">
+                        <span className="block text-[13px] text-slate-500 mt-1">
                           About {formatCAD((price * Number(agentCommissionValue)) / 100)} on your asking price, plus GST/HST if it applies.
                         </span>
                       )}
                     </label>
                   )}
 
-                  <div className="p-3 bg-white rounded-xl border border-slate-200 text-[11px] text-slate-600 leading-relaxed space-y-1">
+                  <div className="p-3 bg-white rounded-xl border border-slate-200 text-[13px] text-slate-600 leading-relaxed space-y-1">
                     <div className="font-semibold text-slate-800">Good to know:</div>
                     <p>{AGENT_OFFER_NOTICE}</p>
                     <p>
@@ -1382,31 +1453,31 @@ export const WizardPage: React.FC<WizardPageProps> = ({
               <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                 <div>
                   <h3 className="font-bold text-slate-900 text-base">{headline}</h3>
-                  <div className="text-xs text-slate-500">{streetAddress}, {city}, {province}</div>
+                  <div className="text-[13px] text-slate-500">{streetAddress}, {city}, {province}</div>
                 </div>
                 <div className="text-right">
                   <div className="text-xl font-extrabold text-slate-900 tabular-nums">{formatCAD(price)}</div>
-                  <div className="text-xs text-slate-500">{propertyType}</div>
+                  <div className="text-[13px] text-slate-500">{propertyType}</div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[13px]">
                 <div className="bg-white p-2.5 rounded-lg border border-slate-200/60">
-                  <span className="text-slate-400">Bedrooms:</span> <strong className="text-slate-900">{bedrooms}</strong>
+                  <span className="text-slate-500">Bedrooms:</span> <strong className="text-slate-900">{bedrooms}</strong>
                 </div>
                 <div className="bg-white p-2.5 rounded-lg border border-slate-200/60">
-                  <span className="text-slate-400">Bathrooms:</span> <strong className="text-slate-900">{bathrooms}</strong>
+                  <span className="text-slate-500">Bathrooms:</span> <strong className="text-slate-900">{bathrooms}</strong>
                 </div>
                 <div className="bg-white p-2.5 rounded-lg border border-slate-200/60">
-                  <span className="text-slate-400">Area:</span> <strong className="text-slate-900">{sqft} sqft</strong>
+                  <span className="text-slate-500">Area:</span> <strong className="text-slate-900">{sqft.toLocaleString('en-CA')} sq ft</strong>
                 </div>
                 <div className="bg-white p-2.5 rounded-lg border border-slate-200/60">
-                  <span className="text-slate-400">Photos:</span> <strong className="text-slate-900">{photos.length}</strong>
+                  <span className="text-slate-500">Photos:</span> <strong className="text-slate-900">{photos.length}</strong>
                 </div>
               </div>
 
               {agentsWelcome && (
-                <div className="bg-white p-3 rounded-xl text-xs text-slate-800 border border-slate-200 flex items-center justify-between gap-3">
+                <div className="bg-white p-3 rounded-xl text-[13px] text-slate-800 border border-slate-200 flex items-center justify-between gap-3">
                   <span>Agents welcome. Buyer's agent commission:</span>
                   <span className="font-bold text-slate-900 text-right">{describeAgentCommission({ agentsWelcome, agentCommissionType, agentCommissionValue: Number(agentCommissionValue) || undefined })}</span>
                 </div>
@@ -1418,13 +1489,13 @@ export const WizardPage: React.FC<WizardPageProps> = ({
               <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-5 space-y-3">
                 <div>
                   <div className="font-bold text-slate-900 text-sm">Tips to get more viewing requests</div>
-                  <p className="text-xs text-slate-600 mt-0.5">Optional. You can submit now and improve your listing any time with Edit.</p>
+                  <p className="text-[13px] text-slate-600 mt-0.5">Optional. You can submit now and improve your listing any time with Edit.</p>
                 </div>
                 <ul className="space-y-2">
                   {coachTips.map((tip) => (
-                    <li key={tip.id} className="flex items-start gap-3 text-xs text-slate-800 leading-relaxed">
+                    <li key={tip.id} className="flex items-start gap-3 text-[13px] text-slate-800 leading-relaxed">
                       <span
-                        className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold  ${
+                        className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[13px] font-bold  ${
                           tip.level === 'important' ? 'bg-amber-200 text-amber-950' : 'bg-white text-slate-600 border border-slate-200'
                         }`}
                       >
@@ -1443,19 +1514,19 @@ export const WizardPage: React.FC<WizardPageProps> = ({
                 </ul>
               </div>
             ) : (
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-950 font-semibold">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-[13px] text-emerald-950 font-semibold">
                 Your listing looks complete. Nice work.
               </div>
             )}
 
             {editListing?.pendingEdit?.status === 'rejected' && (
-              <div className="bg-rose-50 p-4 rounded-xl border border-rose-200 text-xs text-rose-900 leading-relaxed">
+              <div className="bg-rose-50 p-4 rounded-xl border border-rose-200 text-[13px] text-rose-900 leading-relaxed">
                 <strong>Our note on your changes:</strong> {editListing.pendingEdit.reviewNotes || 'Please review your changes and save them again.'}
               </div>
             )}
 
             {editListing && ['live', 'paused'].includes(editListing.status) && !editListing.adminHold && !adminEditing && (
-              <div className="bg-amber-50 p-4 rounded-xl border border-amber-200 text-xs text-amber-950 leading-relaxed">
+              <div className="bg-amber-50 p-4 rounded-xl border border-amber-200 text-[13px] text-amber-950 leading-relaxed">
                 <strong>Editing an approved listing.</strong> Changes to the headline, description, photos or address get a quick review (usually within 1 business day). Your listing stays live as it is meanwhile, and the new version replaces it once approved. Changes to the price and home details (rooms, size, fees) go live right away.
               </div>
             )}
@@ -1502,7 +1573,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
 
             {/* Admin: optional note to the owner instead of the owner's declaration */}
             {adminEditing && (
-              <div className="bg-amber-50 p-5 rounded-xl border border-amber-200 text-xs text-amber-950 space-y-2 leading-relaxed">
+              <div className="bg-amber-50 p-5 rounded-xl border border-amber-200 text-[13px] text-amber-950 space-y-2 leading-relaxed">
                 <label htmlFor="wizard-admin-note" className="block font-bold text-slate-900">
                   Note to {editListing!.sellerName} (optional)
                 </label>
@@ -1521,7 +1592,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
 
             {/* Legal Confirmation & Mandatory Terms Acceptance */}
             {!adminEditing && (
-            <div className="bg-slate-50 p-5 rounded-xl border border-slate-200 text-xs text-slate-700 space-y-3 leading-relaxed">
+            <div className="bg-slate-50 p-5 rounded-xl border border-slate-200 text-[13px] text-slate-700 space-y-3 leading-relaxed">
               <div className="font-bold text-slate-900 flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-emerald-700" />
                 <span>Your declaration</span>
@@ -1542,12 +1613,12 @@ export const WizardPage: React.FC<WizardPageProps> = ({
                   }}
                   className="w-5 h-5 accent-emerald-700 rounded cursor-pointer mt-0.5 shrink-0"
                 />
-                <div className="text-xs text-slate-800 leading-normal">
+                <div className="text-[13px] text-slate-800 leading-normal">
                   <span className="font-semibold text-slate-900">I have read and agree to the </span>
                   <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-emerald-800 font-bold underline">Terms of use</a>
                   <span className="font-semibold text-slate-900"> and </span>
                   <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-emerald-800 font-bold underline">Privacy policy</a>.
-                  <span className="text-[11px] text-slate-500 block mt-0.5">
+                  <span className="text-[13px] text-slate-500 block mt-0.5">
                     We record the date and version you accepted ({TERMS_VERSION}).
                   </span>
                 </div>

@@ -9,7 +9,7 @@ export const ScamWarning: React.FC<{ className?: string }> = ({ className = '' }
   <div
     role="note"
     aria-label="Beware of scammers"
-    className={`px-4 py-2.5 bg-amber-50 border-b border-amber-200 text-xs text-amber-950 flex items-start gap-2 ${className}`}
+    className={`px-4 py-2.5 bg-amber-50 border-b border-amber-200 text-[13px] text-amber-950 flex items-start gap-2 ${className}`}
   >
     <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
     <div>
