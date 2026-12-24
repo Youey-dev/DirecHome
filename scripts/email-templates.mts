@@ -18,6 +18,7 @@ const FROM = 'OwnersMarket <notifications@ownersmarket.ca>';
 const REPLY_TO = 'hello@ownersmarket.ca';
 
 interface ResendTemplate {
+  /** The alias it has in Resend, which Resend sets and the push finds it by */
   alias: string;
   name: string;
   subject: string;
@@ -85,7 +86,7 @@ export const RESEND_TEMPLATES: ResendTemplate[] = [
     content: { ...like('viewing_confirmed'), label: 'Viewing', preview: v('DETAILS'), title: v('TITLE'), body: v('DETAILS'), home, homeStyle: 'compact' },
   },
   {
-    alias: 'listing-live',
+    alias: 'listing-is-live-1',
     name: 'Listing is live',
     subject: 'Your listing is live',
     variables: { ...HELLO, LISTING_URL: `${SITE}/dashboard?tab=listings`, ...HOME_VARS },
@@ -115,7 +116,7 @@ export const RESEND_TEMPLATES: ResendTemplate[] = [
     },
   },
   {
-    alias: 'new-home-match',
+    alias: 'new-home-for-an-alert',
     name: 'New home for an alert',
     subject: 'A new home for your alert',
     variables: { ...HELLO, ALERT_NAME: 'Homes across Canada', LISTING_URL: `${SITE}/dashboard?tab=alerts`, ...HOME_VARS },
