@@ -1,12 +1,13 @@
 ```
 slug: /guides/do-you-need-a-realtor-to-buy-a-house
 title: Do You Need a Realtor to Buy a House? · OwnersMarket
-meta_description: No: using a realtor to buy a home in Canada is optional. What you do need, who pays a buyer's agent in a private sale, and how to buy without one.
+meta_description: No, it's optional in Canada. When a real estate agent is worth it, who pays them, what you do need, and how to buy a house without one.
 h1: Do you need a realtor to buy a house in Canada?
 main_keyword: do you need a realtor to buy a house Canada
 related_keywords: buying a house without a realtor Canada; can I buy a house without a real estate agent; who pays the buyer's agent in a private sale; buyer agency agreement; buying a for sale by owner home with an agent; is a lawyer required to buy a house
 reading_time: About a 7-minute read
 last_checked: November 15, 2026
+updated: December 24, 2026
 internal_links:
   links to: /guides/buying-a-home, /guides/how-to-find-homes-for-sale-by-owner, /guides/questions-to-ask-a-private-seller, /guides/how-deposits-work-in-a-private-sale, /guides/what-a-real-estate-lawyer-does-when-you-sell, /browse
   should link here: /guides/buying-a-home (lawyer and find steps), /guides/how-to-find-homes-for-sale-by-owner, /guides/selling-privately-when-buyer-has-an-agent
@@ -74,7 +75,37 @@ The full walk-through is in [how to buy a house for sale by owner](/guides/buyin
 
 ---
 
+## 5. Should you get a real estate agent to buy a house?
+
+*It depends on how much of the work you want to do.*
+
+| An agent is probably worth it if… | You can probably do without one if… |
+|---|---|
+| You're new to the area and don't know local prices | You've followed prices in the area for a while |
+| You want someone else to negotiate | You're comfortable talking price with the owner |
+| You're short on time to search and book viewings | You've already found the home you want |
+| The home is unusual or hard to price | Similar homes nearby have sold recently |
+
+You don't have to decide for good. You can start on your own and hire an agent later. Before you view a home, check whether you've already signed an agreement with an agent, because it may cover that home too.
+
+---
+
+## 6. Realtor or real estate agent: is there a difference?
+
+In Canada, a **real estate agent** is someone licensed by their province to buy and sell homes for other people. **REALTOR®** is a trademark for agents who are members of the Canadian Real Estate Association. Every realtor is licensed, but not every licensed agent is a realtor. You don't need either one to buy a home.
+
+---
+
 ## Frequently asked questions
+
+**Do I need a real estate agent to buy a home directly from the owner?**
+No. You can deal with the owner yourself, from the first viewing to agreeing on a price. Have your lawyer (or notary in BC) prepare or review the offer before you sign it.
+
+**Do I need a realtor to buy a house with cash?**
+No. Paying cash means there's no mortgage lender involved, but you still need a lawyer or notary to check the title and register the home in your name. An inspection is still a good idea.
+
+**Does a realtor need to know about my mortgage?**
+Your own agent will usually ask what you're pre-approved for, so they can show you homes in your range. If the agent works for the seller, or you're dealing with the owner directly, be careful what you share: anything you say about your budget can weaken your position. You can say you're pre-approved without giving the amount.
 
 **Is it legal to buy a house without a realtor in Canada?**
 Yes. Using a realtor is optional. You'll still need a lawyer (or notary in BC and Québec) to transfer the home into your name.
@@ -106,6 +137,7 @@ Checked November 15, 2026.
 - Immigration, Refugees and Citizenship Canada, [Buying a home](https://www.canada.ca/en/immigration-refugees-citizenship/services/new-immigrants/new-life-canada/housing/buying.html): you need a lawyer or notary to transfer the home to your name.
 - BC Financial Services Authority, [Understand your buyer's agency agreement](https://www.bcfsa.ca/public-resources/real-estate/navigating-competitive-market/understand-your-buyers-agency-agreement).
 - Real Estate Council of Ontario, [TRESA FAQs](https://reco.on.ca/agents-and-brokerages/tresa-explained/tresa-faqs): representation agreements and remuneration.
+- Canadian Real Estate Association, [The difference between a REALTOR® and a real estate agent](https://www.crea.ca/cafe/the-difference-between-a-realtor-and-a-real-estate-agent/) (checked December 24, 2026).
 - Canada Mortgage and Housing Corporation, [Professionals who can help you with homebuying](https://cmhc-schl.gc.ca/en/finance-and-investing/mortgage-loan-insurance/the-resource/professionals-who-can-help-you-with-homebuying).
 
 ---

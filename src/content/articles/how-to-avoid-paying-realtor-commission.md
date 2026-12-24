@@ -1,7 +1,7 @@
 ```
 slug: /guides/how-to-avoid-paying-realtor-commission
 title: Avoid Paying Realtor Commission in Canada · OwnersMarket
-meta_description: Five legal ways to pay less or no realtor commission when you sell your home in Canada, what each one saves, and how the buyer's agent fits in.
+meta_description: Five legal ways to pay less commission, or none, when you sell your home in Canada. What each one costs, and whether you must pay the buyer's agent.
 h1: How to avoid paying realtor commission when you sell your home in Canada
 main_keyword: how to avoid paying realtor commission Canada
 related_keywords: avoid real estate commission Canada; how to not pay realtor fees when selling; sell house without paying commission; negotiate realtor commission Canada; do I have to pay the buyer's agent commission; realtor commission BC Ontario Alberta

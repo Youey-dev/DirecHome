@@ -1,7 +1,7 @@
 ```
 slug: /guides/selling-an-inherited-house
 title: Selling an Inherited House in Canada · OwnersMarket
-meta_description: Selling a house you inherited or that's in an estate? Who can sell it, probate, the taxes involved, and how to sell it privately in Canada.
+meta_description: Who can sell an inherited house in Canada, when you need probate first, and what tax is owed. Plus how to sell it privately, step by step.
 h1: Selling an inherited house in Canada
 main_keyword: selling an inherited house in Canada
 related_keywords: selling an inherited house taxes; selling an inherited house capital gains; selling an inherited house to a family member; executor selling house; do you need probate to sell a house; selling a parent's house after death

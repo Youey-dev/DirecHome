@@ -1,7 +1,7 @@
 ```
 slug: /guides/how-deposits-work-in-a-private-sale
-title: How Deposits Work in a Private Home Sale · OwnersMarket
-meta_description: Who holds the deposit when you buy or sell a home privately in Canada, how to pay it safely, and what happens if a condition fails or the buyer backs out.
+title: Deposit in a Private Home Sale: Who Holds It? · OwnersMarket
+meta_description: It goes into a lawyer's trust account, never to the seller. How to pay it safely, and who keeps it if a condition fails or the buyer backs out.
 h1: How deposits work in a private home sale
 main_keyword: deposit private home sale Canada
 related_keywords: who holds the deposit in a private sale; real estate deposit held in trust; what happens to the deposit if the buyer backs out; deposit for sale by owner; how much deposit to buy a house privately; deposit returned if financing falls through

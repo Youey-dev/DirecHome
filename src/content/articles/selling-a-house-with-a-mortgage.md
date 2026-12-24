@@ -1,7 +1,7 @@
 ```
 slug: /guides/selling-a-house-with-a-mortgage
-title: Selling a House With a Mortgage in Canada · OwnersMarket
-meta_description: Selling a house with a mortgage still on it? How the payout works, what a prepayment penalty is, porting, and buying your next home at the same time.
+title: Can You Sell a House With a Mortgage? Canada · OwnersMarket
+meta_description: Yes. Your lawyer pays it off from the sale money on closing day. See how the payout works, what the penalty could cost, and how to avoid it.
 h1: Selling a house with a mortgage still on it
 main_keyword: selling a house with a mortgage
 related_keywords: selling a house with a mortgage still on it; selling a house with a mortgage to buy another house; mortgage prepayment penalty when selling; port mortgage when selling; mortgage payout statement; can I sell my house if I still owe on the mortgage

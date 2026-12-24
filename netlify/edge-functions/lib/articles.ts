@@ -173,8 +173,8 @@ export const ARTICLE_META: ArticleMeta[] = [
   },
   {
     "path": "/guides/selling-a-house-with-a-mortgage",
-    "title": "Selling a House With a Mortgage in Canada · OwnersMarket",
-    "description": "Selling a house with a mortgage still on it? How the payout works, what a prepayment penalty is, porting, and buying your next home at the same time.",
+    "title": "Can You Sell a House With a Mortgage? Canada · OwnersMarket",
+    "description": "Yes. Your lawyer pays it off from the sale money on closing day. See how the payout works, what the penalty could cost, and how to avoid it.",
     "h1": "Selling a house with a mortgage still on it",
     "published": "2026-10-30",
     "modified": "2026-12-24"
@@ -190,7 +190,7 @@ export const ARTICLE_META: ArticleMeta[] = [
   {
     "path": "/guides/selling-an-inherited-house",
     "title": "Selling an Inherited House in Canada · OwnersMarket",
-    "description": "Selling a house you inherited or that's in an estate? Who can sell it, probate, the taxes involved, and how to sell it privately in Canada.",
+    "description": "Who can sell an inherited house in Canada, when you need probate first, and what tax is owed. Plus how to sell it privately, step by step.",
     "h1": "Selling an inherited house in Canada",
     "published": "2026-10-30",
     "modified": "2026-10-30"
@@ -262,7 +262,7 @@ export const ARTICLE_META: ArticleMeta[] = [
   {
     "path": "/guides/how-to-avoid-paying-realtor-commission",
     "title": "Avoid Paying Realtor Commission in Canada · OwnersMarket",
-    "description": "Five legal ways to pay less or no realtor commission when you sell your home in Canada, what each one saves, and how the buyer's agent fits in.",
+    "description": "Five legal ways to pay less commission, or none, when you sell your home in Canada. What each one costs, and whether you must pay the buyer's agent.",
     "h1": "How to avoid paying realtor commission when you sell your home in Canada",
     "published": "2026-11-15",
     "modified": "2026-11-15"
@@ -286,15 +286,15 @@ export const ARTICLE_META: ArticleMeta[] = [
   {
     "path": "/guides/do-you-need-a-realtor-to-buy-a-house",
     "title": "Do You Need a Realtor to Buy a House? · OwnersMarket",
-    "description": "No: using a realtor to buy a home in Canada is optional. What you do need, who pays a buyer's agent in a private sale, and how to buy without one.",
+    "description": "No, it's optional in Canada. When a real estate agent is worth it, who pays them, what you do need, and how to buy a house without one.",
     "h1": "Do you need a realtor to buy a house in Canada?",
     "published": "2026-11-15",
-    "modified": "2026-11-15"
+    "modified": "2026-12-24"
   },
   {
     "path": "/guides/how-deposits-work-in-a-private-sale",
-    "title": "How Deposits Work in a Private Home Sale · OwnersMarket",
-    "description": "Who holds the deposit when you buy or sell a home privately in Canada, how to pay it safely, and what happens if a condition fails or the buyer backs out.",
+    "title": "Deposit in a Private Home Sale: Who Holds It? · OwnersMarket",
+    "description": "It goes into a lawyer's trust account, never to the seller. How to pay it safely, and who keeps it if a condition fails or the buyer backs out.",
     "h1": "How deposits work in a private home sale",
     "published": "2026-11-15",
     "modified": "2026-11-15"
