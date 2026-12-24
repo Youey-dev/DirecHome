@@ -125,6 +125,7 @@ OwnersMarket is an online advertising marketplace and does not operate as a lice
 
 - **Database:** run the files in `supabase/migrations/` in filename order (Supabase → SQL Editor). They are run by hand; `LAUNCH_CHECKLIST.md` tracks which are done.
 - **Edge functions:** deploy each folder in `supabase/functions/`. Turn "Verify JWT" **off** for `stripe-webhook` and `send-notification-emails`, and leave it on for the rest (each file's header lists the secrets it needs).
+- **Emails:** the design is in `supabase/functions/send-notification-emails/layout.ts`. After changing it, run `npm run emails` to rebuild the Resend and Supabase sign-in templates in `emails/`. `RESEND_API_KEY=… npm run emails -- push` creates or updates them in Resend (needs a full-access key). Paste `emails/supabase-auth/` into Supabase → Authentication → Email Templates by hand.
 - **Settings:** website values go in Netlify environment variables; secrets go in Supabase Edge Function secrets. Never commit real keys.
 - **Pull request checks:** GitHub Actions runs `npm run lint`, `npm test` and `npm run build` on every PR (`.github/workflows/checks.yml`).
 - **Before real users:** follow `docs/TESTING.md` and `LAUNCH_CHECKLIST.md`.
