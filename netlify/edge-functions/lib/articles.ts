@@ -25,7 +25,7 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Step by step: how to sell your house without a realtor in Canada, from your lawyer and price research to safe viewings and closing day.",
     "h1": "How to sell your house without a realtor in Canada",
     "published": "2026-10-14",
-    "modified": "2026-10-24"
+    "modified": "2026-12-24"
   },
   {
     "path": "/guides/paperwork-to-sell-your-house-privately",
@@ -49,7 +49,7 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Selling privately? How to research an asking price yourself in Canada: comparable sales, your assessment, active listings and when to get an appraisal.",
     "h1": "How to research your asking price when you sell privately",
     "published": "2026-10-24",
-    "modified": "2026-10-24"
+    "modified": "2026-12-24"
   },
   {
     "path": "/guides/what-a-real-estate-lawyer-does-when-you-sell",
@@ -113,7 +113,7 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "How to sell your home privately in New Brunswick: your lawyer, land titles conversion, the 1% real property transfer tax, what to prepare and closing.",
     "h1": "How to sell your house privately in New Brunswick",
     "published": "2026-10-24",
-    "modified": "2026-10-24"
+    "modified": "2026-12-24"
   },
   {
     "path": "/guides/selling-without-a-realtor-nova-scotia",
@@ -153,7 +153,7 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Every cost of selling a house in BC: realtor commission and GST, lawyer or notary, mortgage payout, strata forms and taxes, with or without a realtor.",
     "h1": "How much does it cost to sell a house in BC?",
     "published": "2026-10-30",
-    "modified": "2026-11-15"
+    "modified": "2026-12-24"
   },
   {
     "path": "/guides/cost-to-sell-a-house-in-ontario",
@@ -161,7 +161,7 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Every cost of selling a house in Ontario: real estate commission plus 13% HST, your lawyer, mortgage payout and condo fees, with or without a realtor.",
     "h1": "How much does it cost to sell a house in Ontario?",
     "published": "2026-10-30",
-    "modified": "2026-10-30"
+    "modified": "2026-12-24"
   },
   {
     "path": "/guides/cost-to-sell-a-house-in-alberta",
@@ -169,15 +169,15 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Every cost of selling a house in Alberta: commission and GST, your lawyer, the Real Property Report, mortgage payout and condo fees.",
     "h1": "How much does it cost to sell a house in Alberta?",
     "published": "2026-10-30",
-    "modified": "2026-10-30"
+    "modified": "2026-12-24"
   },
   {
     "path": "/guides/selling-a-house-with-a-mortgage",
-    "title": "Selling a House With a Mortgage in Canada · OwnersMarket",
-    "description": "Selling a house with a mortgage still on it? How the payout works, what a prepayment penalty is, porting, and buying your next home at the same time.",
+    "title": "Can You Sell a House With a Mortgage? Canada · OwnersMarket",
+    "description": "Yes. Your lawyer pays it off from the sale money on closing day. See how the payout works, what the penalty could cost, and how to avoid it.",
     "h1": "Selling a house with a mortgage still on it",
     "published": "2026-10-30",
-    "modified": "2026-10-30"
+    "modified": "2026-12-24"
   },
   {
     "path": "/guides/selling-a-house-with-tenants",
@@ -190,7 +190,7 @@ export const ARTICLE_META: ArticleMeta[] = [
   {
     "path": "/guides/selling-an-inherited-house",
     "title": "Selling an Inherited House in Canada · OwnersMarket",
-    "description": "Selling a house you inherited or that's in an estate? Who can sell it, probate, the taxes involved, and how to sell it privately in Canada.",
+    "description": "Who can sell an inherited house in Canada, when you need probate first, and what tax is owed. Plus how to sell it privately, step by step.",
     "h1": "Selling an inherited house in Canada",
     "published": "2026-10-30",
     "modified": "2026-10-30"
@@ -225,7 +225,7 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "How long a private home sale takes in Canada, stage by stage: getting ready, finding a buyer, conditions and closing, and what speeds it up.",
     "h1": "How long does it take to sell a house privately?",
     "published": "2026-10-30",
-    "modified": "2026-10-30"
+    "modified": "2026-12-24"
   },
   {
     "path": "/guides/getting-your-home-ready-to-sell",
@@ -249,7 +249,7 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Selling an acreage or rural home without a realtor? Wells, septic, surveys, access, BC's ALR and PEI land limits: what buyers will ask about.",
     "h1": "Selling an acreage or rural home privately",
     "published": "2026-10-30",
-    "modified": "2026-10-30"
+    "modified": "2026-12-24"
   },
   {
     "path": "/guides/ways-to-sell-your-home-privately-in-canada",
@@ -262,7 +262,7 @@ export const ARTICLE_META: ArticleMeta[] = [
   {
     "path": "/guides/how-to-avoid-paying-realtor-commission",
     "title": "Avoid Paying Realtor Commission in Canada · OwnersMarket",
-    "description": "Five legal ways to pay less or no realtor commission when you sell your home in Canada, what each one saves, and how the buyer's agent fits in.",
+    "description": "Five legal ways to pay less commission, or none, when you sell your home in Canada. What each one costs, and whether you must pay the buyer's agent.",
     "h1": "How to avoid paying realtor commission when you sell your home in Canada",
     "published": "2026-11-15",
     "modified": "2026-11-15"
@@ -286,15 +286,15 @@ export const ARTICLE_META: ArticleMeta[] = [
   {
     "path": "/guides/do-you-need-a-realtor-to-buy-a-house",
     "title": "Do You Need a Realtor to Buy a House? · OwnersMarket",
-    "description": "No: using a realtor to buy a home in Canada is optional. What you do need, who pays a buyer's agent in a private sale, and how to buy without one.",
+    "description": "No, it's optional in Canada. When a real estate agent is worth it, who pays them, what you do need, and how to buy a house without one.",
     "h1": "Do you need a realtor to buy a house in Canada?",
     "published": "2026-11-15",
-    "modified": "2026-11-15"
+    "modified": "2026-12-24"
   },
   {
     "path": "/guides/how-deposits-work-in-a-private-sale",
-    "title": "How Deposits Work in a Private Home Sale · OwnersMarket",
-    "description": "Who holds the deposit when you buy or sell a home privately in Canada, how to pay it safely, and what happens if a condition fails or the buyer backs out.",
+    "title": "Deposit in a Private Home Sale: Who Holds It? · OwnersMarket",
+    "description": "It goes into a lawyer's trust account, never to the seller. How to pay it safely, and who keeps it if a condition fails or the buyer backs out.",
     "h1": "How deposits work in a private home sale",
     "published": "2026-11-15",
     "modified": "2026-11-15"

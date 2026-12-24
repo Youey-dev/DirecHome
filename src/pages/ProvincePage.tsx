@@ -76,6 +76,33 @@ const CtaButtons: React.FC<{ onNavigate: Nav }> = ({ onNavigate }) => (
   </div>
 );
 
+/** What buyers of private sales need to know, with links to the buyer guides. Used on province and city pages. */
+const BuyerBasics: React.FC<{ onNavigate: Nav; professional: string }> = ({ onNavigate, professional }) => {
+  const link = 'font-semibold text-emerald-800 underline underline-offset-2';
+  return (
+    <div className="text-[17px] text-slate-700 leading-relaxed max-w-[44em] flex flex-col gap-3">
+      <p>
+        In a private home sale you deal with the owner, not a listing agent. Browsing and messaging owners is free. You{' '}
+        <NavLink to="article" listingId="do-you-need-a-realtor-to-buy-a-house" onNavigate={onNavigate} className={link}>
+          don’t need a realtor to buy a house
+        </NavLink>
+        , but you do need your own {professional} to review the offer, check the title and register the home in your name.
+      </p>
+      <p>
+        Before a viewing, read the{' '}
+        <NavLink to="article" listingId="questions-to-ask-a-private-seller" onNavigate={onNavigate} className={link}>
+          questions to ask a private seller
+        </NavLink>
+        . Before you pay anything, see{' '}
+        <NavLink to="article" listingId="how-deposits-work-in-a-private-sale" onNavigate={onNavigate} className={link}>
+          how deposits work in a private sale
+        </NavLink>
+        : the money goes into a trust account, never to the seller.
+      </p>
+    </div>
+  );
+};
+
 const OtherProvinces: React.FC<{ current?: string; onNavigate: Nav }> = ({ current, onNavigate }) => (
   <nav aria-label="Provinces and territories" className="flex flex-col gap-4">
     <h2 className="font-semibold text-[24px] leading-[1.1]">{current ? 'Other provinces and territories' : 'Choose your province or territory'}</h2>
@@ -120,7 +147,7 @@ const ProvinceHubView: React.FC<ListingProps & { hub: ProvinceHub }> = ({ hub, l
           </NavLink>{' '}
           / <span className="text-slate-900">{page.name}</span>
         </nav>
-        <h1 className="font-semibold text-[34px] sm:text-[46px] leading-[1.05]">Homes for sale by owner in {page.name}</h1>
+        <h1 className="font-semibold text-[34px] sm:text-[46px] leading-[1.05]">Homes for sale by owner in {page.name}{page.code === 'BC' && ' (BC)'}</h1>
         <p className="text-lg text-slate-700 leading-relaxed max-w-[44em]">{hub.lead}</p>
         <p className="text-[16px] text-slate-700 leading-relaxed max-w-[44em]">
           On OwnersMarket you list your home for a flat {LISTING_FEE_LABEL} a month with no commission, and buyers message you directly to book a
@@ -170,6 +197,12 @@ const ProvinceHubView: React.FC<ListingProps & { hub: ProvinceHub }> = ({ hub, l
             </div>
           )}
         </div>
+      </section>
+
+      {/* Buying in this province */}
+      <section className="max-w-[1100px] mx-auto px-4 sm:px-6 pt-14 flex flex-col gap-5">
+        <h2 className="font-semibold text-[27px] sm:text-[32px] leading-[1.1]">Buying a private sale home in {page.name}</h2>
+        <BuyerBasics onNavigate={onNavigate} professional={page.code === 'BC' ? 'lawyer or notary' : 'lawyer'} />
       </section>
 
       {/* Selling in this province */}
@@ -348,6 +381,8 @@ export const CityPage: React.FC<ListingProps & { slug: string }> = ({ slug, list
   const hub = hubBySlug(provinceSlug);
   if (!hub) return null;
   const live = liveIn(listings, hub.page.code).filter((l) => citySlug(l.city) === cSlug);
+  const guide = provinceGuide(hub);
+  const costGuide = COST_GUIDES[hub.page.code];
   const cityName = live[0]?.city ?? cSlug.replace(/-/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase());
 
   return (
@@ -382,6 +417,19 @@ export const CityPage: React.FC<ListingProps & { slug: string }> = ({ slug, list
             <Home className="w-4 h-4" aria-hidden="true" /> Selling in {hub.page.name}: what to know
           </NavLink>
         </div>
+      </section>
+      <section className="max-w-[1240px] mx-auto px-4 sm:px-6 pb-14 flex flex-col gap-5">
+        <h2 className="font-semibold text-[27px] leading-[1.1]">Buying a private sale home in {cityName}</h2>
+        <BuyerBasics onNavigate={onNavigate} professional={hub.page.code === 'BC' ? 'lawyer or notary' : 'lawyer'} />
+        <h2 className="font-semibold text-[27px] leading-[1.1] mt-4">Selling your home in {cityName}</h2>
+        <p className="text-[17px] text-slate-700 leading-relaxed max-w-[44em]">{hub.lead}</p>
+        {[guide && { to: guide.to, id: guide.id, label: `How to sell your house privately in ${hub.page.name}` }, costGuide && { to: 'article', id: costGuide.slug, label: costGuide.label }]
+          .filter((l): l is { to: string; id: string | undefined; label: string } => !!l)
+          .map((l) => (
+            <NavLink key={l.label} to={l.to} listingId={l.id} onNavigate={onNavigate} className="self-start font-semibold text-emerald-800 underline underline-offset-2">
+              {l.label}
+            </NavLink>
+          ))}
       </section>
     </div>
   );

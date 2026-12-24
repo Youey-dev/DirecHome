@@ -168,6 +168,7 @@ export const ArticlePage: React.FC<{ slug: string; onNavigate: Nav }> = ({ slug,
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4" aria-hidden="true" /> Facts checked {article.lastChecked}
           </span>
+          {article.updated && <span>Updated {article.updated}</span>}
         </div>
 
         <div className="om-article mt-8" onClick={onClick} dangerouslySetInnerHTML={{ __html: article.html }} />

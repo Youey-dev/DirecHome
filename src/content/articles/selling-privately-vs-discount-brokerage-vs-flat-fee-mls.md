@@ -59,7 +59,7 @@ How that maps to each option, roughly:
 
 The buyer's agent's commission is often the biggest single cost left after you cut the listing side, so it's worth deciding your approach early (see [Selling privately when the buyer has an agent](/guides/selling-privately-when-buyer-has-an-agent)).
 
-> **Estimate only.** Commissions are negotiable and vary by province. If your buyer uses an agent, that agent may ask you to pay their commission, which would reduce your savings. Try the [calculator](/calculator) for your own numbers.
+> **Estimate only.** Commissions are negotiable and vary by province. If your buyer uses an agent, that agent may ask you to pay their commission, which would reduce your savings. Try the [calculator](/calculator) for your own numbers, or see the full cost of selling in [BC](/guides/cost-to-sell-a-house-in-bc), [Ontario](/guides/cost-to-sell-a-house-in-ontario) and [Alberta](/guides/cost-to-sell-a-house-in-alberta).
 
 ---
 

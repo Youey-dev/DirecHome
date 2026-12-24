@@ -50,7 +50,7 @@ If you sell privately and your buyer **doesn't** use an agent, you could keep ro
 
 Your own costs of selling privately are usually small by comparison: your lawyer (which you'd pay anyway), photos if you hire a photographer, a sign, and somewhere to advertise. On OwnersMarket, for example, advertising costs $24.99 a month, with no commission.
 
-Want the numbers for your home? Try the [commission calculator](/calculator).
+Want the numbers for your home? Try the [commission calculator](/calculator), or read the full cost of selling in [BC](/guides/cost-to-sell-a-house-in-bc), [Ontario](/guides/cost-to-sell-a-house-in-ontario) and [Alberta](/guides/cost-to-sell-a-house-in-alberta).
 
 > **Estimate only.** Commissions are negotiable and vary by province. This isn't financial advice; your real savings depend on your price, your buyer and your costs.
 

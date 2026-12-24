@@ -1,12 +1,13 @@
 ```
 slug: /guides/selling-a-house-with-a-mortgage
-title: Selling a House With a Mortgage in Canada · OwnersMarket
-meta_description: Selling a house with a mortgage still on it? How the payout works, what a prepayment penalty is, porting, and buying your next home at the same time.
+title: Can You Sell a House With a Mortgage? Canada · OwnersMarket
+meta_description: Yes. Your lawyer pays it off from the sale money on closing day. See how the payout works, what the penalty could cost, and how to avoid it.
 h1: Selling a house with a mortgage still on it
 main_keyword: selling a house with a mortgage
 related_keywords: selling a house with a mortgage still on it; selling a house with a mortgage to buy another house; mortgage prepayment penalty when selling; port mortgage when selling; mortgage payout statement; can I sell my house if I still owe on the mortgage
 reading_time: About a 7-minute read
 last_checked: October 30, 2026
+updated: December 24, 2026
 internal_links:
   links to: /guides/selling-your-home (step 2), /guides/what-a-real-estate-lawyer-does-when-you-sell, /guides/cost-to-sell-a-house-in-bc, /guides/cost-to-sell-a-house-in-ontario, /guides/cost-to-sell-a-house-in-alberta, /calculator, /sell
   should link here: /guides/selling-your-home (step 2, lender paragraph), the three cost pages (section 4), /guides/what-a-real-estate-lawyer-does-when-you-sell (section 5)
@@ -42,7 +43,11 @@ If you have a **closed** mortgage and sell before the end of its term, your lend
 - **three months' interest** on the amount you owe, or
 - the **interest rate differential (IRD)**: roughly, the interest the lender loses because today's rates are lower than yours.
 
+**Example only:** on a $300,000 balance at 5%, three months' interest is about $3,750 ($300,000 × 5% ÷ 12 × 3).
+
 Lenders often use the IRD if your rate is higher than current rates. It can cost thousands of dollars. An **open** mortgage can usually be paid off without a penalty.
+
+**The discharge fee is separate.** The Financial Consumer Agency of Canada says lenders typically charge from nothing up to $400 to discharge a mortgage.
 
 **What to do:** call your lender **before you set your price** and ask for a written estimate of the penalty and the discharge fee on your expected closing date. Your mortgage agreement also explains how the penalty is calculated.
 
@@ -77,7 +82,7 @@ If your sale price won't cover the mortgage, penalty and costs, you'll need to b
 
 ## 6. Selling privately with a mortgage
 
-Nothing about the mortgage changes when you sell without an agent. Your lawyer handles the payout and discharge exactly as in an agent-listed sale. What you save on commission stays with you after the mortgage is paid.
+Nothing about the mortgage changes when you sell without an agent. Your lawyer handles the payout and discharge exactly as in an agent-listed sale. What you save on commission stays with you after the mortgage is paid. For every other cost, see what it costs to sell in [BC](/guides/cost-to-sell-a-house-in-bc), [Ontario](/guides/cost-to-sell-a-house-in-ontario) or [Alberta](/guides/cost-to-sell-a-house-in-alberta), and [what your lawyer does](/guides/what-a-real-estate-lawyer-does-when-you-sell).
 
 > **Estimate only.** See what commission you could avoid with the [calculator](/calculator). If your buyer uses an agent, that agent may ask you to pay their commission, which would reduce your savings.
 
@@ -119,9 +124,10 @@ Second link: [Try the commission calculator](/calculator)
 
 ## Sources
 
-Checked October 30, 2026.
+Checked October 30, 2026; the dollar figures and market numbers checked December 24, 2026.
 
 - Financial Consumer Agency of Canada, [Mortgage fees: prepayment penalties](https://www.canada.ca/en/financial-consumer-agency/services/mortgages/reduce-prepayment-penalties.html) and [Breaking your mortgage contract](https://www.canada.ca/en/financial-consumer-agency/services/mortgages/break-mortgage-contract.html).
+- Financial Consumer Agency of Canada, [Discharging a mortgage](https://www.canada.ca/en/financial-consumer-agency/services/mortgages/mortgage-discharge.html): lender fee, typically up to $400.
 - Financial Consumer Agency of Canada, [Selling a home](https://www.canada.ca/en/financial-consumer-agency/services/selling-home.html): selling costs including the discharge fee and prepayment penalty.
 
 ---

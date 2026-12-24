@@ -190,7 +190,9 @@ for (const file of readdirSync(SRC).filter((f) => f.endsWith('.md')).sort()) {
     eyebrow,
     readingTime: header.reading_time,
     lastChecked: header.last_checked,
-    modified: isoDate(header.last_checked),
+    // `updated:` is when the text last changed; `last_checked:` is when every fact was last checked
+    ...(header.updated ? { updated: header.updated } : {}),
+    modified: isoDate(header.updated ?? header.last_checked),
     published: PUBLISHED[slug] ?? FIRST_PUBLISHED,
     html,
   });

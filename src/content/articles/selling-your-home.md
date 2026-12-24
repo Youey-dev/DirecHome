@@ -7,6 +7,7 @@ main_keyword: how to sell a house without a realtor in Canada
 related_keywords: how to sell your house privately in Canada; sell house without realtor Canada; how to sell my house myself; sell my own home; selling a house without a realtor checklist; sell house by owner steps; what's the best way to sell a house by owner
 reading_time: About a 13-minute read
 last_checked: October 24, 2026
+updated: December 24, 2026
 internal_links:
   links to: /guides/should-i-sell-my-house-myself, /calculator, /for-sale-by-owner and each /for-sale-by-owner/[province], /guides/selling-without-a-realtor-bc, /sell, /guides/paperwork-to-sell-your-house-privately and /guides/how-to-list-your-house-for-sale-by-owner (add these two links when those guides go live)
   should link here: homepage, /how-it-works, /calculator, every /for-sale-by-owner/[province] page, /guides/should-i-sell-my-house-myself, every province guide (as "the full Canada-wide steps")
@@ -180,6 +181,12 @@ At tax time, report the sale on your tax return. The sale of your principal resi
 
 ---
 
+## If your sale isn't the usual kind
+
+These guides cover what changes for [a condo](/guides/selling-a-condo-privately), [an acreage or rural home](/guides/selling-an-acreage-or-rural-home-privately), [a home with tenants](/guides/selling-a-house-with-tenants), [an inherited house](/guides/selling-an-inherited-house), [a vacant house](/guides/selling-a-vacant-house), [a house sold as-is](/guides/selling-a-house-as-is) or [a sale during a separation or divorce](/guides/selling-your-house-during-separation-or-divorce).
+
+---
+
 ## What's different in your province
 
 The steps above apply everywhere outside Québec. Who closes the sale, the transfer tax or registration fees, and the documents buyers expect do differ. Find yours:
@@ -220,13 +227,16 @@ Hire your lawyer first, price the home close to recent sales of similar homes, a
 Usually a lawyer: either the buyer's lawyer drafts it and yours reviews it, or yours prepares it. Some provinces have standard forms. Either way, don't sign anything until your lawyer has gone through it with you.
 
 **How much does it cost to sell a house privately?**
-Mostly the same costs you'd have with an agent, minus the listing commission: your lawyer's fee, your mortgage discharge fee and any prepayment penalty, plus moving and any repairs. On top of that you'll pay to advertise, such as $24.99 a month on OwnersMarket. If your buyer has an agent, you may also be asked to pay that agent's commission.
+Mostly the same costs you'd have with an agent, minus the listing commission: your lawyer's fee, your mortgage discharge fee and any prepayment penalty, plus moving and any repairs. On top of that you'll pay to advertise, such as $24.99 a month on OwnersMarket. If your buyer has an agent, you may also be asked to pay that agent's commission. We have full cost breakdowns for [BC](/guides/cost-to-sell-a-house-in-bc), [Ontario](/guides/cost-to-sell-a-house-in-ontario) and [Alberta](/guides/cost-to-sell-a-house-in-alberta).
 
 **Do I need a realtor to transfer the title?**
 No. Title transfer is legal work done by your lawyer (or notary in BC) through the provincial land registry. A realtor doesn't do it in any sale.
 
 **How do I avoid paying tax when I sell my house?**
 If the home was your principal residence for every year you owned it, the gain is generally not taxed under the principal residence exemption, but you still have to report the sale on your tax return. Different rules can apply if you owned it for less than a year, rented it out, or (in BC) owned it for less than two years. Ask an accountant about your situation.
+
+**How long does it take to sell a house privately?**
+It depends mostly on your price and your local market: the search for a buyer can take days or months, and closing is often a month or more after the offer. See [each stage and what slows it down](/guides/how-long-does-it-take-to-sell-a-house-privately).
 
 **What if my house doesn't sell privately?**
 You can lower the price, improve the photos and description, or switch to a flat-fee MLS listing or an agent. If you sign with an agent, read the listing agreement for any clause about commission on buyers who saw the home earlier.

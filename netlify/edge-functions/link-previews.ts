@@ -10,6 +10,7 @@
 import { DEFAULT_IMAGE, NOT_FOUND, PAGES, PRIVATE_PATHS, SITE_URL, readPublic, structuredData, type PageMeta } from './lib/site.ts';
 // Page HTML built at publish time (scripts/prerender.mjs), keyed by path
 import { PRERENDERED } from './lib/prerendered.ts';
+import { ARTICLE_META } from './lib/articles.ts';
 import {
   CITY_PAGE_MIN_LISTINGS,
   CITY_PATH_RE,
@@ -138,6 +139,20 @@ async function provinceExtrasHtml(province: ProvincePage, rows: LinkRow[] | null
   return (await listingLinksHtml(`Homes for sale by owner in ${province.name}`, rows)) + cityLinks;
 }
 
+/** The buyer and seller text under a city's listings. Keep in step with CityPage in src/pages/ProvincePage.tsx. */
+function cityBasicsHtml(province: ProvincePage, name: string): string {
+  const professional = province.code === 'BC' ? 'lawyer or notary' : 'lawyer';
+  const short = province.code === 'PE' ? 'pei' : province.code === 'BC' ? 'bc' : province.slug;
+  const guides = [`/guides/selling-without-a-realtor-${short}`, `/guides/cost-to-sell-a-house-in-${short}`]
+    .map((path) => ARTICLE_META.find((a) => a.path === path))
+    .filter((a) => !!a)
+    .map((a) => `<li><a href="${esc(a!.path)}">${esc(a!.h1)}</a></li>`)
+    .join('');
+  return `<section style="max-width:1240px;margin:0 auto;padding:24px 16px"><h2>Buying a private sale home in ${esc(name)}</h2><p>In a private home sale you deal with the owner, not a listing agent. Browsing and messaging owners is free. You <a href="/guides/do-you-need-a-realtor-to-buy-a-house">don’t need a realtor to buy a house</a>, but you do need your own ${professional} to review the offer, check the title and register the home in your name.</p><p>Before a viewing, read the <a href="/guides/questions-to-ask-a-private-seller">questions to ask a private seller</a>. Before you pay anything, see <a href="/guides/how-deposits-work-in-a-private-sale">how deposits work in a private sale</a>: the money goes into a trust account, never to the seller.</p>${
+    guides ? `<h2>Selling your home in ${esc(name)}</h2><ul>${guides}</ul>` : ''
+  }</section>`;
+}
+
 /** A city page: indexed only once the city has enough live listings to be worth a page of its own. */
 async function cityMeta(province: ProvincePage, slug: string): Promise<(PageMeta & { body?: string }) | undefined> {
   const rows = await provinceRows(province.code);
@@ -167,7 +182,7 @@ async function cityMeta(province: ProvincePage, slug: string): Promise<(PageMeta
       province.code,
     )}</h1><p style="max-width:1240px;margin:0 auto;padding:8px 16px"><a href="${esc(provincePath(province.slug))}">Selling in ${esc(
       province.name,
-    )}: what to know</a></p>${await listingLinksHtml(`Homes for sale by owner in ${name}`, inCity)}</main>${SITE_FOOTER}`,
+    )}: what to know</a></p>${await listingLinksHtml(`Homes for sale by owner in ${name}`, inCity)}${cityBasicsHtml(province, name)}</main>${SITE_FOOTER}`,
   };
 }
 

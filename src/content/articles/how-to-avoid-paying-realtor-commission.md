@@ -1,7 +1,7 @@
 ```
 slug: /guides/how-to-avoid-paying-realtor-commission
 title: Avoid Paying Realtor Commission in Canada · OwnersMarket
-meta_description: Five legal ways to pay less or no realtor commission when you sell your home in Canada, what each one saves, and how the buyer's agent fits in.
+meta_description: Five legal ways to pay less commission, or none, when you sell your home in Canada. What each one costs, and whether you must pay the buyer's agent.
 h1: How to avoid paying realtor commission when you sell your home in Canada
 main_keyword: how to avoid paying realtor commission Canada
 related_keywords: avoid real estate commission Canada; how to not pay realtor fees when selling; sell house without paying commission; negotiate realtor commission Canada; do I have to pay the buyer's agent commission; realtor commission BC Ontario Alberta
@@ -29,7 +29,7 @@ There's no standard rate. Each agreement sets its own, and GST or HST is added o
 - A **percentage of the sale price**, such as 2.5% for the listing agent and 2.5% for the buyer's agent.
 - A **tiered rate**, such as 7% on the first $100,000 and a lower rate on the rest, split between the two agents.
 
-**Example only:** on a $700,000 home, a total commission of 5% is $35,000, plus 5% GST ($1,750) in a GST-only province, for $36,750. Your own numbers depend on the agreement you sign. Try them in the [savings calculator](/calculator).
+**Example only:** on a $700,000 home, a total commission of 5% is $35,000, plus 5% GST ($1,750) in a GST-only province, for $36,750. For worked examples at several prices, see the cost of selling in [BC](/guides/cost-to-sell-a-house-in-bc), [Ontario](/guides/cost-to-sell-a-house-in-ontario) and [Alberta](/guides/cost-to-sell-a-house-in-alberta). Your own numbers depend on the agreement you sign. Try them in the [savings calculator](/calculator).
 
 ## 2. Five ways to pay less (or nothing)
 

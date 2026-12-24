@@ -7,6 +7,7 @@ main_keyword: selling an acreage privately
 related_keywords: acreage for sale by owner; selling rural property without a realtor; sell farm property privately; selling a house with a well and septic; ALR property for sale by owner; selling land by owner Canada
 reading_time: About a 7-minute read
 last_checked: October 30, 2026
+updated: December 24, 2026
 internal_links:
   links to: /guides/selling-your-home, /guides/getting-your-home-ready-to-sell, /guides/selling-without-a-realtor-alberta, /guides/selling-without-a-realtor-saskatchewan, /guides/selling-without-a-realtor-pei, /guides/selling-without-a-realtor-bc, /guides/how-to-research-your-asking-price, /sell
   should link here: the Alberta, Saskatchewan and PEI guides (rural notes), /guides/getting-your-home-ready-to-sell (well testing)
@@ -40,7 +41,7 @@ internal_links:
 
 ## 3. Boundaries, access and surveys
 
-- **Survey:** have your survey or plan ready. In **Alberta**, buyers usually expect a current Real Property Report with municipal compliance.
+- **Survey:** have your survey or plan ready. In **Alberta**, buyers usually expect a current Real Property Report with municipal compliance (see the [Alberta guide](/guides/selling-without-a-realtor-alberta)).
 - **Access:** is the driveway on your land? Any shared roads, easements or rights of way? Your lawyer can check what's registered on title.
 - **Fences and outbuildings:** buildings near property lines can raise questions; know where they sit.
 
@@ -57,7 +58,7 @@ internal_links:
 
 ## 5. Who can buy
 
-Canada's federal ban on buying residential property by people who aren't citizens or permanent residents is in place until **January 1, 2027**, unless it's extended again. If a buyer isn't a citizen or permanent resident, their lawyer will confirm whether the ban, or an exception, applies.
+Canada's federal ban on buying residential property by people who aren't citizens or permanent residents was due to end on January 1, 2027. Parliament extended it in December 2026, and it now runs until **January 1, 2029**. If a buyer isn't a citizen or permanent resident, their lawyer will confirm whether the ban, or an exception, applies.
 
 ---
 
@@ -93,7 +94,7 @@ It's not always required by law, but buyers' lenders commonly ask for one. A rec
 Yes. Buyers need to know the property is in the ALR, because agriculture is the priority use and residences and subdivision are restricted. Check the Agricultural Land Commission's map.
 
 **Can a non-resident buy my rural property?**
-It depends. The federal ban on non-Canadian buyers runs until January 1, 2027 unless extended, with exceptions; and in PEI, non-residents need approval for more than 5 acres or 165 feet of shore frontage. The buyer's lawyer will confirm.
+It depends. The federal ban on non-Canadian buyers now runs until January 1, 2029, with exceptions; and in PEI, non-residents need approval for more than 5 acres or 165 feet of shore frontage. The buyer's lawyer will confirm.
 
 ---
 
@@ -106,13 +107,14 @@ Button: **List your home** → `/sell`
 
 ## Sources
 
-Checked October 30, 2026.
+Checked October 30, 2026; the December 2026 rule change checked December 24, 2026.
 
 - Government of Ontario, [Testing and treating private water wells](https://www.ontario.ca/page/testing-and-treating-private-water-wells).
 - Provincial Agricultural Land Commission (BC), [Buying and owning ALR land](https://www.alc.gov.bc.ca/use-of-alr-land/buying-and-owning-land-in-the-alr/).
 - Island Regulatory and Appeals Commission, [Lands Protection Act FAQ](https://irac.pe.ca/lands/land/frequently-asked-questions/).
 - Alberta Land Surveyors' Association, [Real Property Reports](https://www.alsa.ab.ca/Public-Information/Real-Property-Reports).
 - Public Legal Education Association of Saskatchewan, [Family home](https://familylaw.plea.org/home-property/family-home).
+- Parliament of Canada, [Bill C-42, royal assent version](https://www.parl.ca/DocumentViewer/en/45-1/bill/C-42/royal-assent), section 5: the ban is repealed on January 1, 2029.
 - Department of Finance Canada, [Two-year extension to the ban on foreign ownership of Canadian housing](https://www.canada.ca/en/department-finance/news/2024/02/government-announces-two-year-extension-to-ban-on-foreign-ownership-of-canadian-housing.html).
 
 ---
@@ -126,5 +128,5 @@ Checked October 30, 2026.
 
 ## Notes for the founder (not part of the article)
 
-- **Foreign buyer ban** ends January 1, 2027 unless extended; recheck this page in December 2026.
+- **Foreign buyer ban** extended to January 1, 2029 by Bill C-42 (royal assent December 16, 2026). The 2026 federal budget also proposed an exemption for new homes, by regulation; recheck when it's published.
 - **Manitoba** is not mentioned (on hold).

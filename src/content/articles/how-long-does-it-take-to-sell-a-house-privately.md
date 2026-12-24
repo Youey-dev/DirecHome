@@ -7,6 +7,7 @@ main_keyword: how long does it take to sell a house
 related_keywords: how long does it take to sell a house once offer accepted; how long does it take to sell a house in Ontario; how long does it take to sell a house in Calgary; private sale timeline; how long do conditions take; closing date how long
 reading_time: About a 6-minute read
 last_checked: October 30, 2026
+updated: December 24, 2026
 internal_links:
   links to: /guides/selling-your-home, /guides/how-to-research-your-asking-price, /guides/how-to-list-your-house-for-sale-by-owner, /guides/selling-without-a-realtor-bc, /guides/selling-without-a-realtor-alberta, /guides/selling-without-a-realtor-nova-scotia, /guides/selling-without-a-realtor-new-brunswick, /guides/selling-without-a-realtor-newfoundland-and-labrador, /sell
   should link here: /guides/selling-your-home (intro), /guides/getting-your-home-ready-to-sell
@@ -16,9 +17,9 @@ internal_links:
 
 # How long does it take to sell a house privately?
 
-**Short answer:** a private sale has four stages: **getting ready** (usually a few weeks), **finding a buyer** (anywhere from days to months, mostly depending on price and your local market), **conditions** (set in the agreement, often a week or two), and **closing** (the date you and the buyer agree, often a month or more after the offer). The finding-a-buyer stage varies the most. Pricing close to recent sales and strong photos are what shorten it.
+**Short answer:** a private sale has four stages: **getting ready** (usually a few weeks), **finding a buyer** (anywhere from days to months, mostly depending on price and your local market), **conditions** (set in the agreement, often a week or two), and **closing** (the date you and the buyer agree, often a month or more after the offer). The finding-a-buyer stage varies the most: homes sold through agents averaged roughly 40 to 46 days on the market in several large Canadian markets in September 2026. Pricing close to recent sales and strong photos are what shorten it.
 
-> **No averages here on purpose.** How long homes take to sell changes with the market, the season and the neighbourhood. Recent sales near you are a better guide than any national number.
+> **Averages are only a starting point.** How long homes take to sell changes with the market, the season and the neighbourhood. Recent sales near you are a better guide than any national number.
 
 ---
 
@@ -42,6 +43,17 @@ internal_links:
 ## Stage 2: Finding a buyer (days to months)
 
 *The stage that varies most.*
+
+**What the current numbers say.** These cover homes sold through agents on the MLS®. We haven't found published figures for private sales.
+
+| Market | Average days on market, September 2026 |
+|---|---|
+| Ottawa | 39 |
+| Hamilton-Burlington | 43 |
+| Edmonton | 45 |
+| Greater Vancouver | 46 |
+
+Across Canada there were 5.3 months of inventory at the end of November 2026, close to the long-term average of 5. The higher that number, the more homes each buyer can choose from.
 
 What speeds it up:
 
@@ -108,8 +120,10 @@ Second link: [How to research your asking price](/guides/how-to-research-your-as
 
 ## Sources
 
-Checked October 30, 2026.
+Checked October 30, 2026; the dollar figures and market numbers checked December 24, 2026.
 
+- Canadian Real Estate Association, [National statistics](https://stats.crea.ca/en-ca/), December 15, 2026 release: months of inventory.
+- Homies, [Canadian housing market, September 2026](https://www.homiesai.com/research/canada-housing-stats-september-2026): days on market, from CREA data.
 - BC Financial Services Authority, [Home buyer rescission period](https://www.bcfsa.ca/public-resources/real-estate/home-buyer-rescission-period).
 - Government of Nova Scotia, [Land registration consumer guide](https://novascotia.ca/sns/pdf/ans-property-consumer-guide.pdf).
 - Service New Brunswick, [Land registration FAQ](https://www2.snb.ca/content/snb/en/sites/land-registry/land-registration/faq.html).

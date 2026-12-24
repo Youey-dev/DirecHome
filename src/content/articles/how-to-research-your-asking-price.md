@@ -7,6 +7,7 @@ main_keyword: how to price your house for sale by owner
 related_keywords: how to price my house to sell; how to find comparable sales Canada; what is my house worth; assessment vs market value; should I get an appraisal before selling; asking price research
 reading_time: About an 8-minute read
 last_checked: October 24, 2026
+updated: December 24, 2026
 internal_links:
   links to: /guides/selling-your-home (step 3), /guides/how-to-list-your-house-for-sale-by-owner (section 9, keep it fresh), each /guides/selling-without-a-realtor-[province] (assessment notes), /calculator, /sell
   should link here: /guides/selling-your-home step 3 ("Research your asking price"), /guides/should-i-sell-my-house-myself (cons: "Pricing is on you"), /guides/how-to-list-your-house-for-sale-by-owner sections 3 and 9, every province guide's "Research your price" section
@@ -39,7 +40,7 @@ Every province assesses homes for property tax, and your assessment is a free, o
 | Saskatchewan | SAMA (most municipalities) | 2025 revaluation uses a 2023 base date |
 | Ontario | MPAC | January 1, 2016 values (reassessment postponed) |
 | Nova Scotia | PVSC | Updated each year; capped taxable values can be far below market |
-| New Brunswick | Service New Brunswick | 2026 taxable values frozen at 2025 levels |
+| New Brunswick | Service New Brunswick | January 1 of the previous year. 2026 taxable values are frozen at 2025 levels; from 2027, increases above 10% are phased in |
 | PEI | Province | Owner-occupied values limited to inflation while you own |
 | Newfoundland and Labrador | Municipal Assessment Agency; St. John's separately | January 1 values; St. John's every two years |
 
@@ -168,7 +169,7 @@ Second link: [See what commission you could avoid](/calculator)
 
 ## Sources
 
-Checked October 24, 2026.
+Checked October 24, 2026; the New Brunswick assessment rules checked December 24, 2026.
 
 - BC Assessment, [Market value and property assessment](https://info.bcassessment.ca/Services-products/Understanding-the-assessment-process/market-value-and-property-assessment): values as of July 1 of the previous year.
 - City of Calgary, [Why does my assessment not match my sale price?](https://www.calgary.ca/content/dam/www/pda/assessment/documents/pdf/2.1---market-value-document---final---external-use.pdf)

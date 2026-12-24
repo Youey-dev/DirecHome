@@ -81,11 +81,11 @@ Outside St. John's, the Municipal Assessment Agency assesses properties, with va
 | Property tax bill and assessment | Part of the statement of adjustments |
 | Mortgage details and old discharges | Your lawyer requests the payout; old mortgages must show as discharged |
 | **Heating oil details** | Many NL homes heat with oil; buyers and insurers ask about the tank's age and location |
-| Well and septic records (rural homes) | Lenders and buyers commonly ask for a water test and septic information |
+| Well and septic records (rural homes) | Lenders and buyers commonly ask for a water test and septic information. See [selling a rural home](/guides/selling-an-acreage-or-rural-home-privately). |
 | Condo documents (condos only) | Declaration, bylaws, budget and reserve fund study |
 | Permits and receipts for major work | Buyers and inspectors ask |
 
-For the full stage-by-stage list, see our [paperwork checklist](/guides/paperwork-to-sell-your-house-privately).
+For the full stage-by-stage list, see our [paperwork checklist](/guides/paperwork-to-sell-your-house-privately). Selling a condo? See [how to sell a condo privately](/guides/selling-a-condo-privately).
 
 **Disclosure.** NL doesn't require private sellers to use a standard disclosure form, but across Canada, hiding a known hidden problem that makes a home dangerous or unfit to live in can lead to a lawsuit after the sale. Write down every problem you know of and go through it with your lawyer.
 

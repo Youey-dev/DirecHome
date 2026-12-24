@@ -26,7 +26,7 @@ internal_links:
 
 Many Canadian buyers search with an agent. When one of them finds your home, the agent will usually call to book a viewing and raise the question of their commission. That's normal, and it isn't a sign you're doing anything wrong.
 
-Being open to buyers' agents can widen your pool of buyers. It also reduces what you save, so it's worth deciding your approach **before** the first call, not on the doorstep.
+Being open to buyers' agents can widen your pool of buyers (see [how long it takes to sell privately](/guides/how-long-does-it-take-to-sell-a-house-privately)). It also reduces what you save, so it's worth deciding your approach **before** the first call, not on the doorstep.
 
 ---
 
