@@ -46,7 +46,7 @@ In BC, either a **lawyer** or a **notary public** can act for you on a residenti
 
 The buyer hires their own. Their lawyer or notary also files the buyer's property transfer tax return.
 
-Ask for a fixed-fee quote, and ask whether they've acted for a seller with no agent. Then call your mortgage lender about any prepayment penalty: breaking a closed mortgage early can cost thousands.
+Ask for a fixed-fee quote, and ask whether they've acted for a seller with no agent. Then call your mortgage lender about any prepayment penalty: breaking a closed mortgage early can cost thousands. For every cost in one place, see [how much it costs to sell a house in BC](/guides/cost-to-sell-a-house-in-bc).
 
 > **Ask your lawyer or notary.** How would you like to receive offers? Will you prepare the contract, or review the buyer's? What do I need to disclose about my home? How should my contact details appear in the contract for the rescission period?
 
@@ -92,7 +92,7 @@ For a strata (condo or townhouse) home, buyers will want:
 
 Before completion, your lawyer or notary will also need a **Certificate of Payment (Form F)** showing you owe nothing to the strata. The Land Title Office requires it to transfer a strata lot. It's valid for 60 days, must be provided within 7 days, and costs no more than $15.
 
-For the full stage-by-stage list, see our [paperwork checklist](/guides/paperwork-to-sell-your-house-privately).
+For the full stage-by-stage list, see our [paperwork checklist](/guides/paperwork-to-sell-your-house-privately), and [how to sell a condo privately](/guides/selling-a-condo-privately).
 
 ---
 

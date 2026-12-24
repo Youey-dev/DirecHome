@@ -80,10 +80,10 @@ Pricing is your decision. Homes priced close to recent sales usually get the mos
 | **Rental equipment contracts** | Water heaters, furnaces and air conditioners are often rented in Ontario. The agreement must say who takes over the rental, and rental companies sometimes register a notice on the title. Your lawyer deals with it on closing. |
 | **Tarion warranty details** (newer homes) | Nearly every new Ontario home has a seven-year warranty backed by Tarion. If yours is still covered, the buyer can contact Tarion to be added as the new owner, using the agreement and the transfer. |
 | Survey, if you have one | Not always required; many Ontario buyers rely on title insurance instead. Have it ready if you have one. |
-| Well and septic records (rural homes) | Lenders and buyers commonly ask for water tests and septic information. |
+| Well and septic records (rural homes) | Lenders and buyers commonly ask for water tests and septic information. See [selling a rural home](/guides/selling-an-acreage-or-rural-home-privately). |
 | Permits and receipts for major work | Buyers and inspectors ask; unpermitted work raises questions. |
 
-For the full stage-by-stage list, see our [paperwork checklist](/guides/paperwork-to-sell-your-house-privately).
+For the full stage-by-stage list, see our [paperwork checklist](/guides/paperwork-to-sell-your-house-privately). Selling a condo? See [how to sell a condo privately](/guides/selling-a-condo-privately).
 
 ---
 
@@ -194,7 +194,7 @@ The buyer. In Toronto, the buyer pays both the provincial and the municipal land
 Not like British Columbia's 3-day rescission period. Once both sides sign and the buyer's conditions are removed, the sale is firm. That's why every offer should go to your lawyer before you sign.
 
 **What does selling a house privately in Ontario cost?**
-Mainly your lawyer's fee, your mortgage discharge fee and any prepayment penalty, plus advertising (for example, $24.99 a month on OwnersMarket). If your buyer uses an agent, that agent may ask you to pay their commission, which would reduce your savings.
+Mainly your lawyer's fee, your mortgage discharge fee and any prepayment penalty, plus advertising (for example, $24.99 a month on OwnersMarket). If your buyer uses an agent, that agent may ask you to pay their commission, which would reduce your savings. Full breakdown: [how much it costs to sell a house in Ontario](/guides/cost-to-sell-a-house-in-ontario).
 
 ---
 

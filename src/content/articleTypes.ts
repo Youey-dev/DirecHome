@@ -10,6 +10,8 @@ export interface Article {
   readingTime: string;
   /** "October 24, 2026" */
   lastChecked: string;
+  /** "December 24, 2026": when the text last changed, if later than the last full fact check */
+  updated?: string;
   /** ISO dates for structured data */
   modified: string;
   published: string;

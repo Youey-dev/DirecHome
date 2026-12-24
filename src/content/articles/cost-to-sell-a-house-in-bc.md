@@ -7,6 +7,7 @@ main_keyword: how much does it cost to sell a house in BC
 related_keywords: how much does it cost to sell a house in BC without a realtor; cost to sell a house privately in BC; realtor fees BC; realtor fees BC calculator; real estate commission BC; realtor commission BC; seller closing costs BC; do sellers pay property transfer tax in BC
 reading_time: About a 7-minute read
 last_checked: November 15, 2026
+updated: December 24, 2026
 internal_links:
   links to: /calculator, /guides/selling-without-a-realtor-bc, /for-sale-by-owner/british-columbia, /guides/selling-privately-when-buyer-has-an-agent, /guides/selling-a-house-with-a-mortgage, /guides/selling-privately-vs-discount-brokerage-vs-flat-fee-mls, /sell
   should link here: /calculator (under the result, "Every cost of selling in BC"), /guides/selling-without-a-realtor-bc (section 9), /for-sale-by-owner/british-columbia, /guides/selling-privately-vs-discount-brokerage-vs-flat-fee-mls (section 2)
@@ -56,6 +57,15 @@ Here's an **example only**, using a common structure: 7% on the first $100,000 p
 | Usually split: listing side | about $14,175 |
 | Usually split: buyer's agent side | about $14,175 |
 
+**The same example rate at other prices**, 5% GST included:
+
+| Sale price | Total commission | Listing side | Buyer's agent side |
+|---|---|---|---|
+| $500,000 | about $17,850 | about $8,925 | about $8,925 |
+| $700,000 | about $23,100 | about $11,550 | about $11,550 |
+| $1,200,000 | about $36,225 | about $18,113 | about $18,113 |
+| $1,500,000 | about $44,100 | about $22,050 | about $22,050 |
+
 Your agreement may use a different rate, a flat fee or something else entirely. Use the [commission calculator](/calculator) to try your own numbers.
 
 **If you sell privately:** there's no listing side. If your buyer has an agent, that agent may ask you to pay their commission (the buyer's agent side above, plus GST). You can agree, negotiate or decline; see [Selling privately when the buyer has an agent](/guides/selling-privately-when-buyer-has-an-agent).
@@ -66,7 +76,7 @@ Your agreement may use a different rate, a flat fee or something else entirely. 
 
 *Every BC sale needs one, with or without an agent.*
 
-In BC, a lawyer or a notary public handles the contract review, the deposit, your mortgage payout and the transfer at the Land Title Office. Fees vary by firm, location and how complicated the sale is, and there's no official rate, so get two or three written quotes. Ask what's included and which **disbursements** (searches, registration fees, couriers) are extra.
+In BC, a lawyer or a notary public handles the contract review, the deposit, your mortgage payout and the transfer at the Land Title Office. Fees vary by firm, location and how complicated the sale is, and there's no official rate. Published estimates for a BC sale are far apart: one BC real estate team says $500 to $900, and a Canada-wide cost guide says $1,200 to $2,000. That's a good reason to get two or three written quotes. Ask what's included and which **disbursements** (searches, registration fees, couriers) are extra.
 
 ---
 
@@ -74,7 +84,7 @@ In BC, a lawyer or a notary public handles the contract review, the deposit, you
 
 *Call your lender before you set your price.*
 
-- **Discharge fee:** most lenders charge a fee to discharge your mortgage, plus a small registry fee your lawyer or notary pays. They come out of the sale proceeds.
+- **Discharge fee:** the Financial Consumer Agency of Canada says lenders typically charge from nothing up to $400 to discharge a mortgage. There's also a small registry fee your lawyer or notary pays. They come out of the sale proceeds.
 - **Prepayment penalty:** if you break a closed mortgage before the end of its term, the penalty is usually the higher of three months' interest or the interest rate differential (IRD), and the Financial Consumer Agency of Canada notes it can cost thousands. Ask your lender for an estimate in writing, and ask whether you can **port** the mortgage to your next home.
 
 More in [Selling a house with a mortgage](/guides/selling-a-house-with-a-mortgage).
@@ -173,10 +183,12 @@ Second link: [Try the commission calculator](/calculator) · [Selling your own h
 
 ## Sources
 
-Checked November 15, 2026.
+Checked November 15, 2026; the dollar figures and market numbers checked December 24, 2026.
 
 - Financial Consumer Agency of Canada, [Selling a home](https://www.canada.ca/en/financial-consumer-agency/services/selling-home.html) and [Prepayment penalties](https://www.canada.ca/en/financial-consumer-agency/services/mortgages/reduce-prepayment-penalties.html).
 - Canada Revenue Agency, [GST/HST calculator and rates](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate/calculator.html): 5% GST in BC.
+- Financial Consumer Agency of Canada, [Discharging a mortgage](https://www.canada.ca/en/financial-consumer-agency/services/mortgages/mortgage-discharge.html): lender fee, typically up to $400.
+- Bridgewell Group, [Legal fees for selling a house in BC](https://bridgewellgroup.ca/legal-fees-for-selling-a-house-in-bc/) and CalgaryHomes.ca, [Canada home selling costs](https://calgaryhomes.ca/blog/cost-of-selling-calgary-home.html): published examples, not recommendations.
 - Government of BC, [Bulletin PST 301, Related services](https://www2.gov.bc.ca/assets/gov/taxes/sales-taxes/publications/pst-301-related-services.pdf): realty services aren't subject to PST (non-residential real estate services are taxable from October 1, 2026).
 - Government of BC, [Property transfer tax](https://www2.gov.bc.ca/gov/content/taxes/property-taxes/property-transfer-tax), [Form B](https://www2.gov.bc.ca/gov/content/housing-tenancy/strata-housing/renting-buying-selling/buying-and-selling-strata/paperwork-for-buyers-and-sellers/form-b-information-certificate), [Form F](https://www2.gov.bc.ca/gov/content/housing-tenancy/strata-housing/renting-buying-selling/buying-and-selling-strata/paperwork-for-buyers-and-sellers/form-f-certificate-of-payment) and [BC home flipping tax](https://www2.gov.bc.ca/gov/content/taxes/income-taxes/bc-home-flipping-tax).
 - Canada Revenue Agency, [Principal residence and other real estate](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/principal-residence-other-real-estate.html).

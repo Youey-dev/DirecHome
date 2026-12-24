@@ -83,11 +83,11 @@ Pricing is your decision. In smaller towns and rural areas, comparable sales can
 | Mortgage details | Your lawyer requests the payout statement |
 | Utility and heating costs | Winter heating costs matter to Saskatchewan buyers |
 | **Condo estoppel certificate** (condos only) | Confirms your condo fees and anything owing. You request it from the condo corporation, which can charge up to $200. Also gather the bylaws, budget, reserve fund study and recent minutes. |
-| **Well and septic records** (acreages and rural homes) | Lenders and buyers commonly ask for a recent water test and septic information |
+| **Well and septic records** (acreages and rural homes) | Lenders and buyers commonly ask for a recent water test and septic information. See [selling a rural home](/guides/selling-an-acreage-or-rural-home-privately). |
 | Road access, gas and power details (rural) | Common questions for acreages |
 | Permits and receipts for major work | Buyers and inspectors ask |
 
-For the full stage-by-stage list, see our [paperwork checklist](/guides/paperwork-to-sell-your-house-privately).
+For the full stage-by-stage list, see our [paperwork checklist](/guides/paperwork-to-sell-your-house-privately). Selling a condo? See [how to sell a condo privately](/guides/selling-a-condo-privately).
 
 **Disclosure.** Saskatchewan doesn't require private sellers to use a standard disclosure form, but across Canada, hiding a known hidden problem that makes a home dangerous or unfit to live in can lead to a lawsuit after the sale. Write down every problem you know of and go through it with your lawyer.
 

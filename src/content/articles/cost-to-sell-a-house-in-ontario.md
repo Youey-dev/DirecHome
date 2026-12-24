@@ -7,6 +7,7 @@ main_keyword: how much does it cost to sell a house in Ontario
 related_keywords: real estate commission Ontario; real estate commission Ontario HST; real estate commission Ontario who pays; realtor fees Ontario; closing costs for seller Ontario; real estate commission Ontario calculator
 reading_time: About a 7-minute read
 last_checked: October 30, 2026
+updated: December 24, 2026
 internal_links:
   links to: /calculator, /guides/selling-without-a-realtor-ontario, /for-sale-by-owner/ontario, /guides/selling-privately-when-buyer-has-an-agent, /guides/selling-a-house-with-a-mortgage, /guides/selling-privately-vs-discount-brokerage-vs-flat-fee-mls, /sell
   should link here: /calculator, /guides/selling-without-a-realtor-ontario (section 8), /for-sale-by-owner/ontario, /guides/selling-privately-vs-discount-brokerage-vs-flat-fee-mls (section 2)
@@ -56,6 +57,15 @@ Here's an **example only**, using a common structure: 7% on the first $100,000 p
 | Usually split: listing side | about $14,549 |
 | Usually split: buyer's agent side | about $14,549 |
 
+**The same example rate at other prices**, 13% HST included:
+
+| Sale price | Total commission | Listing side | Buyer's agent side |
+|---|---|---|---|
+| $500,000 | about $19,210 | about $9,605 | about $9,605 |
+| $700,000 | about $24,860 | about $12,430 | about $12,430 |
+| $1,000,000 | about $33,335 | about $16,668 | about $16,668 |
+| $1,200,000 | about $38,985 | about $19,492 | about $19,492 |
+
 Use the [commission calculator](/calculator) to try your own numbers.
 
 **Who pays the commission in Ontario?** Traditionally the seller pays it, and the listing brokerage shares part with the buyer's brokerage. Buyers in Ontario sign their own agreement with their brokerage, which says what happens if the seller doesn't pay the buyer's agent. In a private sale, you decide whether to offer anything; see [Selling privately when the buyer has an agent](/guides/selling-privately-when-buyer-has-an-agent).
@@ -66,13 +76,13 @@ Use the [commission calculator](/calculator) to try your own numbers.
 
 *Every Ontario sale closes through lawyers.*
 
-Your lawyer reviews or prepares the agreement, handles the deposit and the statement of adjustments, pays out your mortgage and registers the sale electronically. Fees vary, and there's no official rate, so get two or three written quotes. Ask what's included and which **disbursements** (searches, registration, couriers) are extra.
+Your lawyer reviews or prepares the agreement, handles the deposit and the statement of adjustments, pays out your mortgage and registers the sale electronically. Fees vary, and there's no official rate. As a guide, one Ontario firm describes $800 to $1,500 as the typical legal fee for a sale, before HST and disbursements, and WOWA's selling-cost calculator uses $1,000 to $1,600. Disbursements can add several hundred dollars, so compare the total, not only the fee. Get two or three written quotes, and ask what's included and which **disbursements** (searches, registration, couriers) are extra.
 
 ---
 
 ## 4. Your mortgage: discharge and any penalty
 
-- **Discharge fee:** most lenders charge one, and there's a small registration cost; your lawyer pays them from the proceeds.
+- **Discharge fee:** the Financial Consumer Agency of Canada says lenders typically charge from nothing up to $400. There's also a small registration cost; your lawyer pays them from the proceeds.
 - **Prepayment penalty:** breaking a closed mortgage early usually costs the higher of three months' interest or the interest rate differential (IRD), and it can be thousands. Ask your lender for a written estimate, and ask about **porting** the mortgage to your next home.
 
 More in [Selling a house with a mortgage](/guides/selling-a-house-with-a-mortgage).
@@ -132,7 +142,7 @@ No. The buyer pays Ontario's land transfer tax, and in Toronto the municipal one
 Your lawyer's fee and disbursements, your mortgage discharge fee and any prepayment penalty, payout of any rental equipment, and moving. Commission and HST are extra if you use an agent.
 
 **How much does a real estate lawyer cost to sell a house in Ontario?**
-There's no set fee. It depends on the firm and the sale. Get two or three written quotes that list the fee and the disbursements separately.
+There's no set fee. Published figures run from about $800 to $1,600, before HST and disbursements. Get two or three written quotes that list the fee and the disbursements separately.
 
 ---
 
@@ -146,10 +156,12 @@ Second link: [Try the commission calculator](/calculator) · [How to sell a hous
 
 ## Sources
 
-Checked October 30, 2026.
+Checked October 30, 2026; the dollar figures and market numbers checked December 24, 2026.
 
 - Financial Consumer Agency of Canada, [Selling a home](https://www.canada.ca/en/financial-consumer-agency/services/selling-home.html) and [Prepayment penalties](https://www.canada.ca/en/financial-consumer-agency/services/mortgages/reduce-prepayment-penalties.html).
 - Canada Revenue Agency, [GST/HST calculator and rates](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate/calculator.html): 13% HST in Ontario.
+- Financial Consumer Agency of Canada, [Discharging a mortgage](https://www.canada.ca/en/financial-consumer-agency/services/mortgages/mortgage-discharge.html): lender fee, typically up to $400.
+- Shaikh Law, [Lawyer fees for selling a house in Ontario](https://slclawyer.ca/lawyer-fees-for-selling-a-house-in-ontario) and WOWA, [Cost of selling a house](https://wowa.ca/calculators/cost-selling-house): published examples, not recommendations.
 - Real Estate Council of Ontario, [Signing a contract with a real estate brokerage](https://www.reco.on.ca/consumers/things-you-need-to-know/signing-a-contract-with-a-real-estate-brokerage/).
 - Government of Ontario, [Calculating land transfer tax](https://www.ontario.ca/document/land-transfer-tax/calculating-land-transfer-tax) and [Non-Resident Speculation Tax](https://www.ontario.ca/document/non-resident-speculation-tax).
 - Condominium Authority of Ontario, [Status certificates](https://www.condoauthorityontario.ca/knowledge-base/what-is-a-status-certificate/).

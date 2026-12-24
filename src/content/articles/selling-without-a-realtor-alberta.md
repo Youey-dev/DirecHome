@@ -94,9 +94,9 @@ Pricing is your decision.
 | Mortgage details | Your lawyer requests the payout statement |
 | **Condo documents and estoppel certificate** (condos only) | Buyers review the bylaws, budget, reserve fund study and minutes. The **estoppel certificate** confirms your condo fees and anything owing. The corporation must provide it within 10 days of a written request, for up to $200 (a rush fee may apply if its bylaws allow). |
 | Permits and receipts for major work | Buyers and inspectors ask; unpermitted work can show up in the compliance review |
-| Well, septic and gas records (acreages) | Buyers' lenders often ask for water tests and septic information |
+| Well, septic and gas records (acreages) | Buyers' lenders often ask for water tests and septic information. See [selling a rural home](/guides/selling-an-acreage-or-rural-home-privately). |
 
-For the full stage-by-stage list, see our [paperwork checklist](/guides/paperwork-to-sell-your-house-privately).
+For the full stage-by-stage list, see our [paperwork checklist](/guides/paperwork-to-sell-your-house-privately). Selling a condo? See [how to sell a condo privately](/guides/selling-a-condo-privately).
 
 **Disclosure.** Alberta doesn't require a standard seller disclosure form, but across Canada, hiding a known hidden problem that makes a home dangerous or unfit to live in can lead to a lawsuit after the sale. Write down every problem you know of and go through it with your lawyer.
 
@@ -195,7 +195,7 @@ Your lawyer prepares a transfer of land, which you sign along with any dower doc
 No. The buyer pays a Land Titles fee instead: $50 plus $5 for every $5,000 of the property's value for the transfer, and the same formula on the amount of their mortgage.
 
 **What does it cost to sell a house privately in Alberta?**
-Mainly your lawyer's fee, your RPR or its update and compliance, your mortgage discharge and any prepayment penalty, plus advertising (for example, $24.99 a month on OwnersMarket). If your buyer uses an agent, that agent may ask you to pay their commission, which would reduce your savings.
+Mainly your lawyer's fee, your RPR or its update and compliance, your mortgage discharge and any prepayment penalty, plus advertising (for example, $24.99 a month on OwnersMarket). If your buyer uses an agent, that agent may ask you to pay their commission, which would reduce your savings. Full breakdown: [how much it costs to sell a house in Alberta](/guides/cost-to-sell-a-house-in-alberta).
 
 ---
 

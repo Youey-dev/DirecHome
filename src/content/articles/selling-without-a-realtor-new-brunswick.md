@@ -7,6 +7,7 @@ main_keyword: sell a house privately in New Brunswick
 related_keywords: how to sell a house privately in New Brunswick; sell house without realtor New Brunswick; for sale by owner New Brunswick; selling a home privately Moncton; New Brunswick real property transfer tax
 reading_time: About an 8-minute read
 last_checked: October 24, 2026
+updated: December 24, 2026
 internal_links:
   links to: /for-sale-by-owner/new-brunswick, /guides/selling-your-home, /guides/paperwork-to-sell-your-house-privately, /guides/should-i-sell-my-house-myself, /calculator, /sell
   should link here: /for-sale-by-owner/new-brunswick ("Read the full New Brunswick guide"), /guides/selling-your-home ("What's different in your province"), /guides/paperwork-to-sell-your-house-privately (New Brunswick line)
@@ -72,7 +73,7 @@ Service New Brunswick assesses every property in the province. Use your assessme
 
 **Why the assessment matters to your buyer:** the real property transfer tax is 1% of the price **or the assessed value, whichever is higher**. If your home's assessment is above your asking price, your buyer pays tax on the assessment.
 
-> **New Brunswick note: 2026 assessment freeze.** For the 2026 tax year, the value used for property tax is frozen at its 2025 level. A sale is an exception to the freeze, so your buyer's taxable value, and taxes, can change after they buy.
+> **New Brunswick note: assessment limits end on a sale.** For the 2026 tax year, the value used for property tax is frozen at its 2025 level. From 2027, the freeze is replaced by a spike protection mechanism that phases in increases above 10% for eligible properties. Recent sales are excluded from both, so your buyer's taxable value, and taxes, can change after they buy.
 
 ---
 
@@ -84,11 +85,11 @@ Service New Brunswick assesses every property in the province. Use your assessme
 | Mortgage details | Your lawyer requests the payout statement |
 | Deed, survey and any old title documents | Helpful for Land Titles conversion |
 | **Heating oil details** | Many New Brunswick homes heat with oil; buyers and insurers ask about the tank's age and location |
-| Well and septic records (rural homes) | Lenders and buyers commonly ask for a water test and septic information |
+| Well and septic records (rural homes) | Lenders and buyers commonly ask for a water test and septic information. See [selling a rural home](/guides/selling-an-acreage-or-rural-home-privately). |
 | Condo documents (condos only) | Declaration, bylaws, budget and reserve fund study |
 | Permits and receipts for major work | Buyers and inspectors ask |
 
-For the full stage-by-stage list, see our [paperwork checklist](/guides/paperwork-to-sell-your-house-privately).
+For the full stage-by-stage list, see our [paperwork checklist](/guides/paperwork-to-sell-your-house-privately). Selling a condo? See [how to sell a condo privately](/guides/selling-a-condo-privately).
 
 **Disclosure.** New Brunswick doesn't require private sellers to use a standard disclosure form, but across Canada, hiding a known hidden problem that makes a home dangerous or unfit to live in can lead to a lawsuit after the sale. Write down every problem you know of and go through it with your lawyer.
 
@@ -153,7 +154,7 @@ Yes. The *Real Estate Agents Act* exempts owners selling their own property. You
 1% of the purchase price or the assessed value, whichever is higher. The buyer pays it when the deed is registered.
 
 **Why does my assessment matter when I sell?**
-Because the transfer tax uses the higher of the price and the assessment. If your assessment is above the sale price, the buyer pays tax on the assessment. A sale is also an exception to the 2026 assessment freeze.
+Because the transfer tax uses the higher of the price and the assessment. If your assessment is above the sale price, the buyer pays tax on the assessment. A sale is also an exception to the 2026 assessment freeze, and to the 2027 spike protection that follows it.
 
 **Does my spouse have to sign if the house is in my name only?**
 If you're married, yes: under the *Marital Property Act*, your spouse must join in the deed, unless an exception like a domestic contract or court order applies.
@@ -175,7 +176,7 @@ Second link: [See homes for sale by owner in New Brunswick](/for-sale-by-owner/n
 
 ## Sources
 
-Checked October 24, 2026.
+Checked October 24, 2026; the assessment rules for 2027 checked December 24, 2026.
 
 - Government of New Brunswick, [Real Property Transfer Tax Act](https://laws.gnb.ca/en/showdoc/cs/R-2.1): 1% on the greater of price or assessed value.
 - Service New Brunswick, [Land registration FAQ](https://www2.snb.ca/content/snb/en/sites/land-registry/land-registration/faq.html): conversion to Land Titles on sale or mortgage.

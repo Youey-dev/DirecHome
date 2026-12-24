@@ -25,7 +25,7 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Step by step: how to sell your house without a realtor in Canada, from your lawyer and price research to safe viewings and closing day.",
     "h1": "How to sell your house without a realtor in Canada",
     "published": "2026-10-14",
-    "modified": "2026-10-24"
+    "modified": "2026-12-24"
   },
   {
     "path": "/guides/paperwork-to-sell-your-house-privately",
@@ -49,7 +49,7 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Selling privately? How to research an asking price yourself in Canada: comparable sales, your assessment, active listings and when to get an appraisal.",
     "h1": "How to research your asking price when you sell privately",
     "published": "2026-10-24",
-    "modified": "2026-10-24"
+    "modified": "2026-12-24"
   },
   {
     "path": "/guides/what-a-real-estate-lawyer-does-when-you-sell",
@@ -113,7 +113,7 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "How to sell your home privately in New Brunswick: your lawyer, land titles conversion, the 1% real property transfer tax, what to prepare and closing.",
     "h1": "How to sell your house privately in New Brunswick",
     "published": "2026-10-24",
-    "modified": "2026-10-24"
+    "modified": "2026-12-24"
   },
   {
     "path": "/guides/selling-without-a-realtor-nova-scotia",
@@ -153,7 +153,7 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Every cost of selling a house in BC: realtor commission and GST, lawyer or notary, mortgage payout, strata forms and taxes, with or without a realtor.",
     "h1": "How much does it cost to sell a house in BC?",
     "published": "2026-10-30",
-    "modified": "2026-11-15"
+    "modified": "2026-12-24"
   },
   {
     "path": "/guides/cost-to-sell-a-house-in-ontario",
@@ -161,7 +161,7 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Every cost of selling a house in Ontario: real estate commission plus 13% HST, your lawyer, mortgage payout and condo fees, with or without a realtor.",
     "h1": "How much does it cost to sell a house in Ontario?",
     "published": "2026-10-30",
-    "modified": "2026-10-30"
+    "modified": "2026-12-24"
   },
   {
     "path": "/guides/cost-to-sell-a-house-in-alberta",
@@ -169,7 +169,7 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Every cost of selling a house in Alberta: commission and GST, your lawyer, the Real Property Report, mortgage payout and condo fees.",
     "h1": "How much does it cost to sell a house in Alberta?",
     "published": "2026-10-30",
-    "modified": "2026-10-30"
+    "modified": "2026-12-24"
   },
   {
     "path": "/guides/selling-a-house-with-a-mortgage",
@@ -177,7 +177,7 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Selling a house with a mortgage still on it? How the payout works, what a prepayment penalty is, porting, and buying your next home at the same time.",
     "h1": "Selling a house with a mortgage still on it",
     "published": "2026-10-30",
-    "modified": "2026-10-30"
+    "modified": "2026-12-24"
   },
   {
     "path": "/guides/selling-a-house-with-tenants",
@@ -225,7 +225,7 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "How long a private home sale takes in Canada, stage by stage: getting ready, finding a buyer, conditions and closing, and what speeds it up.",
     "h1": "How long does it take to sell a house privately?",
     "published": "2026-10-30",
-    "modified": "2026-10-30"
+    "modified": "2026-12-24"
   },
   {
     "path": "/guides/getting-your-home-ready-to-sell",
@@ -249,7 +249,7 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Selling an acreage or rural home without a realtor? Wells, septic, surveys, access, BC's ALR and PEI land limits: what buyers will ask about.",
     "h1": "Selling an acreage or rural home privately",
     "published": "2026-10-30",
-    "modified": "2026-10-30"
+    "modified": "2026-12-24"
   },
   {
     "path": "/guides/ways-to-sell-your-home-privately-in-canada",

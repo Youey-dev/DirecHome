@@ -7,6 +7,7 @@ main_keyword: how much does it cost to sell a house in Alberta
 related_keywords: realtor fees Alberta; real estate commission Alberta; commission calculator Alberta; seller closing costs Alberta; Real Property Report cost; who pays land titles fees Alberta
 reading_time: About a 7-minute read
 last_checked: October 30, 2026
+updated: December 24, 2026
 internal_links:
   links to: /calculator, /guides/selling-without-a-realtor-alberta, /for-sale-by-owner/alberta, /guides/selling-privately-when-buyer-has-an-agent, /guides/selling-a-house-with-a-mortgage, /guides/selling-privately-vs-discount-brokerage-vs-flat-fee-mls, /sell
   should link here: /calculator, /guides/selling-without-a-realtor-alberta (section 8), /for-sale-by-owner/alberta, /guides/selling-privately-vs-discount-brokerage-vs-flat-fee-mls (section 2)
@@ -55,6 +56,15 @@ Here's an **example only**, using a common structure: 7% on the first $100,000 p
 | Usually split: listing side | about $8,925 |
 | Usually split: buyer's agent side | about $8,925 |
 
+**The same example rate at other prices**, 5% GST included:
+
+| Sale price | Total commission | Listing side | Buyer's agent side |
+|---|---|---|---|
+| $300,000 | about $12,600 | about $6,300 | about $6,300 |
+| $400,000 | about $15,225 | about $7,613 | about $7,613 |
+| $600,000 | about $20,475 | about $10,238 | about $10,238 |
+| $800,000 | about $25,725 | about $12,863 | about $12,863 |
+
 Use the [commission calculator](/calculator) to try your own numbers.
 
 **If you sell privately:** there's no listing side. If your buyer has an agent, that agent may ask you to pay their commission. You can agree, negotiate or decline; see [Selling privately when the buyer has an agent](/guides/selling-privately-when-buyer-has-an-agent).
@@ -65,7 +75,7 @@ Use the [commission calculator](/calculator) to try your own numbers.
 
 *Every Alberta sale closes through lawyers.*
 
-Your Alberta lawyer reviews the contract, handles the deposit, pays out your mortgage, prepares the transfer and dower documents and works with the buyer's lawyer to register the sale at Land Titles. Fees vary, and there's no official rate, so get two or three written quotes, with disbursements listed separately.
+Your Alberta lawyer reviews the contract, handles the deposit, pays out your mortgage, prepares the transfer and dower documents and works with the buyer's lawyer to register the sale at Land Titles. Fees vary, and there's no official rate. As one published example, a Calgary firm lists a flat fee of $1,275 plus GST for the sale of a $500,000 to $599,999 home, rising with the price. Get two or three written quotes, with disbursements listed separately.
 
 ---
 
@@ -77,14 +87,15 @@ Most Alberta buyers, their lawyers and lenders expect the seller to provide a cu
 
 - **If you have a recent RPR** and nothing has changed (no new deck, fence, garage or driveway), you may only need compliance.
 - **If things have changed,** ask the surveyor who did the original about an update, which is often cheaper than a new report.
-- **Costs vary** by surveyor, lot and municipality, and municipalities charge their own compliance fee. Get a quote, and order it before you list, because compliance can take a few weeks.
+- **Costs vary** by surveyor, lot and municipality. One Alberta legal information site puts a new RPR in Calgary at about $600 to $900 and an update at about $300 to $500.
+- **Compliance is a separate fee.** The City of Calgary charges $189 for a detached home, semi-detached home or duplex. Get a quote for both, and order before you list, because the survey and compliance together can take a few weeks.
 - If the RPR or compliance review turns up a problem, such as a shed over the property line, fixing it is a cost too.
 
 ---
 
 ## 5. Your mortgage: discharge and any penalty
 
-- **Discharge fee:** most lenders charge one, plus a small Land Titles registration cost; your lawyer pays them from the proceeds.
+- **Discharge fee:** the Financial Consumer Agency of Canada says lenders typically charge from nothing up to $400. There's also a small Land Titles registration cost; your lawyer pays them from the proceeds.
 - **Prepayment penalty:** breaking a closed mortgage early usually costs the higher of three months' interest or the interest rate differential (IRD), and it can be thousands. Ask your lender for a written estimate, and ask about **porting** the mortgage.
 
 More in [Selling a house with a mortgage](/guides/selling-a-house-with-a-mortgage).
@@ -121,7 +132,7 @@ Your lawyer, RPR, mortgage costs and moving apply in every case. For the full co
 ## Frequently asked questions
 
 **What are realtor fees in Alberta?**
-There's no set fee. Commissions are negotiable, usually a percentage of the price (sometimes higher on the first $100,000), plus 5% GST. Ask for the rate and what's included, in writing.
+There's no set fee. As an example only, 7% on the first $100,000 and 2.5% on the rest comes to about $17,850 with GST on a $500,000 home. Commissions are negotiable, usually a percentage of the price (sometimes higher on the first $100,000), plus 5% GST. Ask for the rate and what's included, in writing.
 
 **Who pays for the Real Property Report in Alberta?**
 Usually the seller, because standard Alberta contracts expect the seller to provide a current RPR with compliance. Confirm with your lawyer what your agreement says.
@@ -144,11 +155,14 @@ Second link: [Try the commission calculator](/calculator) · [How to sell a hous
 
 ## Sources
 
-Checked October 30, 2026.
+Checked October 30, 2026; the dollar figures and market numbers checked December 24, 2026.
 
 - Financial Consumer Agency of Canada, [Selling a home](https://www.canada.ca/en/financial-consumer-agency/services/selling-home.html) and [Prepayment penalties](https://www.canada.ca/en/financial-consumer-agency/services/mortgages/reduce-prepayment-penalties.html).
 - Canada Revenue Agency, [GST/HST calculator and rates](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate/calculator.html): 5% GST in Alberta.
 - Government of Alberta, [Land Titles and Surveys fee schedule](https://www.alberta.ca/system/files/sartr-land-titles-and-surveys-common-documents-fee-schedule.pdf) (fees from October 1, 2026; checked October 24, 2026).
+- Financial Consumer Agency of Canada, [Discharging a mortgage](https://www.canada.ca/en/financial-consumer-agency/services/mortgages/mortgage-discharge.html): lender fee, typically up to $400.
+- City of Calgary, [Certificate of compliance](https://www.calgary.ca/property-owners/certificate-of-compliance.html): fees and timelines.
+- Lawyer Info, [Cost of a Real Property Report in Calgary](https://lawyerinfo.ca/guides/alberta/calgary/real-estate-civil-calgary/buying-selling-real-estate-calgary/how-much-does-it-cost-to-get-a-real-property-report-rpr-in-calgary/) and Kahane Law Office, [residential legal fees](https://kahanelaw.com/?p=44173): published examples, not recommendations.
 - Alberta Land Surveyors' Association, [Real Property Reports](https://www.alsa.ab.ca/Public-Information/Real-Property-Reports).
 - Centre for Public Legal Education Alberta, [Condo boards and requests for information](https://www.cplea.ca/wp-content/uploads/HLIP_CLBoardsRequestsForInfo.pdf): estoppel certificates.
 - Canada Revenue Agency, [Principal residence and other real estate](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/principal-residence-other-real-estate.html).
