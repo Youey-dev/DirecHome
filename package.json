@@ -10,6 +10,7 @@
     "clean": "rm -rf dist",
     "lint": "node scripts/write-edge-config.mjs && tsc --noEmit",
     "test": "tsx tests/run-tests.ts",
+    "emails": "tsx scripts/email-templates.mts",
     "signs": "tsx scripts/make-sign-templates.mts",
     "articles": "node scripts/build-articles.mjs"
   },

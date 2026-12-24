@@ -8,7 +8,7 @@
 //           EMAIL_DAILY_CAP (default 95, under Resend's free 100/day),
 //           BUSINESS_MAILING_ADDRESS (shown in the footer; CASL asks for a mailing address).
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { buildEmail, type NotificationRow } from "./template.ts";
+import { buildEmail, homeCard, type ListingRow, type NotificationRow } from "./template.ts";
 
 const DELAY_MS = 2 * 60 * 1000; // give people a moment to see it on the site first
 const MAX_AGE_MS = 2 * 24 * 60 * 60 * 1000; // never email old news
@@ -82,7 +82,24 @@ Deno.serve(async (req) => {
       continue;
     }
 
-    const email = buildEmail(n, { site, firstName: firstName(user.full_name), address });
+    // The home's photo and price. If this fails, the email still goes out without them.
+    let listing: ListingRow | null = null;
+    if (n.listing_id) {
+      const { data, error: listingErr } = await db
+        .from("listings")
+        .select("user_id, status, headline, city, province, price, price_reduced_from, bedrooms, bathrooms, sqft, listing_photos(url, thumbnail_url, is_cover, sort_order)")
+        .eq("id", n.listing_id)
+        .maybeSingle();
+      if (listingErr) console.error("listing read failed", n.id, listingErr);
+      listing = data as ListingRow | null;
+    }
+
+    const email = buildEmail(n, {
+      site,
+      firstName: firstName(user.full_name),
+      address,
+      home: homeCard(listing, n.user_id, n.type),
+    });
     try {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",

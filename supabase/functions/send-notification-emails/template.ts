@@ -1,5 +1,6 @@
-// The notification email: one simple branded layout for every type. No imports, so the
-// website's test suite can check it (tests/email.test.ts).
+// What each notification email says and links to. The look is in layout.ts. Only imports
+// layout.ts, so the website's test suite can check it (tests/email.test.ts).
+import { type HomeCard, renderEmail } from "./layout.ts";
 
 export interface NotificationRow {
   id: string;
@@ -19,6 +20,9 @@ interface Action {
 
 const SAFETY =
   "OwnersMarket never asks for payments, deposits or banking details by message. If someone does, don't send money and report the listing.";
+
+export const REASON =
+  "You're getting this because you have an OwnersMarket account and this is about your account, listing, messages or viewings.";
 
 export function actionFor(type: string): Action {
   switch (type) {
@@ -78,8 +82,87 @@ export function actionFor(type: string): Action {
   }
 }
 
-export const escapeHtml = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+/** The small label above the heading. Amber marks things that were called off or need fixing. */
+export function labelFor(type: string): { label: string; tone?: "amber" } {
+  switch (type) {
+    case "new_message": return { label: "New message" };
+    case "viewing_requested": return { label: "Viewing request" };
+    case "viewing_confirmed": return { label: "Viewing confirmed" };
+    case "viewing_rescheduled": return { label: "Viewing updated" };
+    case "viewing_declined":
+    case "viewing_cancelled": return { label: "Viewing update", tone: "amber" };
+    case "listing_live":
+    case "listing_rereview":
+    case "promo_applied":
+    case "payment_active": return { label: "Your listing" };
+    case "listing_rejected":
+    case "listing_paused_admin":
+    case "listing_deleted_admin":
+    case "activation_reminder":
+    case "free_period_ending":
+    case "free_period_ended": return { label: "Your listing", tone: "amber" };
+    case "new_offer": return { label: "New offer" };
+    case "offer_accepted":
+    case "offer_countered": return { label: "Your offer" };
+    case "offer_declined":
+    case "offer_withdrawn": return { label: "Offer update", tone: "amber" };
+    case "new_listing_match":
+    case "new_listings_match": return { label: "Home alert" };
+    case "price_drop": return { label: "Price drop" };
+    case "open_house_cancelled": return { label: "Open house", tone: "amber" };
+    case "open_house_going":
+    case "open_house_reminder":
+    case "open_house_changed": return { label: "Open house" };
+    case "listing_in_review":
+    case "new_report": return { label: "Admin" };
+    default: return { label: "Account update" };
+  }
+}
+
+/** Emails that lead with a large photo of the home; the rest show a small card. */
+const LARGE_PHOTO = new Set(["new_listing_match", "price_drop", "listing_live", "promo_applied"]);
+/** No home card: several homes, or the listing is gone. */
+const NO_HOME = new Set(["new_listings_match", "listing_deleted_admin"]);
+
+/** The listing columns the email needs. All of them are public on the listing page. */
+export interface ListingRow {
+  user_id: string;
+  status: string;
+  headline: string;
+  city: string;
+  province: string;
+  price: number | string;
+  price_reduced_from: number | string | null;
+  bedrooms: number;
+  bathrooms: number | string;
+  sqft: number;
+  listing_photos: { url: string; thumbnail_url: string | null; is_cover: boolean; sort_order: number }[] | null;
+}
+
+const money = (v: number | string) => `$${Math.round(Number(v)).toLocaleString("en-CA")}`;
+const httpsOnly = (u: string | null | undefined) => (u && /^https:\/\//.test(u) ? u : undefined);
+
+/** The card for a home, or nothing if this person can't see that listing on the site. */
+export function homeCard(l: ListingRow | null | undefined, recipientId: string, type: string): HomeCard | undefined {
+  if (!l || NO_HOME.has(type)) return undefined;
+  if (l.status !== "live" && l.user_id !== recipientId) return undefined;
+  const cover = [...(l.listing_photos ?? [])].sort((a, b) => Number(b.is_cover) - Number(a.is_cover) || a.sort_order - b.sort_order)[0];
+  const facts = [
+    l.bedrooms > 0 ? `${l.bedrooms} bed` : "",
+    Number(l.bathrooms) > 0 ? `${Number(l.bathrooms)} bath` : "",
+    l.sqft > 0 ? `${l.sqft.toLocaleString("en-CA")} sq ft` : "",
+  ].filter(Boolean).join(" · ");
+  const dropped = type === "price_drop" && Number(l.price_reduced_from) > Number(l.price);
+  return {
+    headline: clean(l.headline).slice(0, 120),
+    place: clean(`${l.city}, ${l.province}`),
+    price: money(l.price),
+    was: dropped ? money(l.price_reduced_from!) : undefined,
+    facts,
+    photo: httpsOnly(cover?.url),
+    thumb: httpsOnly(cover?.thumbnail_url) ?? httpsOnly(cover?.url),
+  };
+}
 
 /** Strips anything tag-like and control characters from database text before it goes in an email. */
 const clean = (s: string | null | undefined) =>
@@ -87,7 +170,7 @@ const clean = (s: string | null | undefined) =>
 
 export function buildEmail(
   n: NotificationRow,
-  opts: { site: string; firstName?: string; address?: string },
+  opts: { site: string; firstName?: string; address?: string; home?: HomeCard },
 ): { subject: string; html: string; text: string } {
   const action = actionFor(n.type);
   // Some notices link to the home itself
@@ -112,38 +195,31 @@ export function buildEmail(
     "",
     "—",
     "OwnersMarket · For sale by owner across Canada",
-    "You're getting this because you have an OwnersMarket account and this is about your account, listing, messages or viewings.",
+    REASON,
     `Turn these emails off: ${prefs}`,
     ...(address ? [address] : []),
   ].join("\n");
 
-  const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title></head>
-<body style="margin:0;padding:0;background:#EEF2EF;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#16261D;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF2EF;padding:24px 12px;">
-<tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:10px;border:1px solid #DCE8DF;">
-<tr><td style="padding:22px 28px;border-bottom:4px solid #0F5A40;">
-<span style="font-size:22px;font-weight:800;letter-spacing:-0.3px;color:#0F5A40;">OwnersMarket</span>
-</td></tr>
-<tr><td style="padding:28px;">
-<p style="margin:0 0 16px;font-size:16px;line-height:1.5;">${escapeHtml(hello)}</p>
-<h1 style="margin:0 0 12px;font-size:21px;line-height:1.3;color:#16261D;">${escapeHtml(title)}</h1>
-${body ? `<p style="margin:0 0 24px;font-size:16px;line-height:1.55;color:#33443A;white-space:pre-line;">${escapeHtml(body)}</p>` : ""}
-<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:6px;background:#0F5A40;">
-<a href="${escapeHtml(link)}" style="display:inline-block;padding:13px 22px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;">${escapeHtml(action.button)}</a>
-</td></tr></table>
-${action.note ? `<p style="margin:22px 0 0;font-size:14px;line-height:1.5;color:#55665B;">${escapeHtml(action.note)}</p>` : ""}
-</td></tr>
-<tr><td style="padding:18px 28px;background:#F6F8F6;border-top:1px solid #DCE8DF;border-radius:0 0 10px 10px;font-size:12px;line-height:1.5;color:#6B7B70;">
-OwnersMarket · For sale by owner across Canada<br>
-You're getting this because you have an OwnersMarket account and this is about your account, listing, messages or viewings.
-<a href="${escapeHtml(prefs)}" style="color:#0F5A40;">Turn these emails off</a>.
-${address ? `<br>${escapeHtml(address)}` : ""}
-</td></tr>
-</table>
-</td></tr></table>
-</body></html>`;
+  // Messages read 'About "the home": what they wrote'; show their words as a quote
+  const said = n.type === "new_message" ? /^About "([\s\S]*?)": ([\s\S]+)$/.exec(body) : null;
+
+  const html = renderEmail({
+    site: opts.site,
+    ...labelFor(n.type),
+    preview: (said ? said[2] : body || title).replace(/\s+/g, " ").slice(0, 140),
+    hello,
+    title,
+    body: said ? `About "${said[1]}":` : body,
+    quote: said?.[2],
+    home: opts.home,
+    homeStyle: LARGE_PHOTO.has(n.type) ? "large" : "compact",
+    button: action.button,
+    link,
+    note: action.note,
+    reason: REASON,
+    prefs,
+    address,
+  });
 
   return { subject: title, html, text };
 }
