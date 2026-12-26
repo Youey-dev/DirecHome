@@ -20,6 +20,22 @@ export function draftHasContent(draft: Record<string, unknown> | null | undefine
   });
 }
 
+/**
+ * Which draft to keep when someone signs in and both they and the signed-out visitor have one:
+ * the most recently saved. Drafts from before we stored the time count as older.
+ */
+export function guestDraftWins(guest: Record<string, unknown> | null, own: Record<string, unknown> | null): boolean {
+  if (!draftHasContent(guest)) return false;
+  if (!draftHasContent(own)) return true;
+  return (Number(guest?.savedAt) || 0) >= (Number(own?.savedAt) || 0);
+}
+
+/** The step to reopen a draft at. Photos can be missing (storage blocked), so don't skip past them. */
+export function resumeStep(savedStep: unknown, photoCount: number): number {
+  const step = Math.min(6, Math.max(1, Math.trunc(Number(savedStep)) || 1));
+  return step > 3 && photoCount < 2 ? 3 : step;
+}
+
 const PREFILL_KEY = 'om-listing-prefill';
 
 export interface ListingPrefill {

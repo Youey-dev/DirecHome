@@ -60,11 +60,8 @@ export async function deleteDraftPhotos(key: string): Promise<void> {
   await run('readwrite', (s) => s.delete(key));
 }
 
-/** Moves photos saved while signed out to the account that just signed in (if it has none). */
+/** Moves photos saved while signed out to the account that just signed in, replacing its own. */
 export async function moveDraftPhotos(fromKey: string, toKey: string): Promise<void> {
-  const from = await loadDraftPhotos(fromKey);
-  if (!from.length) return;
-  const existing = await loadDraftPhotos(toKey);
-  if (!existing.length) await saveDraftPhotos(toKey, from);
+  await saveDraftPhotos(toKey, await loadDraftPhotos(fromKey));
   await deleteDraftPhotos(fromKey);
 }

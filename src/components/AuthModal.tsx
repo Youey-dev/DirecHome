@@ -16,6 +16,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { Turnstile, isTurnstileEnabled } from './Turnstile';
 import { TERMS_VERSION } from '../lib/db';
+import { clearPendingSignup, readPendingSignup } from '../lib/pendingSignup';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -34,8 +35,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   subtitle,
   onSuccess
 }) => {
-  const { signIn, signUp, resetPassword, loading, error, clearError } = useAuth();
-  const [mode, setMode] = useState<'signin' | 'signup' | 'reset'>(initialMode);
+  const { signIn, signUp, resetPassword, confirmEmail, resendConfirmation, isAuthenticated, loading, error, clearError } = useAuth();
+  const [mode, setMode] = useState<'signin' | 'signup' | 'reset' | 'confirm'>(initialMode);
+  const [code, setCode] = useState('');
+  const [notice, setNotice] = useState<string | null>(null);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaKey, setCaptchaKey] = useState(0);
   const [email, setEmail] = useState('');
@@ -48,12 +51,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
-      setMode(initialMode);
+      // They created an account and still have to confirm it: carry on from the code
+      const waiting = readPendingSignup();
+      if (waiting) setEmail(waiting);
+      setMode(waiting ? 'confirm' : initialMode);
+      setCode('');
+      setNotice(null);
       setLocalError(null);
       setSuccessMsg(null);
       clearError();
     }
   }, [isOpen, initialMode]);
+
+  // Confirmed with the link in another tab: this tab is signed in too, so stop asking for the code
+  useEffect(() => {
+    if (isOpen && mode === 'confirm' && isAuthenticated && !successMsg) onClose();
+  }, [isAuthenticated]);
 
   const dialogRef = useDialog<HTMLDivElement>(isOpen, onClose);
   if (!isOpen) return null;
@@ -63,10 +76,47 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setCaptchaKey((k) => k + 1);
   };
 
+  const goToConfirm = (message: string | null = null) => {
+    setCode('');
+    setNotice(message);
+    setMode('confirm');
+    resetCaptcha();
+  };
+
+  const handleResend = async () => {
+    setLocalError(null);
+    setNotice(null);
+    clearError();
+    if (isTurnstileEnabled && !captchaToken) {
+      setLocalError('Please complete the verification check below, then send a new code.');
+      return;
+    }
+    const res = await resendConfirmation(email, captchaToken ?? undefined);
+    if (res.success) setNotice('We sent a new email. Use the newest one.');
+    resetCaptcha();
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLocalError(null);
     clearError();
+
+    if (mode === 'confirm') {
+      setNotice(null);
+      if (!/^\d{6,10}$/.test(code)) {
+        setLocalError('Please enter the code from the email. It is numbers only.');
+        return;
+      }
+      const res = await confirmEmail(email, code);
+      if (res.success) {
+        setSuccessMsg('Your email is confirmed');
+        setTimeout(() => {
+          onClose();
+          onSuccess?.();
+        }, 800);
+      }
+      return;
+    }
 
     if (mode === 'signup' && !termsAccepted) {
       setLocalError('Please accept the Terms of Use and Privacy Policy to create an account.');
@@ -86,6 +136,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           onClose();
           onSuccess?.();
         }, 600);
+      } else if (res.needsEmailConfirmation) {
+        goToConfirm('This account still needs its email confirmed.');
       } else {
         resetCaptcha();
       }
@@ -94,7 +146,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       if (res.success) {
         trackEvent('sign_up', { method: 'email', page: window.location.pathname.split('/')[1] || 'home' });
         if (res.needsEmailConfirmation) {
-          setSuccessMsg('Check your email');
+          goToConfirm();
         } else {
           setSuccessMsg('Welcome to OwnersMarket. Your account is ready.');
           setTimeout(() => {
@@ -114,7 +166,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
-      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title ?? (mode === 'signup' ? 'Create account' : mode === 'signin' ? 'Sign in' : 'Reset your password')} className="outline-none bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col">
+      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title ?? (mode === 'signup' ? 'Create account' : mode === 'signin' ? 'Sign in' : mode === 'confirm' ? 'Confirm your email' : 'Reset your password')} className="outline-none bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col">
         
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
@@ -138,7 +190,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </div>
 
         {/* Dynamic Context Header (If triggered with specific intent) */}
-        {(title || subtitle) && (
+        {(title || subtitle) && mode !== 'confirm' && (
           <div className="bg-emerald-50/70 border-b border-emerald-100/60 px-6 py-3">
             {title && <h3 className="text-[17px] font-bold text-emerald-950 leading-snug">{title}</h3>}
             {subtitle && <p className="text-[14px] text-slate-700 mt-0.5 leading-snug">{subtitle}</p>}
@@ -181,9 +233,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <h4 className="text-base font-bold text-slate-900">{successMsg}</h4>
               {successMsg === 'Check your email' ? (
                 <p className="text-[13px] text-slate-600 leading-relaxed">
-                  {mode === 'reset'
-                    ? 'If an account exists for that address, we have sent a link to reset your password.'
-                    : 'We sent a confirmation link to your email address. Click it to activate your account; it brings you back to this page, signed in. Open it on this device and browser so anything you started here is still waiting. Check your spam folder if you don’t see it within a few minutes.'}
+                  If an account exists for that address, we have sent a link to reset your password.
                 </p>
               ) : (
                 <p className="text-[13px] text-slate-500">One moment…</p>
@@ -206,6 +256,40 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </p>
               )}
               
+              {/* New account: confirm the email with the code, right here, so nothing on the page is lost */}
+              {mode === 'confirm' && (
+                <>
+                  <div>
+                    <h3 className="text-xl font-bold text-slate-900">Check your email</h3>
+                    <p className="mt-1.5 text-[15px] text-slate-700 leading-relaxed">
+                      We sent a code to <strong className="break-all">{email}</strong>. Enter it here to finish. Keep this page open:
+                      anything you started is still here.
+                    </p>
+                  </div>
+                  <div>
+                    <label htmlFor="auth-code" className="block text-[13px] font-semibold text-slate-700 mb-1">
+                      Code from the email
+                    </label>
+                    <input
+                      id="auth-code"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      autoFocus
+                      value={code}
+                      onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                      className="w-full px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-2xl font-semibold tracking-[0.3em] text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"
+                    />
+                    <p className="mt-1.5 text-[13px] text-slate-500 leading-relaxed">
+                      Can’t find it? Check your spam folder. If you use the link in the email instead, open it in this same browser.
+                    </p>
+                  </div>
+                  {notice && (
+                    <p role="status" className="p-3 bg-emerald-50 border border-emerald-100 text-emerald-950 rounded-xl text-[13px]">{notice}</p>
+                  )}
+                </>
+              )}
+
               {/* One account for everything */}
               {mode === 'signup' && (
                 <p className="text-[13px] text-slate-600 bg-emerald-50 border border-emerald-100 rounded-xl p-3 leading-relaxed">
@@ -236,6 +320,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               )}
 
               {/* Email */}
+              {mode !== 'confirm' && (
               <div>
                 <label htmlFor="auth-email" className="block text-[13px] font-semibold text-slate-700 mb-1">
                   Email address
@@ -254,6 +339,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
                 </div>
               </div>
+              )}
 
               {/* Phone (Optional for Sign Up) */}
               {mode === 'signup' && (
@@ -280,7 +366,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               )}
 
               {/* Password */}
-              {mode !== 'reset' && (
+              {mode !== 'reset' && mode !== 'confirm' && (
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label htmlFor="auth-password" className="text-[13px] font-semibold text-slate-700">
@@ -360,11 +446,31 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </>
                 ) : (
                   <>
-                    <span>{mode === 'signin' ? 'Sign in to OwnersMarket' : mode === 'signup' ? 'Create my account' : 'Send reset link'}</span>
+                    <span>{mode === 'signin' ? 'Sign in to OwnersMarket' : mode === 'signup' ? 'Create my account' : mode === 'confirm' ? 'Confirm and continue' : 'Send reset link'}</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
               </button>
+
+              {mode === 'confirm' && (
+                <div className="flex flex-wrap items-center justify-between gap-x-4">
+                  <button
+                    type="button"
+                    onClick={handleResend}
+                    disabled={loading}
+                    className="min-h-[44px] text-[13px] font-semibold text-emerald-800 underline disabled:opacity-50 cursor-pointer"
+                  >
+                    Send a new code
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { clearPendingSignup(); setMode('signup'); setNotice(null); setLocalError(null); clearError(); }}
+                    className="min-h-[44px] text-[13px] font-semibold text-emerald-800 underline cursor-pointer"
+                  >
+                    Use a different email
+                  </button>
+                </div>
+              )}
 
             </form>
           )}

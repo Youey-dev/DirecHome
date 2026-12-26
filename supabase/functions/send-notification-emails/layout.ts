@@ -52,6 +52,8 @@ export interface EmailContent {
   body?: string;
   /** Someone's own words, shown as a quote */
   quote?: string;
+  /** A one-time code, shown large. The link becomes a small text link under it. */
+  code?: string;
   home?: HomeCard;
   /** Large photo above the heading, or a small row under the text */
   homeStyle?: "large" | "compact";
@@ -127,9 +129,10 @@ ${c.quote ? `${table(`width="100%" style="margin:0 0 24px;"`)}<tr><td style="pad
 ${large ? `<p style="margin:0 0 24px;padding:16px 0 0;border-top:1px solid ${C.line};line-height:1.5;">${homeDetails(large, 22)}</p>` : ""}
 ${c.home && !large ? compactHome(c.home, c.link) : ""}
 ${c.steps?.length ? `${table(`width="100%" style="margin:0 0 24px;"`)}${c.steps.map((s, i) => `<tr><td width="38" valign="top" style="padding:6px 0;"><div style="width:26px;height:26px;border-radius:13px;background:${C.fern};font-size:14px;font-weight:700;line-height:26px;text-align:center;color:${C.brand};">${i + 1}</div></td><td valign="top" style="padding:7px 0;font-size:16px;line-height:1.5;color:${C.body};">${escapeHtml(s)}</td></tr>`).join("")}</table>` : ""}
-${table()}<tr><td align="center" bgcolor="${C.brand}" style="border-radius:10px;background:${C.brand};mso-padding-alt:14px 26px;">
+${c.code ? `${table(`width="100%" style="margin:0 0 20px;"`)}<tr><td align="center" style="padding:18px 12px;background:${C.soft};border:1px solid ${C.line};border-radius:12px;font-size:34px;font-weight:700;line-height:1.2;letter-spacing:6px;color:${C.ink};">${escapeHtml(c.code)}</td></tr></table>
+<p style="margin:0;font-size:14px;line-height:1.55;color:${C.muted};">${escapeHtml(c.button)} <a href="${link}" style="color:${C.brand};">Confirm with a link instead</a>.</p>` : `${table()}<tr><td align="center" bgcolor="${C.brand}" style="border-radius:10px;background:${C.brand};mso-padding-alt:14px 26px;">
 <a href="${link}" style="display:inline-block;padding:14px 26px;font-family:${FONT};font-size:16px;font-weight:600;line-height:1.25;color:#ffffff;text-decoration:none;">${escapeHtml(c.button)}</a>
-</td></tr></table>
+</td></tr></table>`}
 ${c.note ? `<p style="margin:24px 0 0;font-size:14px;line-height:1.55;color:${C.muted};">${escapeHtml(c.note)}</p>` : ""}
 </td></tr></table>
 </td></tr>

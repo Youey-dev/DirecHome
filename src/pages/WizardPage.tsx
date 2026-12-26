@@ -36,7 +36,8 @@ import { sanitizeHtml, stripHtml, stripHtmlKeepLines, validateCanadianPostalCode
 import { isGuestUser } from '../lib/db';
 import { loadDraftPhotos, saveDraftPhotos } from '../lib/draftPhotos';
 import { trackEvent } from '../lib/analytics';
-import { draftHasContent, takePrefill } from '../lib/listingDraft';
+import { openedFromConfirmLink } from '../lib/pendingSignup';
+import { draftHasContent, resumeStep, takePrefill } from '../lib/listingDraft';
 import { ListingDetailPage } from './ListingDetailPage';
 interface WizardPageProps {
   activeUser: UserProfile;
@@ -67,6 +68,9 @@ export const WizardPage: React.FC<WizardPageProps> = ({
   onOpenAuth
 }) => {
   const [currentStep, setCurrentStep] = useState(1);
+  // A saved draft reopens at the step it was left on. Until that's known, autosave keeps the saved step.
+  const [resumed, setResumed] = useState(false);
+  const resumeAt = useRef<number | null>(null);
   const [lastSaved, setLastSaved] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const errorRef = useRef<HTMLDivElement>(null);
@@ -161,6 +165,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
       setEditingId(draft.id);
       listingIdRef.current = draft.id;
     }
+    if (!editListing && draftHasContent(draft)) resumeAt.current = Number(draft.step) || 1;
     if (draft.streetAddress) setStreetAddress(draft.streetAddress);
     if (draft.unitNumber) setUnitNumber(draft.unitNumber);
     if (draft.city) setCity(draft.city);
@@ -212,14 +217,21 @@ export const WizardPage: React.FC<WizardPageProps> = ({
       return;
     }
     let cancelled = false;
-    // Just signed up or in: the photos may still be under the signed-out key for a moment
-    loadDraftPhotos(db.draftPhotosKey())
-      .then((saved) => (saved.length || isGuestUser(activeUser) ? saved : loadDraftPhotos(db.guestDraftPhotosKey())))
+    // Just signed up or in: wait until the photos have moved to the account
+    db.draftPhotosReady()
+      .then(() => loadDraftPhotos(db.draftPhotosKey()))
       .then((saved) => {
-      if (cancelled) return;
-      if (saved.length) setPhotos((cur) => (cur.length ? cur : withCoverFirst(saved)));
-      photosRestored.current = true;
-    });
+        if (cancelled) return;
+        if (saved.length) setPhotos((cur) => (cur.length ? cur : withCoverFirst(saved)));
+        photosRestored.current = true;
+        // Now that we know which photos came back, reopen the step they were on
+        const step = resumeStep(resumeAt.current, saved.length);
+        resumeAt.current = null;
+        if (step > 1) {
+          setCurrentStep((cur) => (cur === 1 ? step : cur));
+          setResumed(true);
+        }
+      });
     return () => {
       cancelled = true;
     };
@@ -249,6 +261,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
     if (editingId) return; // edits are not autosaved into the new-listing draft
     const timer = setTimeout(() => {
       const draft = {
+        step: resumeAt.current ?? currentStep,
         streetAddress,
         unitNumber,
         city,
@@ -293,7 +306,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
     streetAddress, unitNumber, city, province, postalCode, neighborhood, propertyType, lat, lng,
     price, bedrooms, bathrooms, sqft, lotSqft, lotAcres, yearBuilt, parkingSpaces, strataFee, propertyTaxesAnnual,
     headline, description, neighborhoodHighlights, upgradesInput, inclusionsInput, photos,
-    offersCashback, cashbackType, cashbackAmount, agentsWelcome, agentCommissionType, agentCommissionValue, showAddress, editingId, isSubmittedSuccess
+    offersCashback, cashbackType, cashbackAmount, agentsWelcome, agentCommissionType, agentCommissionValue, showAddress, editingId, isSubmittedSuccess, currentStep
   ]);
 
   // Live Commission calculations
@@ -489,6 +502,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
 
     if (currentStep < 6) {
       trackEvent('listing_step', { step: currentStep + 1 });
+      setResumed(false);
       setCurrentStep(currentStep + 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -559,7 +573,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
     onOpenAuth?.('signup', {
       title: 'Create your free account to submit',
       subtitle:
-        'Your listing and photos are saved on this device. After you confirm your email, you’ll come back here to submit it for review.',
+        'Your listing is saved. We’ll email you a code to enter here, then you can submit it for review.',
     });
   };
 
@@ -755,6 +769,20 @@ export const WizardPage: React.FC<WizardPageProps> = ({
             <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
             <span className="min-w-0 break-words">{validationError}</span>
           </div>
+        )}
+
+        {resumed && !validationError && (
+          <p role="status" className="p-4 bg-emerald-50 border border-emerald-100 rounded-xl text-[15px] text-emerald-950">
+            We kept your listing. {isGuest || currentStep < 6 ? 'Carry on where you left off.' : 'Check it over, then submit it for review.'}
+          </p>
+        )}
+
+        {/* They confirmed their email in a different browser or on another device: say where the listing is */}
+        {openedFromConfirmLink && !isGuest && !editListing && !resumed && currentStep === 1 && !streetAddress && (
+          <p role="status" className="p-4 bg-amber-50 border border-amber-200 rounded-xl text-[15px] text-amber-950">
+            Your email is confirmed. Already started a listing? It’s saved in the browser where you started it. Go back to that page and
+            sign in there to finish it.
+          </p>
         )}
 
         {/* ---------------- STEP 1: Address & Property Type ---------------- */}
@@ -1546,7 +1574,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
                 <div className="font-bold text-slate-900 text-base">Last step: create your free account</div>
                 <ul className="text-sm text-slate-700 space-y-1.5 list-disc pl-5">
                   <li>Your listing and photos are saved on this device, so nothing is lost.</li>
-                  <li>We’ll email you a link to confirm your address. It brings you back here to submit.</li>
+                  <li>We’ll email you a code. Enter it here, then submit. You don’t need to leave this page.</li>
                   <li>
                     After a quick review (usually within a day), you activate your listing on the {LISTING_FEE_LABEL}/month plan. No commission,
                     cancel any time.
