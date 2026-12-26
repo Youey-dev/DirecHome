@@ -21,6 +21,7 @@ import { editNeedsReview, withPendingEdit } from './reviewRules';
 export { withPendingEdit };
 import { agentOfferColumns } from './agentCommission';
 import { deleteDraftPhotos, moveDraftPhotos } from './draftPhotos';
+import { guestDraftWins } from './listingDraft';
 import type {
   AppNotification,
   Listing,
@@ -2199,39 +2200,51 @@ class DataStore {
     return this.draftKey();
   }
 
-  /** Where photos are kept while signed out (moved to the account on sign-in). */
-  guestDraftPhotosKey(): string {
-    return this.draftKey(GUEST_USER.id);
+  /** Finishes once photos added while signed out have moved to the account that just signed in. */
+  draftPhotosReady(): Promise<void> {
+    return this.draftPhotosMove;
   }
+  private draftPhotosMove: Promise<void> = Promise.resolve();
 
-  /** Moves a draft started while signed out to the account that just signed in (unless it has one). */
+  /** Moves a draft started while signed out to the account that just signed in. The newest draft is kept. */
   private adoptGuestDraft(userId: string) {
     const from = this.draftKey(GUEST_USER.id);
     const to = this.draftKey(userId);
-    try {
-      const guestDraft = localStorage.getItem(from);
-      if (guestDraft) {
-        if (!localStorage.getItem(to)) localStorage.setItem(to, guestDraft);
-        localStorage.removeItem(from);
+    const guestDraft = this.readDraft(from);
+    if (!guestDraft) return;
+    if (!guestDraftWins(guestDraft, this.readDraft(to))) {
+      this.draftPhotosMove = deleteDraftPhotos(from);
+    } else {
+      try {
+        localStorage.setItem(to, JSON.stringify(guestDraft));
+      } catch {
+        return; // storage full: leave the signed-out draft where it is
       }
-    } catch {
-      /* storage blocked: nothing to move */
+      this.draftPhotosMove = moveDraftPhotos(from, to);
     }
-    void moveDraftPhotos(from, to);
+    try {
+      localStorage.removeItem(from);
+    } catch {
+      /* storage blocked */
+    }
   }
 
-  getDraft(): Record<string, any> | null {
+  private readDraft(key: string): Record<string, any> | null {
     try {
-      const raw = localStorage.getItem(this.draftKey());
+      const raw = localStorage.getItem(key);
       return raw ? JSON.parse(raw) : null;
     } catch {
       return null;
     }
   }
 
+  getDraft(): Record<string, any> | null {
+    return this.readDraft(this.draftKey());
+  }
+
   saveDraft(draft: Record<string, any>) {
     try {
-      localStorage.setItem(this.draftKey(), JSON.stringify(draft));
+      localStorage.setItem(this.draftKey(), JSON.stringify({ ...draft, savedAt: Date.now() }));
       this.notify();
     } catch {
       /* device storage full or blocked: drafts are best-effort */

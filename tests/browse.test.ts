@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs';
 import { filtersFromSearch, filtersToSearch, PROPERTY_TYPE_OPTIONS, type BrowseFilters } from '../src/lib/browseFilters';
-import { draftHasContent } from '../src/lib/listingDraft';
+import { draftHasContent, guestDraftWins, resumeStep } from '../src/lib/listingDraft';
 import { similarHomes } from '../src/lib/similarHomes';
 import { photoCaption } from '../src/lib/photoCaption';
 import type { Listing } from '../src/types/listing';
@@ -48,5 +48,16 @@ export function runBrowseTests() {
   // File names never show as captions
   for (const c of ['IMG_2231', 'DSC01234', '20261103_142210', 'PXL_20261103', 'a8f3e9c1b2', '', null]) ok(photoCaption(c) === null, `"${c}" is hidden`);
   ok(photoCaption('Kitchen with island') === 'Kitchen with island', 'real captions stay');
+  // Signing in keeps the newest draft
+  ok(guestDraftWins({ city: 'Langley', savedAt: 2 }, null), 'a signed-out draft follows the person into their account');
+  ok(guestDraftWins({ city: 'Langley', savedAt: 2 }, { city: 'Surrey' }), 'an old account draft never replaces the one just written');
+  ok(!guestDraftWins({ city: 'Langley', savedAt: 1 }, { city: 'Surrey', savedAt: 2 }), 'a newer account draft is kept');
+  ok(!guestDraftWins({ bedrooms: 3 }, { city: 'Surrey' }), 'an empty form never replaces a draft');
+
+  // Coming back to a draft reopens the step it was left on
+  ok(resumeStep(6, 2) === 6 && resumeStep(2, 0) === 2, 'the saved step reopens');
+  ok(resumeStep(6, 0) === 3, 'missing photos reopen the photo step');
+  ok(resumeStep(undefined, 5) === 1 && resumeStep(99, 5) === 6, 'odd values are handled');
+
   console.log('   ✓ Browse filters, drafts, similar homes and captions passed\n');
 }
