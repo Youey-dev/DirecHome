@@ -7,6 +7,7 @@ main_keyword: deposit private home sale Canada
 related_keywords: who holds the deposit in a private sale; real estate deposit held in trust; what happens to the deposit if the buyer backs out; deposit for sale by owner; how much deposit to buy a house privately; deposit returned if financing falls through
 reading_time: About a 6-minute read
 last_checked: November 15, 2026
+updated: December 27, 2026
 internal_links:
   links to: /guides/what-a-real-estate-lawyer-does-when-you-sell, /guides/paperwork-to-sell-your-house-privately, /guides/how-to-show-your-home-safely, /guides/selling-without-a-realtor-bc, /guides/buying-a-home, /guides/do-you-need-a-realtor-to-buy-a-house, /sell
   should link here: /guides/paperwork-to-sell-your-house-privately (deposit receipt), /guides/how-to-show-your-home-safely, /guides/buying-a-home, province seller guides (offers sections)
@@ -17,6 +18,18 @@ internal_links:
 # How deposits work in a private home sale
 
 **Short answer:** when an offer is accepted, the buyer pays a deposit to show they're serious. In a private sale it goes into a **lawyer's or notary's trust account** (or a brokerage's, if the buyer has an agent), never to the seller directly. The holder keeps it until closing, when it counts toward the price. If a condition in the offer isn't met, the deposit usually goes back to the buyer. If the buyer simply fails to complete a firm deal, the seller can usually keep it and may claim more. Exactly what happens is whatever the signed agreement says.
+
+### The deposit at a glance
+
+| Question | In a private sale in Canada |
+|---|---|
+| Who holds it? | A lawyer's or notary's trust account (or the buyer's agent's brokerage), never the seller |
+| When is it paid? | When the offer says, often with the offer or within a set number of days of acceptance |
+| How is it paid? | Usually by bank draft or wire transfer to the trust account |
+| How much? | Whatever buyer and seller agree in the offer; there's no set amount |
+| What happens at closing? | It's credited toward the price |
+| A condition fails? | Usually returned to the buyer |
+| The buyer walks away from a firm deal? | Usually kept by the seller, who may claim more |
 
 ---
 

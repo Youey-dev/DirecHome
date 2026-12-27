@@ -8,6 +8,7 @@ export interface ArticleMeta {
   h1: string;
   published: string;
   modified: string;
+  faq: { question: string; answer: string }[];
 }
 
 export const ARTICLE_META: ArticleMeta[] = [
@@ -17,7 +18,33 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Selling your home without a realtor can save thousands, but it isn't for everyone. An honest look at the pros, cons and who it suits in Canada.",
     "h1": "Should I sell my house myself? An honest look at the pros and cons",
     "published": "2026-10-24",
-    "modified": "2026-10-24"
+    "modified": "2026-10-24",
+    "faq": [
+      {
+        "question": "Is it worth selling your house privately?",
+        "answer": "It can be, especially for a move-in-ready home in an area where similar homes sell regularly. You avoid the listing commission, which is often thousands to tens of thousands of dollars. It's less worth it if you can't be available for viewings, your home is hard to price, or you need to sell by a fixed date."
+      },
+      {
+        "question": "Is it hard to sell a house without a realtor?",
+        "answer": "The work isn't complicated, but there's more of it: photos, the listing, messages, viewings and negotiating. The legal parts (the contract, deposit, title transfer and closing) are handled by your lawyer, just as they would be with an agent. Most people find pricing and negotiating the hardest parts."
+      },
+      {
+        "question": "Can I sell my house without a lawyer?",
+        "answer": "In practice, no. In Canada a lawyer (or, in BC, a lawyer or notary) handles the title transfer, pays off your mortgage and makes sure the money changes hands safely. That's true whether or not you use an agent."
+      },
+      {
+        "question": "What if the buyer has a real estate agent?",
+        "answer": "That's common. The buyer's agent may ask you to pay their commission. You can agree, negotiate or decline, but put any agreement in writing and run it past your lawyer first. Some sellers say up front that they're open to buyers' agents to widen their pool of buyers."
+      },
+      {
+        "question": "Can I list my house on the MLS without a realtor?",
+        "answer": "Not directly. The MLS is run by real estate boards for their members. You can pay a flat-fee brokerage to list it there for you, or advertise on for-sale-by-owner sites, classifieds and social media instead."
+      },
+      {
+        "question": "Do I have to tell the CRA that I sold my house?",
+        "answer": "Yes. If the home was your principal residence, you report the sale on Schedule 3 of your tax return and designate it as your principal residence. If it was your principal residence for every year you owned it, the gain is generally not taxed. Ask an accountant if you rented it out or owned it with others."
+      }
+    ]
   },
   {
     "path": "/guides/selling-your-home",
@@ -25,7 +52,37 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Step by step: how to sell your house without a realtor in Canada, from your lawyer and price research to safe viewings and closing day.",
     "h1": "How to sell your house without a realtor in Canada",
     "published": "2026-10-14",
-    "modified": "2026-12-24"
+    "modified": "2026-12-24",
+    "faq": [
+      {
+        "question": "What's the best way to sell a house by owner in Canada?",
+        "answer": "Hire your lawyer first, price the home close to recent sales of similar homes, and lead with bright, honest photos. Advertise in more than one place (a for-sale-by-owner site, a lawn sign, your local network) and respond to buyers quickly. Most private sales that stall are priced too high."
+      },
+      {
+        "question": "Who prepares the offer in a private sale?",
+        "answer": "Usually a lawyer: either the buyer's lawyer drafts it and yours reviews it, or yours prepares it. Some provinces have standard forms. Either way, don't sign anything until your lawyer has gone through it with you."
+      },
+      {
+        "question": "How much does it cost to sell a house privately?",
+        "answer": "Mostly the same costs you'd have with an agent, minus the listing commission: your lawyer's fee, your mortgage discharge fee and any prepayment penalty, plus moving and any repairs. On top of that you'll pay to advertise, such as $24.99 a month on OwnersMarket. If your buyer has an agent, you may also be asked to pay that agent's commission. We have full cost breakdowns for BC, Ontario and Alberta."
+      },
+      {
+        "question": "Do I need a realtor to transfer the title?",
+        "answer": "No. Title transfer is legal work done by your lawyer (or notary in BC) through the provincial land registry. A realtor doesn't do it in any sale."
+      },
+      {
+        "question": "How do I avoid paying tax when I sell my house?",
+        "answer": "If the home was your principal residence for every year you owned it, the gain is generally not taxed under the principal residence exemption, but you still have to report the sale on your tax return. Different rules can apply if you owned it for less than a year, rented it out, or (in BC) owned it for less than two years. Ask an accountant about your situation."
+      },
+      {
+        "question": "How long does it take to sell a house privately?",
+        "answer": "It depends mostly on your price and your local market: the search for a buyer can take days or months, and closing is often a month or more after the offer. See each stage and what slows it down."
+      },
+      {
+        "question": "What if my house doesn't sell privately?",
+        "answer": "You can lower the price, improve the photos and description, or switch to a flat-fee MLS listing or an agent. If you sign with an agent, read the listing agreement for any clause about commission on buyers who saw the home earlier."
+      }
+    ]
   },
   {
     "path": "/guides/paperwork-to-sell-your-house-privately",
@@ -33,7 +90,33 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "The documents you'll need to sell your home privately in Canada, stage by stage, what each one is, and who prepares it (usually your lawyer).",
     "h1": "Paperwork for selling your house privately in Canada: a stage-by-stage checklist",
     "published": "2026-10-24",
-    "modified": "2026-10-24"
+    "modified": "2026-10-24",
+    "faq": [
+      {
+        "question": "What documents do I need to sell my house privately?",
+        "answer": "From you: your property tax bill, mortgage details, utility costs, records of renovations, any survey, and condo documents if it's a condo. From your lawyer: the agreement of purchase and sale (or their review of the buyer's), the transfer, the statement of adjustments and the closing documents."
+      },
+      {
+        "question": "Is there a standard contract for selling a house privately?",
+        "answer": "Not one you should fill in alone. The forms you see online are mostly made by real estate associations for their members. In a private sale, the buyer's lawyer or yours prepares the agreement, and both lawyers review it. In Manitoba, a standard brokerage form is set out in regulation; ask your lawyer whether to use it."
+      },
+      {
+        "question": "Do I need a lawyer to sell my house privately?",
+        "answer": "In practice, yes. A lawyer (or a notary in BC) transfers the title, pays off your mortgage and makes sure the money changes hands safely. You'd need one even with an agent."
+      },
+      {
+        "question": "Who prepares the deed when you sell a house?",
+        "answer": "Your lawyer prepares the transfer (often called the deed) and registers it at the provincial land titles office or registry on closing day."
+      },
+      {
+        "question": "What do I need to bring to my lawyer to close?",
+        "answer": "Usually government photo ID, your mortgage details, the keys and any remotes, and the documents they've asked for, such as your tax bill or condo certificate. Your lawyer will send you a list."
+      },
+      {
+        "question": "Do I have to tell the CRA that I sold my house?",
+        "answer": "Yes. Report the sale on Schedule 3 of your tax return and designate it as your principal residence. If you're not a resident of Canada, there's an extra CRA notice and certificate to get before closing."
+      }
+    ]
   },
   {
     "path": "/guides/how-to-list-your-house-for-sale-by-owner",
@@ -41,7 +124,29 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "How to list your house for sale by owner in Canada: photos, a description that works, where to advertise it, signs, and sharing it safely.",
     "h1": "How to list your house for sale by owner in Canada",
     "published": "2026-10-24",
-    "modified": "2026-10-24"
+    "modified": "2026-10-24",
+    "faq": [
+      {
+        "question": "What is the best way to list a house for sale by owner?",
+        "answer": "Combine a for-sale-by-owner listing with strong photos, a lawn sign and local sharing. Price it close to recent sales of similar homes, write a specific description and answer buyers quickly. Most private listings that stall are overpriced or have weak photos."
+      },
+      {
+        "question": "What is the best website to list a house for sale by owner in Canada?",
+        "answer": "It depends on what you want: for-sale-by-owner sites reach buyers looking for private sales at low cost, while a flat-fee MLS listing reaches buyers working with agents (who will usually expect a commission). Compare what each option includes and costs, and consider using more than one."
+      },
+      {
+        "question": "Can I list my house on the MLS without a realtor?",
+        "answer": "Not directly. Only realtors who are members of the Canadian Real Estate Association can list on a board's MLS system. You can pay a flat-fee brokerage to list it for you."
+      },
+      {
+        "question": "Should I put my address in the listing?",
+        "answer": "Show the neighbourhood and street area so buyers know where it is, but you don't have to publish the exact address. On OwnersMarket it stays private until you confirm a viewing."
+      },
+      {
+        "question": "How many photos should a house listing have?",
+        "answer": "Usually 10 to 25: the front, every main room once, the kitchen and bathrooms, the yard and parking. Quality and coverage matter more than the number."
+      }
+    ]
   },
   {
     "path": "/guides/how-to-research-your-asking-price",
@@ -49,7 +154,29 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Selling privately? How to research an asking price yourself in Canada: comparable sales, your assessment, active listings and when to get an appraisal.",
     "h1": "How to research your asking price when you sell privately",
     "published": "2026-10-24",
-    "modified": "2026-12-24"
+    "modified": "2026-12-24",
+    "faq": [
+      {
+        "question": "How do I price my house if I'm selling it myself?",
+        "answer": "Research recent sales of similar homes nearby, place your home honestly between them, check what's for sale now, and use your assessment only as a reference. For an independent opinion, hire a certified appraiser. The price is your decision."
+      },
+      {
+        "question": "Is my property assessment what my home is worth?",
+        "answer": "Not exactly. Assessments are for property tax, use mass appraisal and reflect an earlier valuation date, often months or years ago. They're a useful reference, but recent comparable sales are a better guide."
+      },
+      {
+        "question": "Should I get an appraisal before selling my house?",
+        "answer": "It's optional. It's most useful for unusual homes, areas with few recent sales, or if you want an independent opinion. Look for an AACI or CRA designation from the Appraisal Institute of Canada."
+      },
+      {
+        "question": "How do I find sold prices in my area?",
+        "answer": "It varies by province: some assessment authorities show a property's sales history, some websites publish sold prices in certain provinces, and land registry searches show registered prices for a fee. Neighbours who've sold recently can also be a good source."
+      },
+      {
+        "question": "What if the buyer's appraisal comes in low?",
+        "answer": "If the buyer's lender values the home below the agreed price, the buyer may need to renegotiate, add more money or walk away if their financing condition allows it. Talk to your lawyer about your options before agreeing to any change."
+      }
+    ]
   },
   {
     "path": "/guides/what-a-real-estate-lawyer-does-when-you-sell",
@@ -57,7 +184,29 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Selling your home privately? What your real estate lawyer (or BC notary) does at each stage, what they don't do, how to choose one and questions to ask.",
     "h1": "What a real estate lawyer does when you sell your home privately",
     "published": "2026-10-24",
-    "modified": "2026-10-24"
+    "modified": "2026-10-24",
+    "faq": [
+      {
+        "question": "Do I need a lawyer to sell my house privately in Canada?",
+        "answer": "In practice, yes. A lawyer (or, in BC, a lawyer or notary) handles the title transfer, pays off your mortgage and makes sure the money changes hands safely. You'd need one even if you used an agent."
+      },
+      {
+        "question": "When should I hire a real estate lawyer when selling?",
+        "answer": "Before you list. That way they can check your title and disclosure early, and you can send them an offer the day it arrives."
+      },
+      {
+        "question": "Can one lawyer act for both the buyer and the seller?",
+        "answer": "Generally not. Law society rules restrict one lawyer acting for both sides of the same sale, except in limited situations. Expect the buyer to have their own lawyer."
+      },
+      {
+        "question": "Can a notary handle my home sale?",
+        "answer": "In British Columbia, yes: a notary public can handle a residential sale. In the other provinces covered here, a lawyer handles it."
+      },
+      {
+        "question": "Does my lawyer negotiate the price for me?",
+        "answer": "No. Price is your decision, and you negotiate it with the buyer (or their agent). Your lawyer explains the terms, drafts your counter-offer and protects you legally."
+      }
+    ]
   },
   {
     "path": "/guides/selling-privately-when-buyer-has-an-agent",
@@ -65,7 +214,29 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Selling privately and the buyer has a realtor? Your options on their commission, what their agent can and can't do for you, and how to put it in writing.",
     "h1": "Selling privately when the buyer has an agent",
     "published": "2026-10-24",
-    "modified": "2026-10-24"
+    "modified": "2026-10-24",
+    "faq": [
+      {
+        "question": "Do I have to pay the buyer's agent if I'm selling privately?",
+        "answer": "No. It's negotiable. You can agree to pay, negotiate a different amount, or decline and leave it between the buyer and their agent. If you agree to pay, put it in writing with the brokerage before the viewing."
+      },
+      {
+        "question": "Do buyers pay realtor fees in Canada?",
+        "answer": "In most agent-listed sales, the seller pays a commission that's shared with the buyer's agent. In a private sale there's no listing agent, so the buyer's agent's pay has to be agreed separately: either you agree to pay it, or the buyer pays their own agent under their agreement with them."
+      },
+      {
+        "question": "Does the buyer need to pay the agent fee if the seller won't?",
+        "answer": "That depends on the buyer's agreement with their own agent. Many buyers sign a representation agreement that says what happens if the seller doesn't pay. That's between them; your job is to be clear, early, about what you will and won't pay."
+      },
+      {
+        "question": "Can a buyer's agent show my house if I'm selling privately?",
+        "answer": "Yes, if you agree. Book it like any viewing, confirm the agent's name and brokerage, and settle the commission question before the visit."
+      },
+      {
+        "question": "The agent asked me to sign a form. Should I?",
+        "answer": "In BC and Ontario, agents must give you a disclosure form explaining that you're not their client; signing it only confirms you received it. Read anything else carefully, and don't sign a listing agreement or commission agreement until your lawyer has seen it."
+      }
+    ]
   },
   {
     "path": "/guides/how-to-show-your-home-safely",
@@ -73,7 +244,25 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Selling privately? How to screen viewers, prepare your home, run viewings and open houses safely, and spot the scams that target private sellers.",
     "h1": "How to show your home safely when you're selling it yourself",
     "published": "2026-10-24",
-    "modified": "2026-10-24"
+    "modified": "2026-10-24",
+    "faq": [
+      {
+        "question": "How do I do a showing without a realtor?",
+        "answer": "Confirm the buyer's name and phone number, prepare the home, have another adult with you, and walk the buyer through room by room. Answer questions about the home honestly and send any legal or contract questions to your lawyer."
+      },
+      {
+        "question": "Is it safe to hold an open house when selling privately?",
+        "answer": "It can be, with two adults present, a sign-in sheet, a limit on how many people are inside at once, and private rooms locked. Check every door and window afterwards."
+      },
+      {
+        "question": "Should I ask buyers for proof of pre-approval before a viewing?",
+        "answer": "You can ask whether they're working with a lender, and many buyers will tell you. You don't need to collect documents; a conversation and a confirmed phone number are usually enough to filter out time-wasters."
+      },
+      {
+        "question": "What are the most common scams on private home sales?",
+        "answer": "Overpayment and refund scams, requests for your banking or ID details, emails impersonating your lawyer with new payment instructions, and fake rental listings using your photos. The common thread is moving money or personal information outside the lawyers' trust accounts."
+      }
+    ]
   },
   {
     "path": "/guides/selling-privately-vs-discount-brokerage-vs-flat-fee-mls",
@@ -81,7 +270,29 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "An honest comparison of the ways to sell your home in Canada: privately, with a flat-fee MLS listing, a discount brokerage or a full-service agent.",
     "h1": "Selling privately vs a discount brokerage vs a flat-fee MLS listing: an honest comparison",
     "published": "2026-10-24",
-    "modified": "2026-10-24"
+    "modified": "2026-10-24",
+    "faq": [
+      {
+        "question": "What's the least expensive way to sell a house in Canada?",
+        "answer": "Selling privately usually costs the least, because there's no listing commission; you pay to advertise, plus your lawyer (as in any sale). If your buyer has an agent and you agree to pay them, that adds to the cost."
+      },
+      {
+        "question": "Is a flat-fee MLS listing worth it?",
+        "answer": "It can be, if you want maximum exposure to buyers working with agents and are happy to show and negotiate yourself. Expect to pay the buyer's agent commission on most MLS sales, and read the brokerage agreement carefully."
+      },
+      {
+        "question": "What's the difference between a discount brokerage and a flat-fee MLS listing?",
+        "answer": "A discount brokerage usually represents you as an agent, for a reduced fee, with some services included. A flat-fee MLS listing is mainly about getting your home on the MLS; you usually do most of the selling yourself. The exact services depend on the company."
+      },
+      {
+        "question": "Can I sell privately and still use an agent later?",
+        "answer": "Yes. Many sellers start privately and switch if it isn't working. If you sign a listing agreement, check its holdover clause so you know what happens with buyers who saw the home earlier."
+      },
+      {
+        "question": "Do I need a lawyer with every option?",
+        "answer": "Yes. Whichever way you sell, a lawyer (or, in BC, a lawyer or notary) handles the legal transfer, the deposit and your mortgage payout."
+      }
+    ]
   },
   {
     "path": "/guides/selling-without-a-realtor-alberta",
@@ -89,7 +300,33 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Selling your house privately in Alberta: why your lawyer comes first, the Real Property Report, Land Titles fees, condo documents and closing.",
     "h1": "How to sell your house privately in Alberta",
     "published": "2026-10-24",
-    "modified": "2026-10-24"
+    "modified": "2026-10-24",
+    "faq": [
+      {
+        "question": "Can you sell a house without a realtor in Alberta?",
+        "answer": "Yes. RECA licenses people who sell real estate for others; owners can sell their own homes. You'll still need an Alberta real estate lawyer to review the contract and close the sale."
+      },
+      {
+        "question": "Do I need a lawyer to sell my house in Alberta?",
+        "answer": "In practice, yes. Your lawyer handles the deposit, pays off your mortgage, prepares the transfer and dower documents, and works with the buyer's lawyer to register the sale at Land Titles."
+      },
+      {
+        "question": "Do I need a Real Property Report to sell my house in Alberta?",
+        "answer": "Buyers, their lawyers and lenders usually expect one, with your municipality's compliance stamp. It's best to order or update it before you list, because the compliance review can take a few weeks."
+      },
+      {
+        "question": "How do I transfer ownership of a property title in Alberta?",
+        "answer": "Your lawyer prepares a transfer of land, which you sign along with any dower document. The buyer's lawyer registers it at Alberta Land Titles once the sale money is in place. You don't file anything with Land Titles yourself."
+      },
+      {
+        "question": "Is there a land transfer tax in Alberta?",
+        "answer": "No. The buyer pays a Land Titles fee instead: $50 plus $5 for every $5,000 of the property's value for the transfer, and the same formula on the amount of their mortgage."
+      },
+      {
+        "question": "What does it cost to sell a house privately in Alberta?",
+        "answer": "Mainly your lawyer's fee, your RPR or its update and compliance, your mortgage discharge and any prepayment penalty, plus advertising (for example, $24.99 a month on OwnersMarket). If your buyer uses an agent, that agent may ask you to pay their commission, which would reduce your savings. Full breakdown: how much it costs to sell a house in Alberta."
+      }
+    ]
   },
   {
     "path": "/guides/selling-without-a-realtor-saskatchewan",
@@ -97,7 +334,29 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Selling your home privately in Saskatchewan: your lawyer, ISC title transfer fees (no land transfer tax), what to prepare and closing day.",
     "h1": "How to sell your house privately in Saskatchewan",
     "published": "2026-10-24",
-    "modified": "2026-11-15"
+    "modified": "2026-11-15",
+    "faq": [
+      {
+        "question": "Can you sell a house without a realtor in Saskatchewan?",
+        "answer": "Yes. The Real Estate Act exempts owners selling their own property from registration. You'll still need a Saskatchewan lawyer for the offer, the deposit and the title transfer."
+      },
+      {
+        "question": "Is there a land transfer tax in Saskatchewan?",
+        "answer": "No. The buyer pays ISC a title transfer fee of 0.4% of the property's value (about $400 per $100,000), plus a separate fee to register their mortgage."
+      },
+      {
+        "question": "Does my spouse have to sign if the house is only in my name?",
+        "answer": "Usually, yes. Under the Homesteads Act, 1989, the family home can't be sold without both spouses' consent, including common-law partners. Your lawyer arranges the consent."
+      },
+      {
+        "question": "Is there a standard offer form in Saskatchewan?",
+        "answer": "The Law Society of Saskatchewan has a standard form offer to purchase that lawyers often use, and agents have their own. In a private sale, let your lawyer choose and prepare the document."
+      },
+      {
+        "question": "What does it cost to sell a house privately in Saskatchewan?",
+        "answer": "Mainly your lawyer's fee, your mortgage discharge and any prepayment penalty, plus advertising (for example, $24.99 a month on OwnersMarket). If your buyer uses an agent, that agent may ask you to pay their commission, which would reduce your savings."
+      }
+    ]
   },
   {
     "path": "/guides/selling-without-a-realtor-ontario",
@@ -105,7 +364,33 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "How to sell your house privately in Ontario without a realtor: your lawyer, the agreement of purchase and sale, disclosure, land transfer tax and closing.",
     "h1": "How to sell your house privately in Ontario",
     "published": "2026-10-24",
-    "modified": "2026-10-24"
+    "modified": "2026-10-24",
+    "faq": [
+      {
+        "question": "Can I sell my house without a realtor in Ontario?",
+        "answer": "Yes. Ontario's licensing rules cover people who sell homes for others, not owners selling their own. You'll still need an Ontario real estate lawyer to handle the agreement and closing, as in any sale."
+      },
+      {
+        "question": "Do I need a lawyer to sell my house in Ontario?",
+        "answer": "In practice, yes. Ontario closings, including the electronic registration of the transfer, are handled by lawyers. Hire yours before you list, so offers can go straight to them."
+      },
+      {
+        "question": "How much tax do you pay when you sell your house in Ontario?",
+        "answer": "If it was your principal residence for every year you owned it, generally none on the gain, and the buyer pays the land transfer tax. You still need to report the sale on your tax return. Different rules can apply if you rented it out or owned it for under a year; ask an accountant."
+      },
+      {
+        "question": "Who pays land transfer tax in Ontario, the buyer or the seller?",
+        "answer": "The buyer. In Toronto, the buyer pays both the provincial and the municipal land transfer tax. First-time buyers can get a provincial refund of up to $4,000."
+      },
+      {
+        "question": "Is there a cooling-off period when you sell a resale home in Ontario?",
+        "answer": "Not like British Columbia's 3-day rescission period. Once both sides sign and the buyer's conditions are removed, the sale is firm. That's why every offer should go to your lawyer before you sign."
+      },
+      {
+        "question": "What does selling a house privately in Ontario cost?",
+        "answer": "Mainly your lawyer's fee, your mortgage discharge fee and any prepayment penalty, plus advertising (for example, $24.99 a month on OwnersMarket). If your buyer uses an agent, that agent may ask you to pay their commission, which would reduce your savings. Full breakdown: how much it costs to sell a house in Ontario."
+      }
+    ]
   },
   {
     "path": "/guides/selling-without-a-realtor-new-brunswick",
@@ -113,7 +398,29 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "How to sell your home privately in New Brunswick: your lawyer, land titles conversion, the 1% real property transfer tax, what to prepare and closing.",
     "h1": "How to sell your house privately in New Brunswick",
     "published": "2026-10-24",
-    "modified": "2026-12-24"
+    "modified": "2026-12-24",
+    "faq": [
+      {
+        "question": "Can I sell my house without a real estate agent in New Brunswick?",
+        "answer": "Yes. The Real Estate Agents Act exempts owners selling their own property. You'll still need a New Brunswick lawyer to handle the agreement, Land Titles and closing."
+      },
+      {
+        "question": "How much is the land transfer tax in New Brunswick?",
+        "answer": "1% of the purchase price or the assessed value, whichever is higher. The buyer pays it when the deed is registered."
+      },
+      {
+        "question": "Why does my assessment matter when I sell?",
+        "answer": "Because the transfer tax uses the higher of the price and the assessment. If your assessment is above the sale price, the buyer pays tax on the assessment. A sale is also an exception to the 2026 assessment freeze, and to the 2027 spike protection that follows it."
+      },
+      {
+        "question": "Does my spouse have to sign if the house is in my name only?",
+        "answer": "If you're married, yes: under the Marital Property Act, your spouse must join in the deed, unless an exception like a domestic contract or court order applies."
+      },
+      {
+        "question": "What does it cost to sell a house privately in New Brunswick?",
+        "answer": "Mainly your lawyer's fee and any Land Titles conversion work, your mortgage discharge and any prepayment penalty, plus advertising (for example, $24.99 a month on OwnersMarket). If your buyer uses an agent, that agent may ask you to pay their commission, which would reduce your savings."
+      }
+    ]
   },
   {
     "path": "/guides/selling-without-a-realtor-nova-scotia",
@@ -121,7 +428,29 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "How to sell your house privately in Nova Scotia: your lawyer, land registration, deed transfer tax by municipality, disclosure and closing.",
     "h1": "How to sell your house privately in Nova Scotia",
     "published": "2026-10-24",
-    "modified": "2026-10-24"
+    "modified": "2026-10-24",
+    "faq": [
+      {
+        "question": "Can I sell my house privately in Nova Scotia?",
+        "answer": "Yes. Real estate licensing covers people who act for others in a sale. You'll still need a Nova Scotia lawyer for the agreement, the title and closing."
+      },
+      {
+        "question": "How much are closing costs in Nova Scotia?",
+        "answer": "For the buyer, the main one is the municipal deed transfer tax of 1% to 1.5% (1.5% in Halifax), plus legal fees, and 10% more if they don't live in Nova Scotia. For you as the seller: your lawyer's fee, any conversion work, your mortgage discharge and any prepayment penalty."
+      },
+      {
+        "question": "Do I have to give a Property Disclosure Statement in Nova Scotia?",
+        "answer": "No, it isn't required, but most sellers give one and buyers expect it. It records what you told the buyer about the home. Don't hide known problems either way."
+      },
+      {
+        "question": "What is migration or conversion of a property in Nova Scotia?",
+        "answer": "It's moving your property from the old deed registry into the land registration system. It's required when the property is sold, if it hasn't been done already. Your lawyer handles it; allow a week or two of extra time."
+      },
+      {
+        "question": "Will my buyer's property taxes be the same as mine?",
+        "answer": "Not necessarily. If your assessment is capped under PVSC's Capped Assessment Program, the cap is removed the year after a sale (unless the buyer is family), so the buyer's taxable assessment, and taxes, may be higher."
+      }
+    ]
   },
   {
     "path": "/guides/selling-without-a-realtor-pei",
@@ -129,7 +458,29 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "How to sell your home privately in PEI: your lawyer, the real property transfer tax and exemptions, what to prepare and closing.",
     "h1": "How to sell your house privately in Prince Edward Island",
     "published": "2026-10-24",
-    "modified": "2026-10-24"
+    "modified": "2026-10-24",
+    "faq": [
+      {
+        "question": "Can I sell my house privately in PEI?",
+        "answer": "Yes. Licensing covers people who sell homes for others. You'll still need a PEI lawyer for the agreement, the deed and closing."
+      },
+      {
+        "question": "How much is the land transfer tax in PEI?",
+        "answer": "1% of the price or assessed value, whichever is higher, paid by the buyer. There's no tax if that's $30,000 or less, and eligible first-time buyers can be exempt."
+      },
+      {
+        "question": "Can a non-resident buy my house in PEI?",
+        "answer": "Yes. Approval from IRAC is only needed if their total Island land holdings would exceed 5 acres or 165 feet of shore frontage. Most ordinary town lots are well under these limits."
+      },
+      {
+        "question": "Will my buyer pay the same property tax as me?",
+        "answer": "Not necessarily. Owner-occupied assessments rise by no more than PEI inflation (up to 5%) while the same owner keeps the home, but the new owner's assessment restarts from the full residential assessment."
+      },
+      {
+        "question": "What does it cost to sell a house privately in PEI?",
+        "answer": "Mainly your lawyer's fee, your mortgage discharge and any prepayment penalty, plus advertising (for example, $24.99 a month on OwnersMarket). If your buyer uses an agent, that agent may ask you to pay their commission, which would reduce your savings."
+      }
+    ]
   },
   {
     "path": "/guides/selling-without-a-realtor-newfoundland-and-labrador",
@@ -137,7 +488,29 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "How to sell your home privately in Newfoundland and Labrador: your lawyer, the Registry of Deeds, registration fees (no land transfer tax) and closing.",
     "h1": "How to sell your house privately in Newfoundland and Labrador",
     "published": "2026-10-24",
-    "modified": "2026-10-24"
+    "modified": "2026-10-24",
+    "faq": [
+      {
+        "question": "Can I sell my house without a real estate agent in Newfoundland?",
+        "answer": "Yes. The Real Estate Trading Act, 2019 doesn't apply to owners making no more than three trades a year in their own property. You'll still need a lawyer for the title search, the agreement and closing."
+      },
+      {
+        "question": "Is there a land transfer tax in Newfoundland and Labrador?",
+        "answer": "No. The buyer pays Registry of Deeds fees instead: $100 plus 40 cents per $100 of value above $500 for the deed, and the same for their mortgage."
+      },
+      {
+        "question": "Why does selling take longer in Newfoundland?",
+        "answer": "Because NL uses a Registry of Deeds, the buyer's lawyer has to review the history of past deeds to confirm the title. Gaps or old undischarged mortgages can take time to fix, so start early."
+      },
+      {
+        "question": "Does my spouse have to sign if the house is in my name?",
+        "answer": "If you're married, expect so: NL's Family Law Act treats the matrimonial home as owned equally by both spouses, whatever the deed says. Your lawyer will confirm what's needed."
+      },
+      {
+        "question": "What does it cost to sell a house privately in NL?",
+        "answer": "Mainly your lawyer's fee, fixing any title issues, your mortgage discharge and any prepayment penalty, plus advertising (for example, $24.99 a month on OwnersMarket). If your buyer uses an agent, that agent may ask you to pay their commission, which would reduce your savings."
+      }
+    ]
   },
   {
     "path": "/guides/selling-without-a-realtor-bc",
@@ -145,7 +518,33 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "How to sell your own home in BC without a realtor: lawyer or notary, BC Assessment, disclosure, strata Form B, subjects and the 3-day rescission period.",
     "h1": "How to sell your own home in BC without a realtor",
     "published": "2026-10-15",
-    "modified": "2026-10-30"
+    "modified": "2026-10-30",
+    "faq": [
+      {
+        "question": "Can I sell my house without a realtor in BC?",
+        "answer": "Yes. BC's licensing rules cover people who sell homes for others, not owners selling their own. You'll still need a lawyer or notary to handle the contract, the deposit and the transfer at the Land Title Office."
+      },
+      {
+        "question": "Does the BC 3-day rescission period apply to private sales?",
+        "answer": "Yes, for most residential properties. After you accept an offer, the buyer has 3 business days to cancel and pays you 0.25% of the price if they do. Leasehold properties, homes on leased land and some other sales are exempt."
+      },
+      {
+        "question": "Who pays property transfer tax in BC, the buyer or the seller?",
+        "answer": "The buyer. It's 1% on the first $200,000 and 2% up to $2 million, with higher rates above that. First-time buyers can be exempt on homes up to $500,000 and partly exempt up to $860,000."
+      },
+      {
+        "question": "What forms do I need to sell my house privately in BC?",
+        "answer": "Mostly documents rather than forms: your property tax notice, mortgage details, a written disclosure of known defects and, for a strata home, the Form B and Form F. Your lawyer or notary prepares or reviews the contract of purchase and sale and the transfer documents."
+      },
+      {
+        "question": "Can a notary handle my house sale in BC?",
+        "answer": "Yes. In BC, a notary public can handle a residential sale instead of a lawyer: reviewing the contract, holding the deposit, paying out your mortgage and registering the transfer."
+      },
+      {
+        "question": "Do I have to pay tax when I sell my house in BC?",
+        "answer": "Usually not, if it was your principal residence the whole time you owned it, but you must report the sale. If you owned it for less than 2 years, the BC home flipping tax may apply, and you may need to file a return within 90 days even if you owe nothing."
+      }
+    ]
   },
   {
     "path": "/guides/cost-to-sell-a-house-in-bc",
@@ -153,7 +552,33 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Every cost of selling a house in BC: realtor commission and GST, lawyer or notary, mortgage payout, strata forms and taxes, with or without a realtor.",
     "h1": "How much does it cost to sell a house in BC?",
     "published": "2026-10-30",
-    "modified": "2026-12-24"
+    "modified": "2026-12-24",
+    "faq": [
+      {
+        "question": "How much does it cost to sell a house in BC without a realtor?",
+        "answer": "There's no listing commission. You pay your lawyer or notary, your mortgage discharge and any prepayment penalty, strata forms for a strata home (up to $35 for Form B and $15 for Form F), and your own advertising. If your buyer has an agent and you agree to pay them, add that commission plus 5% GST. Get written quotes for the legal work, because fees vary by firm."
+      },
+      {
+        "question": "What are realtor fees in BC?",
+        "answer": "There's no set fee. Commissions are negotiable and usually a percentage of the price, sometimes with a higher rate on the first $100,000, plus 5% GST. Ask any agent for their rate and what's included, in writing."
+      },
+      {
+        "question": "Do sellers pay property transfer tax in BC?",
+        "answer": "No. The buyer pays it when the home is registered in their name. It's 1% on the first $200,000 and 2% up to $2 million, with higher rates above that."
+      },
+      {
+        "question": "Is there PST on real estate commission in BC?",
+        "answer": "No, not on residential real estate services. Commission on a home sale is subject to 5% GST."
+      },
+      {
+        "question": "What are seller closing costs in BC?",
+        "answer": "Usually your lawyer or notary, your mortgage discharge fee and any prepayment penalty, strata forms for a strata home, and moving. Commission is extra if you use an agent."
+      },
+      {
+        "question": "How can I lower the cost of selling in BC?",
+        "answer": "Negotiate any commission, compare lawyer or notary quotes, ask your lender about porting your mortgage to avoid a penalty, or sell privately and decide in advance what you'll offer a buyer's agent."
+      }
+    ]
   },
   {
     "path": "/guides/cost-to-sell-a-house-in-ontario",
@@ -161,7 +586,29 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Every cost of selling a house in Ontario: real estate commission plus 13% HST, your lawyer, mortgage payout and condo fees, with or without a realtor.",
     "h1": "How much does it cost to sell a house in Ontario?",
     "published": "2026-10-30",
-    "modified": "2026-12-24"
+    "modified": "2026-12-24",
+    "faq": [
+      {
+        "question": "Is there HST on real estate commission in Ontario?",
+        "answer": "Yes, 13%. On a $25,000 commission, that's another $3,250. Always ask whether a quoted commission includes HST."
+      },
+      {
+        "question": "Who pays real estate commission in Ontario?",
+        "answer": "Usually the seller, who pays the listing brokerage, which shares part with the buyer's brokerage. In a private sale there's no listing brokerage, so you decide whether to pay any buyer's agent commission."
+      },
+      {
+        "question": "Do sellers pay land transfer tax in Ontario?",
+        "answer": "No. The buyer pays Ontario's land transfer tax, and in Toronto the municipal one as well."
+      },
+      {
+        "question": "What are seller closing costs in Ontario?",
+        "answer": "Your lawyer's fee and disbursements, your mortgage discharge fee and any prepayment penalty, payout of any rental equipment, and moving. Commission and HST are extra if you use an agent."
+      },
+      {
+        "question": "How much does a real estate lawyer cost to sell a house in Ontario?",
+        "answer": "There's no set fee. Published figures run from about $800 to $1,600, before HST and disbursements. Get two or three written quotes that list the fee and the disbursements separately."
+      }
+    ]
   },
   {
     "path": "/guides/cost-to-sell-a-house-in-alberta",
@@ -169,7 +616,25 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Every cost of selling a house in Alberta: commission and GST, your lawyer, the Real Property Report, mortgage payout and condo fees.",
     "h1": "How much does it cost to sell a house in Alberta?",
     "published": "2026-10-30",
-    "modified": "2026-12-24"
+    "modified": "2026-12-24",
+    "faq": [
+      {
+        "question": "What are realtor fees in Alberta?",
+        "answer": "There's no set fee. As an example only, 7% on the first $100,000 and 2.5% on the rest comes to about $17,850 with GST on a $500,000 home. Commissions are negotiable, usually a percentage of the price (sometimes higher on the first $100,000), plus 5% GST. Ask for the rate and what's included, in writing."
+      },
+      {
+        "question": "Who pays for the Real Property Report in Alberta?",
+        "answer": "Usually the seller, because standard Alberta contracts expect the seller to provide a current RPR with compliance. Confirm with your lawyer what your agreement says."
+      },
+      {
+        "question": "Is there a land transfer tax in Alberta?",
+        "answer": "No. The buyer pays Land Titles fees: $50 plus $5 for every $5,000 of value on the transfer, and the same on their mortgage."
+      },
+      {
+        "question": "What are seller closing costs in Alberta?",
+        "answer": "Your lawyer's fee and disbursements, your RPR and compliance, your mortgage discharge fee and any prepayment penalty, an estoppel certificate for a condo, and moving. Commission and GST are extra if you use an agent."
+      }
+    ]
   },
   {
     "path": "/guides/selling-a-house-with-a-mortgage",
@@ -177,7 +642,25 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Yes. Your lawyer pays it off from the sale money on closing day. See how the payout works, what the penalty could cost, and how to avoid it.",
     "h1": "Selling a house with a mortgage still on it",
     "published": "2026-10-30",
-    "modified": "2026-12-24"
+    "modified": "2026-12-27",
+    "faq": [
+      {
+        "question": "Can I sell my house if I still owe on the mortgage?",
+        "answer": "Yes. Your lawyer pays off the mortgage from the sale money on closing day, and you receive what's left."
+      },
+      {
+        "question": "How much is the penalty for breaking a mortgage when selling?",
+        "answer": "It depends on your mortgage. For a closed mortgage it's usually the higher of three months' interest or the interest rate differential, and it can be thousands. Ask your lender for a written estimate."
+      },
+      {
+        "question": "Can I take my mortgage to my new home?",
+        "answer": "Many mortgages are portable, which can avoid the penalty. Ask your lender about the conditions and time limit."
+      },
+      {
+        "question": "Who pays off the mortgage when I sell?",
+        "answer": "Your lawyer (or, in BC, your lawyer or notary), using the buyer's money on closing day. It comes out of your proceeds."
+      }
+    ]
   },
   {
     "path": "/guides/selling-a-house-with-tenants",
@@ -185,7 +668,25 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Selling a rented house? What happens to the tenancy, showing a tenanted home, and the BC, Ontario and Alberta rules if your buyer wants to move in.",
     "h1": "Selling a house with tenants: what landlords need to know",
     "published": "2026-10-30",
-    "modified": "2026-10-30"
+    "modified": "2026-10-30",
+    "faq": [
+      {
+        "question": "Can I sell my house with tenants in it?",
+        "answer": "Yes. The tenancy continues and the buyer becomes the landlord, unless it's ended following your province's rules."
+      },
+      {
+        "question": "How much notice does a tenant get if the buyer wants to move in?",
+        "answer": "In BC, a three-month notice through the government portal; in Ontario, at least 60 days with an N12 (for buildings of 3 units or fewer); in Alberta, 3 full months for a monthly tenancy. Fixed-term leases may run to their end."
+      },
+      {
+        "question": "Do I have to pay the tenant compensation?",
+        "answer": "In BC, one month's rent for a three-month notice. In Ontario, generally one month's rent for an N12, though rules changed for some notices from September 2026. Check with your lawyer."
+      },
+      {
+        "question": "Can tenants refuse showings?",
+        "answer": "Tenancy laws let you show the home with proper written notice; tenants can't unreasonably refuse, but you must follow the notice rules. Cooperation works better than conflict."
+      }
+    ]
   },
   {
     "path": "/guides/selling-an-inherited-house",
@@ -193,7 +694,25 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Who can sell an inherited house in Canada, when you need probate first, and what tax is owed. Plus how to sell it privately, step by step.",
     "h1": "Selling an inherited house in Canada",
     "published": "2026-10-30",
-    "modified": "2026-10-30"
+    "modified": "2026-10-30",
+    "faq": [
+      {
+        "question": "Do you have to pay tax when you sell an inherited house in Canada?",
+        "answer": "Possibly. The person who died is treated as having sold the home at market value at death (often exempt if it was their principal residence). Any increase after death is generally taxable when the estate or heir sells."
+      },
+      {
+        "question": "Do you need probate to sell a house?",
+        "answer": "Often, if the home was in the deceased's name alone. If it was owned jointly with a survivor, it may pass outside the estate. A lawyer will confirm what's needed in your province."
+      },
+      {
+        "question": "Can an executor sell a house without beneficiaries agreeing?",
+        "answer": "An executor has authority to sell estate property, but must act fairly for all beneficiaries and usually at fair market value. If beneficiaries disagree, get legal advice before you list."
+      },
+      {
+        "question": "Can I sell an inherited house to a family member?",
+        "answer": "Yes, but at fair market value is safest, with an independent appraisal and the estate lawyer involved, to protect the executor and other beneficiaries."
+      }
+    ]
   },
   {
     "path": "/guides/selling-your-house-during-separation-or-divorce",
@@ -201,7 +720,25 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Selling the family home during a separation or divorce in Canada: who has to sign, spousal consent by province, taxes and how to keep the sale on track.",
     "h1": "Selling your house during a separation or divorce",
     "published": "2026-10-30",
-    "modified": "2026-10-30"
+    "modified": "2026-10-30",
+    "faq": [
+      {
+        "question": "Can my spouse sell the house without my permission?",
+        "answer": "In most provinces, not if you're married and it's the family home: your consent or signature is usually required, even if you're not on the title. BC is different unless a spousal entry is registered on the title. Talk to a family lawyer."
+      },
+      {
+        "question": "Do we pay capital gains tax when we sell the house in a divorce?",
+        "answer": "Usually not on a home that was your principal residence every year you owned it, but the sale must be reported. A second property, or years of renting the home, can change that."
+      },
+      {
+        "question": "Should we sell before or after the divorce is final?",
+        "answer": "It depends on your agreement, finances and the market. Many couples sell during separation once they've agreed how to divide the proceeds. Your family lawyers can advise on timing."
+      },
+      {
+        "question": "Where does the money go when the house is sold?",
+        "answer": "Often it's held in a lawyer's trust account until property division is settled, or divided as your written agreement says."
+      }
+    ]
   },
   {
     "path": "/guides/selling-a-house-as-is",
@@ -209,7 +746,25 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Selling a house as-is in Canada? What \"as is\" does and doesn't protect you from, what you still have to disclose, and how to sell a fixer-upper privately.",
     "h1": "Selling a house as-is: what it does and doesn't mean",
     "published": "2026-10-30",
-    "modified": "2026-10-30"
+    "modified": "2026-10-30",
+    "faq": [
+      {
+        "question": "Do I have to disclose defects if I sell as-is?",
+        "answer": "Yes, known hidden defects that make the home dangerous or unfit to live in must still be disclosed. \"As is\" covers the condition a buyer can see or inspect, not problems you hide."
+      },
+      {
+        "question": "Can a buyer sue after an as-is sale?",
+        "answer": "They can if the seller concealed a known hidden defect or misrepresented the home. Honest disclosure and a properly worded agreement are your best protection."
+      },
+      {
+        "question": "Can I sell a house as-is by owner?",
+        "answer": "Yes. Say so in your listing, describe the condition honestly, price accordingly and have your lawyer word the agreement."
+      },
+      {
+        "question": "Do I need to fix anything before selling?",
+        "answer": "No, it's your choice. Small cosmetic fixes often pay off; big repairs may not."
+      }
+    ]
   },
   {
     "path": "/guides/selling-a-vacant-house",
@@ -217,7 +772,25 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Selling a house that's empty? Insurance on vacant homes, vacancy taxes, keeping it safe in winter, and showing an empty home when you've moved away.",
     "h1": "Selling a vacant house: insurance, taxes and showings",
     "published": "2026-10-30",
-    "modified": "2026-10-30"
+    "modified": "2026-10-30",
+    "faq": [
+      {
+        "question": "Is it harder to sell a vacant house?",
+        "answer": "Not necessarily. Empty homes are easy to show at short notice. Clean, well-lit rooms and a few staging pieces help buyers picture living there."
+      },
+      {
+        "question": "Do I need special insurance for a vacant house?",
+        "answer": "Possibly. Coverage can be limited for unoccupied homes. Tell your insurer it's empty and for sale, and follow their requirements in writing."
+      },
+      {
+        "question": "Do I have to pay a vacancy tax while selling?",
+        "answer": "It depends where the home is. BC's speculation and vacancy tax and Toronto's Vacant Home Tax both require yearly declarations. Check whether an exemption applies."
+      },
+      {
+        "question": "Can I sell my house if I've already moved to another province?",
+        "answer": "Yes. Arrange a trusted local contact for viewings, and ask your lawyer about signing documents remotely."
+      }
+    ]
   },
   {
     "path": "/guides/how-long-does-it-take-to-sell-a-house-privately",
@@ -225,7 +798,25 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "How long a private home sale takes in Canada, stage by stage: getting ready, finding a buyer, conditions and closing, and what speeds it up.",
     "h1": "How long does it take to sell a house privately?",
     "published": "2026-10-30",
-    "modified": "2026-12-24"
+    "modified": "2026-12-24",
+    "faq": [
+      {
+        "question": "How long does it take to sell a house once an offer is accepted?",
+        "answer": "It depends on the conditions and the closing date in the agreement. Conditions often take a week or two; closing is the date you and the buyer agree, often a month or more later."
+      },
+      {
+        "question": "How long does it take to sell a house privately vs with an agent?",
+        "answer": "The legal stages (conditions, closing) are the same. The difference is in finding a buyer, which depends mostly on price, presentation and reach, not on who does the selling."
+      },
+      {
+        "question": "What's the fastest way to sell a house privately?",
+        "answer": "Price it close to recent sales, take bright and complete photos, be flexible for viewings, have your lawyer ready, and consider welcoming buyers' agents."
+      },
+      {
+        "question": "Why isn't my house selling?",
+        "answer": "Usually the price, the photos or the reach. Check recent sales nearby, improve your first photo and description, and share your listing more widely."
+      }
+    ]
   },
   {
     "path": "/guides/getting-your-home-ready-to-sell",
@@ -233,7 +824,25 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "How to get your home ready to sell privately: decluttering, small fixes, staging while you live there, and whether a pre-listing inspection pays off.",
     "h1": "Getting your home ready to sell: staging, repairs and a pre-listing inspection",
     "published": "2026-10-30",
-    "modified": "2026-10-30"
+    "modified": "2026-10-30",
+    "faq": [
+      {
+        "question": "Should I stage my house to sell?",
+        "answer": "Light staging with what you own (decluttering, rearranging, brightening) usually helps buyers picture the home. Professional staging is optional."
+      },
+      {
+        "question": "Should I get a home inspection before selling?",
+        "answer": "It's optional but can prevent surprises. You'll know what buyers will find, and can fix, price or disclose it. Use a licensed inspector where licensing applies."
+      },
+      {
+        "question": "What should I fix before selling a house?",
+        "answer": "Cheap, visible things first: bulbs, leaks, sticking doors, scuffs and the front entrance. For big repairs, weigh the cost against selling as-is with honest disclosure."
+      },
+      {
+        "question": "How do I stage a home while living in it?",
+        "answer": "Declutter, keep a quick-reset routine before viewings, give each room one purpose, and keep personal items and valuables put away."
+      }
+    ]
   },
   {
     "path": "/guides/selling-a-condo-privately",
@@ -241,7 +850,25 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Selling your condo without a realtor? The documents buyers need in each province (Form B, status certificate, estoppel), fees, deadlines and condo rules.",
     "h1": "How to sell a condo privately in Canada",
     "published": "2026-10-30",
-    "modified": "2026-10-30"
+    "modified": "2026-10-30",
+    "faq": [
+      {
+        "question": "Can I sell my condo without a realtor?",
+        "answer": "Yes. You'll need the condo corporation's documents for buyers and a lawyer (or notary in BC) for the legal side, as in any sale."
+      },
+      {
+        "question": "Who pays for the status certificate in Ontario?",
+        "answer": "Whoever requests it. Buyers often order it during their condition period, but some sellers order one in advance to speed things up. The maximum fee is $100, including tax."
+      },
+      {
+        "question": "How long does a Form B take in BC?",
+        "answer": "The strata corporation must provide it within 7 days of the request, for up to $35 plus copying costs."
+      },
+      {
+        "question": "What is an estoppel certificate?",
+        "answer": "In Alberta and Saskatchewan, it confirms your condo fees and anything owing to the corporation. In Alberta, it must be provided within 10 days of a written request, for up to $200."
+      }
+    ]
   },
   {
     "path": "/guides/selling-an-acreage-or-rural-home-privately",
@@ -249,7 +876,25 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Selling an acreage or rural home without a realtor? Wells, septic, surveys, access, BC's ALR and PEI land limits: what buyers will ask about.",
     "h1": "Selling an acreage or rural home privately",
     "published": "2026-10-30",
-    "modified": "2026-12-24"
+    "modified": "2026-12-24",
+    "faq": [
+      {
+        "question": "Can I sell an acreage without a realtor?",
+        "answer": "Yes. It works like any private sale, with more questions about water, septic, boundaries and land use. Your lawyer handles the legal side."
+      },
+      {
+        "question": "Do I need a well test to sell my house?",
+        "answer": "It's not always required by law, but buyers' lenders commonly ask for one. A recent test helps the sale go smoothly."
+      },
+      {
+        "question": "Can I sell ALR land privately in BC?",
+        "answer": "Yes. Buyers need to know the property is in the ALR, because agriculture is the priority use and residences and subdivision are restricted. Check the Agricultural Land Commission's map."
+      },
+      {
+        "question": "Can a non-resident buy my rural property?",
+        "answer": "It depends. The federal ban on non-Canadian buyers now runs until January 1, 2029, with exceptions; and in PEI, non-residents need approval for more than 5 acres or 165 feet of shore frontage. The buyer's lawyer will confirm."
+      }
+    ]
   },
   {
     "path": "/guides/ways-to-sell-your-home-privately-in-canada",
@@ -257,7 +902,25 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "For-sale-by-owner sites, flat-fee MLS listings and free classifieds: the ways to sell your home without a full-service agent in Canada, and who each suits.",
     "h1": "Ways to sell your home privately in Canada, compared",
     "published": "2026-11-15",
-    "modified": "2026-11-16"
+    "modified": "2026-11-16",
+    "faq": [
+      {
+        "question": "What is the best way to sell my house by owner in Canada?",
+        "answer": "It depends on what you need. If you want the lowest cost and to deal with buyers directly, a for-sale-by-owner site like OwnersMarket ($24.99 a month, no commission) fits. If you want your home on the MLS®, choose a flat-fee MLS® listing and budget for a buyer's agent."
+      },
+      {
+        "question": "Can I list my house on the MLS® without a realtor?",
+        "answer": "Not directly. Only licensed brokerages can put homes on an MLS® system. A flat-fee MLS® service is a brokerage that does it for a set fee."
+      },
+      {
+        "question": "Can I sell my house on free classified sites?",
+        "answer": "Yes, many sellers post there as well as on a for-sale-by-owner site. Check each site's current rules, and expect more spam and scam messages. You'll still pay your lawyer, as with any sale."
+      },
+      {
+        "question": "Do I still need a lawyer if I sell privately?",
+        "answer": "Yes. A real estate lawyer (or, in BC, a lawyer or notary) handles the offer paperwork, the deposit, the title transfer and paying off your mortgage. See what a real estate lawyer does when you sell."
+      }
+    ]
   },
   {
     "path": "/guides/how-to-avoid-paying-realtor-commission",
@@ -265,7 +928,25 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Five legal ways to pay less commission, or none, when you sell your home in Canada. What each one costs, and whether you must pay the buyer's agent.",
     "h1": "How to avoid paying realtor commission when you sell your home in Canada",
     "published": "2026-11-15",
-    "modified": "2026-11-15"
+    "modified": "2026-11-15",
+    "faq": [
+      {
+        "question": "Can I sell my house without paying any realtor commission in Canada?",
+        "answer": "Yes, if you sell privately to a buyer who doesn't have an agent. It's legal in every province and territory. You still pay your lawyer and your own advertising."
+      },
+      {
+        "question": "Do I have to pay the buyer's agent if I sell privately?",
+        "answer": "No, not unless you agree to. The agent works for the buyer. Many private sellers do agree to pay something, because it widens the pool of buyers; whatever you decide, put it in writing before the viewing."
+      },
+      {
+        "question": "Is realtor commission negotiable in Canada?",
+        "answer": "Yes. Rates aren't set by law, and the Financial Consumer Agency of Canada notes they're negotiable."
+      },
+      {
+        "question": "How much does selling privately save?",
+        "answer": "It depends on your price and on whether you pay a buyer's agent. As an example only, a 5% total commission on a $700,000 home is $35,000 plus GST. The calculator shows an estimate with your own numbers."
+      }
+    ]
   },
   {
     "path": "/guides/how-to-find-homes-for-sale-by-owner",
@@ -273,7 +954,25 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "Where to find homes for sale by owner in Canada: private sale websites, flat-fee MLS listings, classifieds and lawn signs, plus how to avoid scams.",
     "h1": "How to find homes for sale by owner in Canada",
     "published": "2026-11-15",
-    "modified": "2026-11-16"
+    "modified": "2026-11-16",
+    "faq": [
+      {
+        "question": "Where can I find homes for sale by owner in Canada?",
+        "answer": "On for-sale-by-owner websites such as OwnersMarket, on agent listing sites for owners using a flat-fee MLS® listing, on free online classifieds, and on lawn signs in the areas you like."
+      },
+      {
+        "question": "Are homes for sale by owner on the MLS®?",
+        "answer": "Only if the owner pays a brokerage to list it there. Only licensed brokerages can list on an MLS® system, so most private sales that don't use a brokerage aren't on it."
+      },
+      {
+        "question": "Is it free to look at for-sale-by-owner homes?",
+        "answer": "Yes. Buyers don't pay to search OwnersMarket. Sellers pay to advertise."
+      },
+      {
+        "question": "Can I use a realtor to buy a for-sale-by-owner home?",
+        "answer": "Yes, but ask the owner first whether they'll pay your agent's commission. If they won't, your agreement with your agent may say you pay it."
+      }
+    ]
   },
   {
     "path": "/guides/questions-to-ask-a-private-seller",
@@ -281,7 +980,25 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "The questions to ask a private seller before you make an offer on a home in Canada: the sale, the house, condos, rural homes, and what to get in writing.",
     "h1": "Questions to ask when you buy a house from a private seller",
     "published": "2026-11-15",
-    "modified": "2026-11-15"
+    "modified": "2026-11-15",
+    "faq": [
+      {
+        "question": "What should I ask a private seller before making an offer?",
+        "answer": "Ask why they're selling, the possession date and what's included; the age of the roof, furnace and windows; renovations and permits; known problems such as leaks or pests; and the property taxes and utility costs. For a condo, ask about fees, special assessments and the reserve fund."
+      },
+      {
+        "question": "Does a private seller have to tell me about problems with the house?",
+        "answer": "Generally, sellers must tell buyers about known hidden defects that make a home dangerous or unfit to live in. Visible problems are for you to find, which is why a home inspection matters. The rules vary by province, so ask your lawyer."
+      },
+      {
+        "question": "Can I get a home inspection when buying privately?",
+        "answer": "Yes. Make your offer conditional on a satisfactory inspection, the same as with any sale."
+      },
+      {
+        "question": "Should I trust the seller's answers?",
+        "answer": "Most sellers answer honestly, but check the important ones: a home inspection, a title search, permits with the city, and condo documents."
+      }
+    ]
   },
   {
     "path": "/guides/do-you-need-a-realtor-to-buy-a-house",
@@ -289,7 +1006,37 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "No, it's optional in Canada. When a real estate agent is worth it, who pays them, what you do need, and how to buy a house without one.",
     "h1": "Do you need a realtor to buy a house in Canada?",
     "published": "2026-11-15",
-    "modified": "2026-12-24"
+    "modified": "2026-12-24",
+    "faq": [
+      {
+        "question": "Do I need a real estate agent to buy a home directly from the owner?",
+        "answer": "No. You can deal with the owner yourself, from the first viewing to agreeing on a price. Have your lawyer (or notary in BC) prepare or review the offer before you sign it."
+      },
+      {
+        "question": "Do I need a realtor to buy a house with cash?",
+        "answer": "No. Paying cash means there's no mortgage lender involved, but you still need a lawyer or notary to check the title and register the home in your name. An inspection is still a good idea."
+      },
+      {
+        "question": "Does a realtor need to know about my mortgage?",
+        "answer": "Your own agent will usually ask what you're pre-approved for, so they can show you homes in your range. If the agent works for the seller, or you're dealing with the owner directly, be careful what you share: anything you say about your budget can weaken your position. You can say you're pre-approved without giving the amount."
+      },
+      {
+        "question": "Is it legal to buy a house without a realtor in Canada?",
+        "answer": "Yes. Using a realtor is optional. You'll still need a lawyer (or notary in BC and Québec) to transfer the home into your name."
+      },
+      {
+        "question": "Do I need a lawyer to buy a house?",
+        "answer": "In practice, yes. A lawyer or notary transfers the home into your name, and your mortgage lender will require one. They also review your offer and hold your deposit in trust."
+      },
+      {
+        "question": "Does the buyer pay realtor fees in Canada?",
+        "answer": "Usually not: the seller usually pays. But if you sign an agreement with a buyer's agent and the seller won't pay them, that agreement may make you pay. Read it, and ask your lawyer if anything is unclear."
+      },
+      {
+        "question": "Can I get a lower price if I buy without an agent?",
+        "answer": "Possibly. A private seller who doesn't have to pay any commission may have more room on price, but that's for you to negotiate. There's no rule about it."
+      }
+    ]
   },
   {
     "path": "/guides/how-deposits-work-in-a-private-sale",
@@ -297,6 +1044,24 @@ export const ARTICLE_META: ArticleMeta[] = [
     "description": "It goes into a lawyer's trust account, never to the seller. How to pay it safely, and who keeps it if a condition fails or the buyer backs out.",
     "h1": "How deposits work in a private home sale",
     "published": "2026-11-15",
-    "modified": "2026-11-15"
+    "modified": "2026-12-27",
+    "faq": [
+      {
+        "question": "Who holds the deposit when you buy a house privately?",
+        "answer": "Whoever the offer names: usually the seller's or buyer's lawyer (or notary in BC) in a trust account, or the buyer's agent's brokerage if there is one. Never the seller personally."
+      },
+      {
+        "question": "Do I get my deposit back if my financing falls through?",
+        "answer": "If your offer was conditional on financing and you end the deal as that condition allows, the deposit is usually returned. If you'd already removed the condition, you may lose it. Check the wording with your lawyer."
+      },
+      {
+        "question": "What happens to the deposit if the buyer backs out?",
+        "answer": "If the deal was firm, the seller can usually keep the deposit and may sue for more if their losses are bigger. In BC, a buyer who cancels within the 3-day rescission period pays the seller 0.25% of the price instead."
+      },
+      {
+        "question": "Is the deposit part of the down payment?",
+        "answer": "Yes. It's credited toward the purchase price at closing, so it counts as part of what you pay."
+      }
+    ]
   }
 ];

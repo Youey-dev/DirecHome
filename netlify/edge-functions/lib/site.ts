@@ -180,6 +180,23 @@ const breadcrumbs = (items: { name: string; path: string }[]) => ({
   })),
 });
 
+/** FAQ structured data from a guide's "Frequently asked questions" section, when it has one. */
+function faqPage(path: string): Record<string, unknown>[] {
+  const faq = ARTICLE_META.find((a) => a.path === path)?.faq ?? [];
+  if (!faq.length) return [];
+  return [
+    {
+      '@type': 'FAQPage',
+      url: `${SITE_URL}${path}`,
+      mainEntity: faq.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    },
+  ];
+}
+
 const shortTitle = (title: string) => title.replace(/ · OwnersMarket$/, '');
 
 export function structuredData(path: string, meta: PageMeta): Record<string, unknown>[] {
@@ -201,6 +218,7 @@ export function structuredData(path: string, meta: PageMeta): Record<string, unk
         author: { '@id': `${SITE_URL}/#organization` },
         publisher: ORGANIZATION,
       },
+      ...faqPage(path),
       breadcrumbs([
         { name: 'Home', path: '/' },
         { name: 'Seller guides', path: '/guides' },
