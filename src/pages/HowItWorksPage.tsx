@@ -131,7 +131,7 @@ export const HowItWorksPage: React.FC<HowItWorksPageProps> = ({ onNavigate }) =>
       {/* Intro */}
       <section className="max-w-[1100px] mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-12 flex flex-col gap-5">
         <p className="text-[15px] text-slate-600">How OwnersMarket works</p>
-        <h1 className="font-semibold text-[35px] sm:text-[48px] leading-[1.05] max-w-[14em]">
+        <h1 className="om-title text-slate-900 max-w-[17em]">
           Everything you need to sell it yourself, for {LISTING_FEE_LABEL} a month
         </h1>
         <p className="text-lg text-slate-700 leading-relaxed max-w-[38em]">

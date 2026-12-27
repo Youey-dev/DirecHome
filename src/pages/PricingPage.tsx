@@ -121,7 +121,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
       <section>
         <div className="max-w-[1100px] mx-auto px-4 sm:px-6 pt-10 sm:pt-20 pb-14 grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-10 lg:gap-14 items-center">
           <div className="flex flex-col gap-5">
-            <h1 className="text-[40px] sm:text-[56px] lg:text-[64px] leading-[1.02] font-semibold tracking-[-0.035em]">One flat price. No commission.</h1>
+            <h1 className="om-title text-slate-900 max-w-[17em]">One flat price. No commission.</h1>
             <p className="text-[18px] text-slate-600 leading-normal max-w-[34em]">
               List your home on OwnersMarket for a flat monthly fee, with no commission when it sells. Buyers message you directly to book a
               viewing, and your own lawyer or notary handles the contract.
@@ -129,7 +129,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
             <div className="flex flex-wrap gap-3 pt-1">
               <button
                 onClick={() => onNavigate('wizard')}
-                className="om-btn om-btn-dark !min-h-[52px]"
+                className="om-btn om-btn-primary !min-h-[52px]"
               >
                 List your home
               </button>
@@ -273,7 +273,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
         </h2>
         <button
           onClick={() => onNavigate('wizard')}
-          className="self-start md:self-auto om-btn om-btn-dark !min-h-[56px] !px-[30px] !text-[17px]"
+          className="self-start md:self-auto om-btn om-btn-primary !min-h-[56px] !px-[30px] !text-[17px]"
         >
           List your home
         </button>

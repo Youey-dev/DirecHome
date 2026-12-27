@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Cookie, X } from 'lucide-react';
 import { analyticsAllowed, analyticsAvailable, onOpenCookieSettings, readConsent, saveConsent } from '../lib/analytics';
 
 interface CookieConsentBannerProps {
   onNavigateLegal: (tab: string) => void;
+  /** The page has a button bar at the bottom on phones: sit above it. */
+  aboveBar?: boolean;
 }
 
-export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onNavigateLegal }) => {
+export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onNavigateLegal, aboveBar = false }) => {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -26,78 +27,44 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onNavi
 
   if (!isVisible) return null;
 
+  const allowed = analyticsAllowed();
+  const quiet = 'px-3.5 bg-white hover:bg-mist border-[1.5px] border-slate-900 text-slate-900 text-[14px] font-semibold rounded-[10px] cursor-pointer min-h-[44px]';
+
+  // Kept short, so it never hides the page. On a phone's listing page it sits above the
+  // "Request a viewing" bar instead of covering it.
   return (
-    <aside 
-      aria-label="Cookie & Privacy Consent"
-      className="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-md z-40 bg-white text-slate-900 border border-hairline rounded-2xl p-4 sm:p-5 shadow-xl animate-fade-in"
+    <aside
+      aria-label="Cookies and privacy"
+      className={`fixed left-3 right-3 sm:left-6 sm:right-auto sm:max-w-[400px] z-40 bg-white text-slate-900 border border-hairline rounded-2xl px-4 py-3 shadow-xl animate-fade-in ${
+        aboveBar ? 'bottom-[84px] lg:bottom-6' : 'bottom-3 sm:bottom-6'
+      }`}
     >
-      <div className="flex items-start gap-3">
-        <div className="space-y-2 flex-1">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[16px] font-semibold text-slate-900">
-              {analyticsAvailable ? 'Cookies and privacy' : 'Essential storage only'}
-            </h2>
-            <button
-              onClick={() => choose(analyticsAllowed())}
-              className="text-slate-600 hover:text-slate-900 w-10 h-10 -m-2 flex items-center justify-center rounded-full"
-              aria-label="Dismiss"
-            >
-              <X className="w-4 h-4" />
+      <p className="text-[14px] leading-snug text-slate-700">
+        {analyticsAvailable
+          ? 'We count visits with Google Analytics, never for ads.'
+          : 'We only store what the site needs to work. No tracking.'}{' '}
+        <button
+          onClick={() => onNavigateLegal('privacy')}
+          className="text-emerald-700 hover:text-slate-900 underline underline-offset-2 cursor-pointer"
+        >
+          Privacy policy
+        </button>
+      </p>
+      <div className="flex items-center gap-2 mt-2">
+        {analyticsAvailable ? (
+          <>
+            <button onClick={() => choose(allowed)} className={quiet}>
+              {readConsent()?.analytics === false ? 'Keep it off' : 'OK'}
             </button>
-          </div>
-
-          {analyticsAvailable ? (
-            <p className="text-[13px] text-slate-600 leading-relaxed">
-              We store what keeps you signed in and saves your listing draft. We also use Google Analytics to count visits, never for ads, and we never sell your data. Change this any time in “Cookie settings” at the bottom of the page.
-            </p>
-          ) : (
-            <p className="text-[13px] text-slate-600 leading-relaxed">
-              OwnersMarket uses only essential browser storage to keep you signed in and remember your listing draft and preferences. We do not use analytics or advertising trackers, and we never sell your personal data.
-            </p>
-          )}
-
-          <div className="flex items-center gap-2 pt-1 flex-wrap">
-            {analyticsAvailable ? (
-              <>
-                <button
-                  onClick={() => choose(analyticsAllowed())}
-                  className="px-4 bg-emerald-700 hover:bg-emerald-800 text-white text-[14px] font-semibold rounded-[10px] transition-colors cursor-pointer min-h-[44px]"
-                >
-                  {readConsent()?.analytics === false ? 'Keep analytics off' : 'OK'}
-                </button>
-                {analyticsAllowed() ? (
-                  <button
-                    onClick={() => choose(false)}
-                    className="px-4 bg-white hover:bg-mist border-[1.5px] border-slate-900 text-slate-900 text-[14px] font-semibold rounded-[10px] transition-colors cursor-pointer min-h-[44px]"
-                  >
-                    Turn off analytics
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => choose(true)}
-                    className="px-4 bg-white hover:bg-mist border-[1.5px] border-slate-900 text-slate-900 text-[14px] font-semibold rounded-[10px] transition-colors cursor-pointer min-h-[44px]"
-                  >
-                    Turn analytics on
-                  </button>
-                )}
-              </>
-            ) : (
-              <button
-                onClick={() => choose(false)}
-                className="px-4 bg-emerald-700 hover:bg-emerald-800 text-white text-[14px] font-semibold rounded-[10px] transition-colors cursor-pointer min-h-[44px]"
-              >
-                OK
-              </button>
-            )}
-
-            <button
-              onClick={() => onNavigateLegal('privacy')}
-              className="text-[13px] text-slate-600 hover:text-emerald-700 underline transition-colors ml-1 min-h-[44px]"
-            >
-              Privacy policy
+            <button onClick={() => choose(!allowed)} className={quiet}>
+              {allowed ? 'Turn it off' : 'Turn it on'}
             </button>
-          </div>
-        </div>
+          </>
+        ) : (
+          <button onClick={() => choose(false)} className={quiet}>
+            OK
+          </button>
+        )}
       </div>
     </aside>
   );

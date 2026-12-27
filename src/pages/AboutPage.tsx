@@ -25,7 +25,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => (
     {/* About */}
     <section className="max-w-[900px] mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-12 flex flex-col gap-5">
       <p className="text-[15px] text-slate-600">About and contact</p>
-      <h1 className="font-semibold text-[35px] sm:text-[48px] leading-[1.05]">About OwnersMarket</h1>
+      <h1 className="om-title text-slate-900 max-w-[17em]">About OwnersMarket</h1>
       <p className="text-lg text-slate-700 leading-relaxed">
         OwnersMarket is a Canadian website where homeowners advertise their own homes for sale, and buyers contact them directly to book a viewing.
         It’s run from British Columbia and open across Canada, except Québec for now.

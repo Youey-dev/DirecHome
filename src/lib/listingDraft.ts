@@ -4,6 +4,7 @@
 const TYPED_FIELDS = [
   'streetAddress', 'unitNumber', 'city', 'province', 'postalCode', 'neighborhood', 'price', 'sqft', 'lotSqft', 'lotAcres',
   'yearBuilt', 'propertyTaxesAnnual', 'headline', 'description', 'neighborhoodHighlights', 'upgradesInput', 'inclusionsInput',
+  'ownerFirstName', 'ownerLoves',
 ] as const;
 
 /**
@@ -30,10 +31,22 @@ export function guestDraftWins(guest: Record<string, unknown> | null, own: Recor
   return (Number(guest?.savedAt) || 0) >= (Number(own?.savedAt) || 0);
 }
 
-/** The step to reopen a draft at. Photos can be missing (storage blocked), so don't skip past them. */
+/** The order of the form's steps. Goes up when they move, so older drafts reopen in the right place. */
+export const STEP_ORDER = 2;
+
+/**
+ * The step a draft was left on, in today's order. The first order was address, details, photos,
+ * then the rest; now it's the home, photos, details, and the street address near the end.
+ */
+export function draftStep(draft: Record<string, unknown>): number {
+  const step = Math.trunc(Number(draft.step)) || 1;
+  return draft.stepOrder !== STEP_ORDER && step === 3 ? 2 : step;
+}
+
+/** The step to reopen a draft at. The review step needs photos, which can be missing (storage blocked). */
 export function resumeStep(savedStep: unknown, photoCount: number): number {
   const step = Math.min(6, Math.max(1, Math.trunc(Number(savedStep)) || 1));
-  return step > 3 && photoCount < 2 ? 3 : step;
+  return step === 6 && photoCount < 2 ? 2 : step;
 }
 
 const PREFILL_KEY = 'om-listing-prefill';

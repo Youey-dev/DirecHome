@@ -1,3 +1,4 @@
+import { LogoMark } from './Brand';
 import { useDialog } from '../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { trackEvent } from '../lib/analytics';
@@ -171,7 +172,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
-            <img src="/logo.png" alt="" width={36} height={36} className="w-9 h-9" />
+            <LogoMark className="w-10 h-8" />
             <div>
               <span className="font-semibold text-slate-900 text-[22px] leading-[1.1] block">
                 OwnersMarket

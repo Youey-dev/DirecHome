@@ -325,7 +325,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
               Privacy policy
             </h1>
             <p className="text-xs text-slate-500 mt-1">
-              Applies across Canada · Last updated: November 24, 2026
+              Applies across Canada · Last updated: December 27, 2026
             </p>
           </div>
 
@@ -344,16 +344,16 @@ export const LegalPage: React.FC<LegalPageProps> = ({
             <p>We collect only what is needed to run the marketplace:</p>
             <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm">
               <li><strong>Account:</strong> your name, email address, phone number (optional), password (stored only in encrypted, hashed form by our sign-in provider), and the date and version of the Terms you accepted.</li>
-              <li><strong>Listings (sellers):</strong> the property address, property details, photos, description and asking price. The exact street address is kept private and is only shown to a buyer after you confirm their viewing.</li>
+              <li><strong>Listings (sellers):</strong> the property address, property details, photos, description and asking price, plus your first name and what you love about the home if you choose to show them. The exact street address is kept private and is only shown to a buyer after you confirm their viewing.</li>
               <li><strong>Viewing requests:</strong> the requesting buyer's name, email, phone number, preferred date and time, and any note.</li>
               <li><strong>Messages</strong> sent between buyers and sellers on the site.</li>
               <li><strong>Saved homes, reports</strong> you file about listings, and the <strong>notifications</strong> we show you.</li>
               <li><strong>Billing (sellers):</strong> your Stripe customer and subscription reference numbers, payment status and next billing date. <strong>Your card details are entered on Stripe's page and are never received or stored by OwnersMarket.</strong></li>
               <li><strong>Technical information:</strong> our hosting and sign-in providers automatically log technical data such as IP address, browser type and sign-in times, for security and to keep the site working.{isMonitoringEnabled ? ' If a page fails to load or crashes, an error report (the page address, the error, and your browser and device type) is sent to our error-monitoring service so we can fix it. Email addresses, phone numbers and sign-in codes are removed from these reports before they are sent, and your IP address is not stored.' : ''}</li>
               <li><strong>Bot check:</strong> when you create an account, sign in or reset your password, Cloudflare Turnstile checks that you are a person and not an automated program. To do this, Cloudflare receives technical information from your browser and device, such as your IP address and browser characteristics. It is used only for security, never for advertising.</li>
-              <li><strong>On your device:</strong> your browser stores your sign-in session, an unfinished listing draft, and your cookie and email preferences. {analyticsAvailable ? 'Google Analytics also stores small identifiers (cookies named _ga and _ga_…) in your browser. They are removed if you turn analytics off. ' : ''}We do not use advertising trackers.</li>
+              <li><strong>On your device:</strong> your browser stores your sign-in session, an unfinished listing draft, homes you save without an account, and your cookie and email preferences. {analyticsAvailable ? 'Google Analytics also stores small identifiers (cookies named _ga and _ga_…) in your browser. They are removed if you turn analytics off. ' : ''}We do not use advertising trackers.</li>
               {analyticsAvailable && (
-                <li><strong>Website analytics (on unless you turn it off):</strong> we use Google Analytics 4 to count visits and see which pages are used, so we can improve the site. Google receives the page you view, your approximate location (from your IP address, which Google does not store in full), and your browser and device type. We do not send your name, email, messages or listing details, we switch off Google\'s advertising features, and we do not track the admin area. Google may process this information in the United States or other countries outside Canada. Analytics is on by default. You can turn it off any time with "Turn off analytics" in the cookie notice or "Cookie settings" at the bottom of every page, and it stops right away. If your browser sends a Global Privacy Control signal, we treat that as turning it off.</li>
+                <li><strong>Website analytics (on unless you turn it off):</strong> we use Google Analytics 4 to count visits and see which pages are used, so we can improve the site. Google receives the page you view, your approximate location (from your IP address, which Google does not store in full), and your browser and device type. We do not send your name, email, messages or listing details, we switch off Google\'s advertising features, and we do not track the admin area. Google may process this information in the United States or other countries outside Canada. Analytics is on by default. You can turn it off any time with "Turn it off" in the cookie notice or "Cookie settings" at the bottom of every page, and it stops right away. If your browser sends a Global Privacy Control signal, we treat that as turning it off.</li>
               )}
             </ul>
             <p className="text-xs text-slate-600">

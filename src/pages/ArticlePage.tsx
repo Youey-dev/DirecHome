@@ -160,7 +160,7 @@ export const ArticlePage: React.FC<{ slug: string; onNavigate: Nav }> = ({ slug,
           / <span className="text-slate-900">{shortTitle(article)}</span>
         </nav>
         <p className="text-[15px] text-slate-600">{article.eyebrow}</p>
-        <h1 className="font-semibold text-[32px] sm:text-[43px] leading-[1.05] mt-2">{article.h1}</h1>
+        <h1 className="om-title mt-2">{article.h1}</h1>
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
           <span className="inline-flex items-center gap-1.5">
             <Clock className="w-4 h-4" aria-hidden="true" /> {article.readingTime}
@@ -248,7 +248,7 @@ export const GuidesIndexPage: React.FC<{ onNavigate: Nav }> = ({ onNavigate }) =
     <div className="text-slate-900 max-w-[1100px] mx-auto px-4 sm:px-6 py-10 sm:py-14 flex flex-col gap-8">
       <div className="flex flex-col gap-4">
         <p className="text-[15px] text-slate-600">Guides · Canada, outside Québec</p>
-        <h1 className="font-semibold text-[36px] sm:text-[52px] leading-[1.05] tracking-[-0.035em]">Guides to selling and buying privately</h1>
+        <h1 className="om-title">Guides to selling and buying privately</h1>
         <p className="text-lg text-slate-600 leading-relaxed max-w-[44em]">
           Plain-English answers for Canadians selling or buying a home without a realtor. Every guide starts with the short answer, shows when
           it was last checked, and links to official sources.
@@ -336,7 +336,7 @@ export const GuidesIndexPage: React.FC<{ onNavigate: Nav }> = ({ onNavigate }) =
           <p className="font-semibold text-[22px] leading-[1.1]">Ready to sell?</p>
           <p className="text-slate-600 mt-2">List your home for $24.99 a month, with no commission. Buyers message you directly.</p>
         </div>
-        <button onClick={() => onNavigate('wizard')} className="om-btn om-btn-dark shrink-0">
+        <button onClick={() => onNavigate('wizard')} className="om-btn om-btn-primary shrink-0">
           List your home
         </button>
       </div>

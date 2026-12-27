@@ -113,7 +113,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
   // Signed in to do something here: carry on with it
   useEffect(() => {
     if (isExample || isGuestUser(activeUser)) return;
-    const action = takePendingAction((a) => a.listingId === listing.id && a.action !== 'save')?.action;
+    const action = takePendingAction((a) => a.listingId === listing.id)?.action;
     if (!action || listing.userId === activeUser.id) return;
     if (action === 'viewing') setViewingModalOpen(true);
     else if (action === 'offer') setOfferOpen(true);
@@ -218,7 +218,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
           </div>
           <button
             onClick={onListYourHome}
-            className="shrink-0 om-btn om-btn-dark"
+            className="shrink-0 om-btn om-btn-primary"
           >
             List your home
           </button>
@@ -299,7 +299,15 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
 
           {/* Description Prose */}
           <div className="space-y-3.5">
-            <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-slate-900">From the owner</h2>
+            <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-slate-900">
+              {listing.ownerFirstName ? `From ${listing.ownerFirstName}, the owner` : 'From the owner'}
+            </h2>
+            {listing.ownerLoves && (
+              <figure className="border-l-[6px] border-sign pl-4 sm:pl-5 py-1 max-w-[34em]">
+                <figcaption className="text-[15px] text-slate-600">What I love about it</figcaption>
+                <blockquote className="text-[22px] leading-snug font-medium text-slate-900 break-words">“{listing.ownerLoves}”</blockquote>
+              </figure>
+            )}
             <FormattedText text={listing.description} className="text-[18px] text-slate-700 leading-[1.6] max-w-[38em] break-words" />
           </div>
 
@@ -357,7 +365,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
               ) : null}
               <div className="flex justify-between py-1.5 border-b border-hairline">
                 <span className="text-slate-600">Listed by</span>
-                <span className="font-semibold text-emerald-800">{isExample && !isPreview ? "Example (no seller)" : "The owner"}</span>
+                <span className="font-semibold text-emerald-800">{isExample && !isPreview ? "Example (no seller)" : listing.ownerFirstName ? `${listing.ownerFirstName}, the owner` : "The owner"}</span>
               </div>
             </div>
           </div>
@@ -456,11 +464,11 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
             
             <div className="space-y-2">
               <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-slate-900">
-                {isExample && !isPreview ? 'Selling a home like this?' : 'Talk to the owner'}
+                {isExample && !isPreview ? 'Selling a home like this?' : listing.ownerFirstName ? `Talk to ${listing.ownerFirstName}, the owner` : 'Talk to the owner'}
               </h2>
               {!(isExample && !isPreview) && (
                 <p className="text-[16px] leading-normal text-slate-600">
-                  This home is listed by the person who owns it{!isExample && listing.sellerName && listing.sellerName !== 'Homeowner' ? `, ${listing.sellerName}` : ''}. There’s no agent in between.
+                  This home is listed by the person who owns it. There’s no agent in between.
                 </p>
               )}
             </div>
@@ -493,7 +501,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                 <p className="text-[16px] text-slate-600">List yours for $24.99 a month, no commission. Buyers message you directly to book a viewing.</p>
                 <button
                   onClick={onListYourHome}
-                  className="w-full om-btn om-btn-dark !min-h-[54px] !text-[17px]"
+                  className="w-full om-btn om-btn-primary !min-h-[54px] !text-[17px]"
                 >
                   List your home
                 </button>
@@ -521,7 +529,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                 onClick={handleOpenMessage}
                 className="w-full om-btn om-btn-outline !min-h-[54px] !text-[17px]"
               >
-                Message the owner
+                Message {listing.ownerFirstName ?? 'the owner'}
               </button>
 
               <div className="flex items-center justify-center gap-x-6 flex-wrap">
@@ -587,7 +595,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
         {isExample && !isPreview && (
           <button
             onClick={onListYourHome}
-            className="om-btn om-btn-dark shrink-0 !px-5"
+            className="om-btn om-btn-primary shrink-0 !px-5"
           >
             List your home
           </button>

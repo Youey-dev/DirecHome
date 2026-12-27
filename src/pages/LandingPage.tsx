@@ -56,18 +56,26 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   return (
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
       {/* One question */}
-      <section className="mx-auto max-w-[760px] pt-10 pb-12 sm:pt-20 sm:pb-20 lg:pt-[88px] lg:pb-[88px] flex flex-col items-center gap-7 sm:gap-9 text-center">
-        <h1 className="text-[36px] sm:text-[52px] lg:text-[64px] leading-[1.05] font-semibold tracking-[-0.035em] text-slate-900 text-balance">
-          Homes for sale by owner in Canada, no commission
-        </h1>
-        <SearchBox
+      <section className="mx-auto max-w-[760px] pt-4 pb-10 sm:pt-10 sm:pb-16 flex flex-col items-center gap-5 sm:gap-7 text-center">
+        {/* The lawn sign, standing on the search box. It reads as one sentence. */}
+        <div className="w-full flex flex-col items-center">
+          <h1 className="om-board om-sign w-full sm:w-auto text-slate-900">
+            <span className="om-board-title">
+              Homes for sale <br />
+              by owner{' '}
+            </span>
+            <span className="om-board-strip">across Canada. No commission.</span>
+          </h1>
+          <div className="om-posts" aria-hidden="true"><i /><i /></div>
+          <SearchBox
           size="large"
           value={query}
           onChange={setQuery}
           listings={liveListings}
           onSubmit={submitSearch}
           onPick={(sug) => go({ query: sug.query || undefined, province: sug.province ?? undefined })}
-        />
+          />
+        </div>
         <p className="text-[17px] sm:text-[18px] leading-normal text-slate-600 text-balance">
           Search by city or neighbourhood. Have a home to sell?{' '}
           <NavLink to="wizard" onNavigate={onNavigate} className={link} onClick={() => promo && rememberPromo(promo.code)}>
@@ -103,7 +111,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <section aria-labelledby="sell-heading" className="mt-16 sm:mt-24 rounded-2xl bg-fern p-6 sm:p-10 lg:p-12 flex flex-col gap-8">
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 lg:gap-12">
           <div className="flex flex-col gap-3 max-w-[36em]">
-            <h2 id="sell-heading" className="text-[32px] sm:text-[44px] leading-[1.05] font-semibold tracking-[-0.035em] text-slate-900">
+            <h2 id="sell-heading" className="om-title text-slate-900">
               Selling? List it yourself.
             </h2>
             <p className="text-[17px] sm:text-[19px] leading-normal text-slate-700">
@@ -115,7 +123,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 : '.'}
             </p>
           </div>
-          <button onClick={startListing} className="self-start lg:self-auto flex-none om-btn om-btn-dark !min-h-[56px] !px-[30px] !text-[17px]">
+          <button onClick={startListing} className="self-start lg:self-auto flex-none om-btn om-btn-primary !min-h-[56px] !px-[30px] !text-[17px]">
             List your home
           </button>
         </div>

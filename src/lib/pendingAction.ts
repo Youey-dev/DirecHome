@@ -1,9 +1,9 @@
 /**
  * What a visitor was about to do when we asked them to sign in (request a viewing, make an
- * offer, save a home...). Kept on this device for an hour, because confirming an email address
+ * offer, report a listing). Kept on this device for an hour, because confirming an email address
  * opens the site again in a new tab. Once they're signed in, it carries on by itself.
  */
-export type PendingActionKind = 'viewing' | 'offer' | 'report' | 'save';
+export type PendingActionKind = 'viewing' | 'offer' | 'report';
 interface PendingAction {
   listingId: string;
   action: PendingActionKind;

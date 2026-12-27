@@ -83,7 +83,7 @@ export const SavingsQuickLook: React.FC<{
           </div>
         </dl>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <button onClick={() => onStart(price, tax.code)} className="om-btn om-btn-dark">Start my listing</button>
+          <button onClick={() => onStart(price, tax.code)} className="om-btn om-btn-primary">Start my listing</button>
           <NavLink to="calculator" onNavigate={onNavigate} className="om-link min-h-[44px] inline-flex items-center">Full estimator</NavLink>
           <NavLink to="pricing" onNavigate={onNavigate} className="om-link min-h-[44px] inline-flex items-center">Pricing</NavLink>
         </div>

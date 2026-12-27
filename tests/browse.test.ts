@@ -1,6 +1,7 @@
 import { readFileSync } from 'fs';
 import { filtersFromSearch, filtersToSearch, PROPERTY_TYPE_OPTIONS, type BrowseFilters } from '../src/lib/browseFilters';
-import { draftHasContent, guestDraftWins, resumeStep } from '../src/lib/listingDraft';
+import { draftHasContent, draftStep, guestDraftWins, resumeStep, STEP_ORDER } from '../src/lib/listingDraft';
+import { readGuestSaved, writeGuestSaved } from '../src/lib/guestSaved';
 import { similarHomes } from '../src/lib/similarHomes';
 import { photoCaption } from '../src/lib/photoCaption';
 import type { Listing } from '../src/types/listing';
@@ -56,8 +57,28 @@ export function runBrowseTests() {
 
   // Coming back to a draft reopens the step it was left on
   ok(resumeStep(6, 2) === 6 && resumeStep(2, 0) === 2, 'the saved step reopens');
-  ok(resumeStep(6, 0) === 3, 'missing photos reopen the photo step');
+  ok(resumeStep(6, 0) === 2 && resumeStep(4, 0) === 4, 'missing photos reopen the photo step, only at the end');
+  ok(draftStep({ step: 3 }) === 2 && draftStep({ step: 4 }) === 4, 'drafts from the old step order reopen on the right step');
+  ok(draftStep({ step: 3, stepOrder: STEP_ORDER }) === 3 && draftStep({}) === 1, 'new drafts keep their step');
   ok(resumeStep(undefined, 5) === 1 && resumeStep(99, 5) === 6, 'odd values are handled');
+
+  // Homes saved without an account: kept on the device, and never a crash when storage is blocked or damaged
+  const g = globalThis as { localStorage?: unknown };
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const use = (value: unknown) => Object.defineProperty(g, 'localStorage', { value, configurable: true, writable: true });
+  try {
+    const kept = new Map<string, string>();
+    use({ getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) });
+    ok(writeGuestSaved(['a', 'b', 'a']) && readGuestSaved().join() === 'a,b', 'saved homes are read back once each');
+    ok(writeGuestSaved([]) && kept.size === 0, 'removing the last saved home clears the device');
+    kept.set('om-guest-saved', '{broken');
+    ok(readGuestSaved().length === 0, 'damaged saved homes read as none');
+    use({ getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } });
+    ok(readGuestSaved().length === 0 && !writeGuestSaved(['a']), 'blocked storage is reported, not a crash');
+  } finally {
+    if (before) Object.defineProperty(globalThis, 'localStorage', before);
+    else delete g.localStorage;
+  }
 
   console.log('   ✓ Browse filters, drafts, similar homes and captions passed\n');
 }

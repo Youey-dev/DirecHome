@@ -4,7 +4,7 @@
  * the website saves these changes for review separately and the listing stays live meanwhile.
  *
  * Back to review: headline, description, neighbourhood, highlights, upgrades, inclusions,
- * city, province, street address, unit, postal code, and photos (added, removed or re-captioned).
+ * the owner's first name and what they love, city, province, street address, unit, postal code, and photos (added, removed or re-captioned).
  * Straight through: price and home details (rooms, size, year, parking, fees, taxes),
  * and reordering photos or choosing a different cover.
  */
@@ -17,6 +17,8 @@ export interface ReviewableEdit {
   neighborhoodHighlights?: string;
   recentUpgrades: string[];
   inclusions: string[];
+  ownerFirstName?: string;
+  ownerLoves?: string;
   city: string;
   province: string;
   streetAddress: string;
@@ -38,6 +40,8 @@ export function editNeedsReview(input: ReviewableEdit, current: Listing | undefi
     same(input.neighborhoodHighlights || null, current.neighborhoodHighlights || null) &&
     same(input.recentUpgrades, current.recentUpgrades) &&
     same(input.inclusions, current.inclusions) &&
+    same(input.ownerFirstName || null, current.ownerFirstName || null) &&
+    same(input.ownerLoves || null, current.ownerLoves || null) &&
     same(input.city, current.city) &&
     same(input.province, current.province) &&
     same(input.streetAddress, current.streetAddress) &&
@@ -63,6 +67,8 @@ export function withPendingEdit(l: Listing): Listing {
     neighborhoodHighlights: e.neighborhoodHighlights,
     recentUpgrades: e.recentUpgrades,
     inclusions: e.inclusions,
+    ownerFirstName: e.ownerFirstName,
+    ownerLoves: e.ownerLoves,
     city: e.city,
     province: e.province,
     postalFsa: e.postalFsa,

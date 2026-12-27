@@ -185,7 +185,7 @@ export const BrowsePage: React.FC<BrowsePageProps> = ({
       {/* Result heading and filters */}
       <div className="flex flex-col gap-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-          <h1 className="text-[28px] sm:text-[40px] leading-[1.1] font-semibold tracking-[-0.03em] text-slate-900">
+          <h1 className="om-title text-slate-900 max-w-[17em]">
             Homes for sale by owner {where}
           </h1>
           {hasActiveFilters && (

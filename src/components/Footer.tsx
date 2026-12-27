@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavLink } from './NavLink';
+import { Wordmark } from './Brand';
 import { analyticsAvailable, openCookieSettings } from '../lib/analytics';
 import { PROVINCE_PAGES } from '../../netlify/edge-functions/lib/regions.ts';
 
@@ -28,9 +29,8 @@ export const Footer: React.FC<{ onNavigate: (tab: string, id?: string) => void }
       <div className="pt-12 pb-10 border-t border-hairline">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr] gap-10">
           <div className="space-y-4">
-            <div className="flex items-center gap-2.5">
-              <img src="/logo.png" alt="" width={26} height={26} className="w-[26px] h-[26px]" />
-              <span className="font-semibold text-[18px] tracking-[-0.01em] leading-none text-slate-900">OwnersMarket</span>
+            <div className="flex items-center gap-2">
+              <Wordmark small />
             </div>
             <p className="leading-relaxed max-w-[36em]">
               OwnersMarket is an advertising platform, not a real estate brokerage, and does not give real estate advice. Every listing is reviewed before publishing; ownership is not verified. Buyers and sellers should talk to their own lawyer or notary before signing anything.

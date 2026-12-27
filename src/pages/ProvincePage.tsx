@@ -62,7 +62,7 @@ const CtaButtons: React.FC<{ onNavigate: Nav }> = ({ onNavigate }) => (
   <div className="flex flex-wrap gap-3">
     <button
       onClick={() => onNavigate('wizard')}
-      className="om-btn om-btn-dark"
+      className="om-btn om-btn-primary"
     >
       List your home
     </button>
@@ -147,7 +147,7 @@ const ProvinceHubView: React.FC<ListingProps & { hub: ProvinceHub }> = ({ hub, l
           </NavLink>{' '}
           / <span className="text-slate-900">{page.name}</span>
         </nav>
-        <h1 className="font-semibold text-[34px] sm:text-[46px] leading-[1.05]">Homes for sale by owner in {page.name}{page.code === 'BC' && ' (BC)'}</h1>
+        <h1 className="om-title text-slate-900 max-w-[17em]">Homes for sale by owner in {page.name}{page.code === 'BC' && ' (BC)'}</h1>
         <p className="text-lg text-slate-700 leading-relaxed max-w-[44em]">{hub.lead}</p>
         <p className="text-[16px] text-slate-700 leading-relaxed max-w-[44em]">
           On OwnersMarket you list your home for a flat {LISTING_FEE_LABEL} a month with no commission, and buyers message you directly to book a
@@ -300,7 +300,7 @@ const ProvinceHubView: React.FC<ListingProps & { hub: ProvinceHub }> = ({ hub, l
           <div>
             <button
               onClick={() => onNavigate('wizard')}
-              className="om-btn om-btn-dark"
+              className="om-btn om-btn-primary"
             >
               List your home in {page.name}
             </button>
@@ -340,7 +340,7 @@ const ProvinceHubView: React.FC<ListingProps & { hub: ProvinceHub }> = ({ hub, l
 export const RegionsPage: React.FC<{ onNavigate: Nav }> = ({ onNavigate }) => (
   <div className="text-slate-900 max-w-[1000px] mx-auto px-4 sm:px-6 py-12 sm:py-16 flex flex-col gap-10">
     <div className="flex flex-col gap-5">
-      <h1 className="font-semibold text-[34px] sm:text-[46px] leading-[1.05]">For sale by owner across Canada</h1>
+      <h1 className="om-title text-slate-900 max-w-[17em]">For sale by owner across Canada</h1>
       <p className="text-lg text-slate-700 leading-relaxed max-w-[44em]">
         Homes for sale by their owners, and what selling your own home involves in each province and territory: who handles closing, transfer tax
         and fees, and what to get ready before you list.
@@ -398,7 +398,7 @@ export const CityPage: React.FC<ListingProps & { slug: string }> = ({ slug, list
           </NavLink>{' '}
           / <span className="text-slate-900">{cityName}</span>
         </nav>
-        <h1 className="font-semibold text-[34px] sm:text-[46px] leading-[1.05]">
+        <h1 className="om-title text-slate-900 max-w-[17em]">
           Homes for sale by owner in {cityName}, {hub.page.code}
         </h1>
         <p className="text-lg text-slate-700 leading-relaxed max-w-[44em]">

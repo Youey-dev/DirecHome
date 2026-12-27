@@ -2,6 +2,9 @@
 // Used by the notification emails (template.ts) and by the Resend and Supabase sign-in
 // templates (scripts/email-templates.mts), so they always match. No imports.
 //
+// The name, headings and yellow label follow the lawn sign. Email apps can't be relied on to load
+// its lettering, so LETTERING falls back to the condensed fonts phones and computers come with.
+//
 // Email apps are old-fashioned on purpose here: tables, inline styles, no web fonts, and a
 // separate button size for Outlook. Change colours in one place, below.
 
@@ -16,8 +19,10 @@ const C = {
   line: "#D5DED7",
   amber: "#8A4B00",
   amberBg: "#FDF3DC",
+  sign: "#F2C14E",
 };
 const FONT = "'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+const LETTERING = "'Barlow Condensed','Roboto Condensed','Avenir Next Condensed','Arial Narrow','Hanken Grotesk',Arial,sans-serif";
 
 export const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -114,15 +119,15 @@ ${table(`width="100%" style="max-width:560px;"`)}
 <tr><td style="padding:0 4px 16px;">
 <a href="${escapeHtml(c.site)}" style="text-decoration:none;color:${C.brand};">${table()}<tr>
 <td valign="middle"><img src="${escapeHtml(c.site)}/apple-touch-icon.png" width="40" height="40" alt="" style="display:block;border:0;border-radius:10px;"></td>
-<td valign="middle" style="padding-left:10px;font-family:${FONT};font-size:20px;font-weight:700;letter-spacing:-0.3px;color:${C.brand};">OwnersMarket</td>
+<td valign="middle" style="padding-left:10px;font-family:${LETTERING};font-size:25px;font-weight:700;line-height:1;color:${C.brand};">OwnersMarket</td>
 </tr></table></a>
 </td></tr>
 <tr><td>
 ${table(`width="100%" bgcolor="#ffffff" style="background:#ffffff;border:1px solid ${C.line};border-top:4px solid ${C.brand};border-radius:14px;border-collapse:separate;overflow:hidden;"`)}
 ${photo}
 <tr><td class="pad" style="padding:28px 32px 32px;font-family:${FONT};">
-<span style="display:inline-block;margin:0 0 14px;padding:4px 10px;border-radius:999px;background:${amber ? C.amberBg : C.fern};font-size:13px;font-weight:600;line-height:1.4;color:${amber ? C.amber : C.brand};">${escapeHtml(c.label)}</span>
-<h1 style="margin:0 0 16px;font-size:24px;line-height:1.25;letter-spacing:-0.4px;font-weight:700;color:${C.ink};">${escapeHtml(c.title)}</h1>
+<span style="display:inline-block;margin:0 0 14px;padding:4px 10px;border-radius:5px;background:${amber ? C.amberBg : C.sign};font-family:${LETTERING};font-size:16px;font-weight:700;line-height:1.3;color:${amber ? C.amber : C.ink};">${escapeHtml(c.label)}</span>
+<h1 style="margin:0 0 16px;font-family:${LETTERING};font-size:30px;line-height:1.1;font-weight:700;color:${C.ink};">${escapeHtml(c.title)}</h1>
 ${p(escapeHtml(c.hello), `font-size:16px;line-height:1.55;color:${C.body};margin-bottom:8px;`)}
 ${c.body ? p(escapeHtml(c.body), `font-size:16px;line-height:1.55;color:${C.body};white-space:pre-line;`) : ""}
 ${c.quote ? `${table(`width="100%" style="margin:0 0 24px;"`)}<tr><td style="padding:14px 18px;background:${C.soft};border-left:4px solid ${C.brand};border-radius:0 10px 10px 0;font-size:16px;line-height:1.55;color:${C.ink};white-space:pre-line;">${escapeHtml(c.quote)}</td></tr></table>` : ""}
