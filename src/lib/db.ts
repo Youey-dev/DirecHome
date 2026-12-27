@@ -22,6 +22,7 @@ export { withPendingEdit };
 import { agentOfferColumns } from './agentCommission';
 import { deleteDraftPhotos, moveDraftPhotos } from './draftPhotos';
 import { guestDraftWins } from './listingDraft';
+import { readGuestSaved, writeGuestSaved } from './guestSaved';
 import type {
   AppNotification,
   Listing,
@@ -91,6 +92,9 @@ export interface ListingSubmission {
   neighborhoodHighlights?: string;
   recentUpgrades: string[];
   inclusions: string[];
+  /** Shown to everyone when filled in (needs migration 20261045; see db.ownerIntroReady). */
+  ownerFirstName?: string;
+  ownerLoves?: string;
   photos: PhotoItem[]; // already-uploaded photos have http(s) URLs, new ones are data: URLs
 }
 
@@ -140,6 +144,8 @@ function mapPendingEdit(r: Row): PendingEdit {
     neighborhoodHighlights: r.neighborhood_highlights ?? undefined,
     recentUpgrades: Array.isArray(r.recent_upgrades) ? r.recent_upgrades : [],
     inclusions: Array.isArray(r.inclusions) ? r.inclusions : [],
+    ownerFirstName: r.owner_first_name ?? undefined,
+    ownerLoves: r.owner_loves ?? undefined,
     city: r.city,
     province: r.province,
     postalFsa: r.postal_fsa ?? undefined,
@@ -317,7 +323,9 @@ class DataStore {
   private user: UserProfile = GUEST_USER;
   private userVersion = 0;
   private listings: Listing[] = [];
-  private savedIds: string[] = [];
+  private savedIds: string[] = readGuestSaved();
+  /** The database has the owner's name and "what I love" fields (migration 20261045 has run). */
+  private ownerIntroAvailable = false;
   /** Open houses the signed-in buyer said they'd come to */
   private goingIds = new Set<string>();
   private viewings: ViewingRequest[] = [];
@@ -465,11 +473,13 @@ class DataStore {
     const changed = user.id !== this.user.id || user.role !== this.user.role;
     // Someone who started a listing while signed out keeps it when they sign in or sign up
     if (changed && isGuestUser(this.user) && !isGuestUser(user)) this.adoptGuestDraft(user.id);
+    // ...and keeps the homes they saved
+    const guestSaved = isGuestUser(user) ? [] : readGuestSaved();
     this.user = user;
     if (!changed && this.loaded) return;
     this.userVersion += 1;
     this.listings = [];
-    this.savedIds = [];
+    this.savedIds = isGuestUser(user) ? readGuestSaved() : guestSaved;
     this.goingIds = new Set();
     this.viewings = [];
     this.threads = [];
@@ -531,7 +541,9 @@ class DataStore {
     const me = this.user;
     const signedIn = !isGuestUser(me);
 
-    const listingRows = await this.loadListings(me, signedIn);
+    if (signedIn) await this.adoptGuestSaved(me.id);
+    const [listingRows, introRows] = await Promise.all([this.loadListings(me, signedIn), this.loadOwnerIntros()]);
+    const introById = new Map(introRows.map((r) => [r.id as string, r]));
 
     let privates: Row[] = [];
     let viewingRows: Row[] = [];
@@ -642,6 +654,7 @@ class DataStore {
       this.mapListing(
         {
           ...row,
+          ...introById.get(row.id),
           // Billing fields are private (owner and admins only). Anyone else can only ever receive a
           // listing the database already considers public (live and paid, or on a free promo), so
           // for them it is shown as live. Without this, visitors saw no listings at all.
@@ -728,7 +741,7 @@ class DataStore {
     this.threads = threads.filter(isMine);
     this.otherThreads = me.role === 'admin' ? threads.filter((t) => !isMine(t)) : [];
     this.reports = reports;
-    this.savedIds = favRows.map((f) => f.listing_id);
+    this.savedIds = signedIn ? favRows.map((f) => f.listing_id) : readGuestSaved();
     this.goingIds = new Set(goingRows);
     this.notifications = notificationRows.map((n) => ({
       id: n.id,
@@ -818,6 +831,39 @@ class DataStore {
     return [...byId.values()].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
   }
 
+  /**
+   * The owners' first names and "what I love" lines. Asked for separately, so the site keeps
+   * working (without them) until migration 20261045 has run.
+   */
+  private async loadOwnerIntros(): Promise<Row[]> {
+    const rows: Row[] = [];
+    const PAGE = 1000;
+    for (let from = 0; from < 10_000; from += PAGE) {
+      const { data, error } = await supabase
+        .from('listings')
+        .select('id,owner_first_name,owner_loves')
+        .or('owner_first_name.not.is.null,owner_loves.not.is.null')
+        .order('id', { ascending: true })
+        .range(from, from + PAGE - 1);
+      if (error) {
+        // 42703: the columns don't exist yet. Any other problem stops the load, like the listings
+        // themselves, so an owner never edits (and saves over) a name that didn't load.
+        if (error.code !== '42703') throw error;
+        this.ownerIntroAvailable = false;
+        return [];
+      }
+      this.ownerIntroAvailable = true;
+      rows.push(...((data as Row[]) ?? []));
+      if (!data || data.length < PAGE) break;
+    }
+    return rows;
+  }
+
+  /** The listing form offers the two fields only when they can be saved. */
+  ownerIntroReady(): boolean {
+    return this.ownerIntroAvailable;
+  }
+
   private addressLine(l: Listing): string {
     return l.streetAddress
       ? `${l.streetAddress}${l.unitNumber ? ` #${l.unitNumber}` : ''}, ${l.city}`
@@ -846,6 +892,8 @@ class DataStore {
       sellerName: seller?.full_name ?? 'Homeowner',
       sellerEmail: seller?.email ?? '',
       sellerPhone: seller?.phone ?? '',
+      ownerFirstName: row.owner_first_name ?? undefined,
+      ownerLoves: row.owner_loves ?? undefined,
       status: row.status,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
@@ -906,7 +954,31 @@ class DataStore {
   // ---------------------------------------------------------------------------
   // Favourites
   // ---------------------------------------------------------------------------
+  /** Moves homes saved before signing in to the account. Ones that fail to save are tried again next time. */
+  private async adoptGuestSaved(userId: string): Promise<void> {
+    const ids = readGuestSaved();
+    if (!ids.length) return;
+    const results = await Promise.all(
+      ids.map(async (id) => {
+        const { error } = await supabase.from('favourites').insert({ user_id: userId, listing_id: id });
+        // 23505: already saved. The others: the home is gone or no longer public. Nothing left to do.
+        return !error || ['23505', '23503', '22P02', '42501'].includes(error.code ?? '') ? null : id;
+      })
+    );
+    const left = results.filter((id): id is string => id !== null);
+    writeGuestSaved(left);
+  }
+
   async toggleFavorite(listingId: string): Promise<void> {
+    // No account needed: visitors' saved homes stay on this device
+    if (isGuestUser(this.user)) {
+      const saved = readGuestSaved();
+      const next = saved.includes(listingId) ? saved.filter((id) => id !== listingId) : [...saved, listingId];
+      if (!writeGuestSaved(next)) throw new Error('Your browser is blocking storage, so this home can’t be saved here. Sign in to save it.');
+      this.savedIds = next;
+      this.notify();
+      return;
+    }
     const me = this.requireUser();
     const wasSaved = this.savedIds.includes(listingId);
     // Optimistic update so the heart responds instantly
@@ -968,6 +1040,9 @@ class DataStore {
       neighborhood_highlights: input.neighborhoodHighlights ?? null,
       recent_upgrades: input.recentUpgrades,
       inclusions: input.inclusions,
+      ...(this.ownerIntroAvailable
+        ? { owner_first_name: input.ownerFirstName || null, owner_loves: input.ownerLoves || null }
+        : {}),
     };
 
     // An approved listing keeps showing its current version while changes to its words, address
@@ -1038,8 +1113,8 @@ class DataStore {
     const id = existing.id;
     const {
       headline, description, neighborhood, neighborhood_highlights, recent_upgrades, inclusions,
-      city, province, postal_fsa, lat, lng, ...details
-    } = payload;
+      city, province, postal_fsa, lat, lng, owner_first_name, owner_loves, ...details
+    } = payload as Row;
 
     const { data, error } = await supabase.from('listings').update(details).eq('id', id).select('id');
     if (error) fail(error, 'We could not update your listing.');
@@ -1059,6 +1134,7 @@ class DataStore {
         user_id: existing.userId,
         headline, description, neighborhood, neighborhood_highlights, recent_upgrades, inclusions,
         city, province, postal_fsa, lat, lng,
+        ...(this.ownerIntroAvailable ? { owner_first_name, owner_loves } : {}),
         street_address: input.streetAddress,
         unit_number: input.unitNumber ?? null,
         postal_code: input.postalCode,

@@ -4,6 +4,7 @@ import { AppNotification, UserProfile } from '../types/listing';
 import { useAuth } from '../context/AuthContext';
 import { NotificationBell } from './NotificationBell';
 import { NavLink } from './NavLink';
+import { Wordmark } from './Brand';
 
 interface HeaderProps {
   currentTab: string;
@@ -72,11 +73,10 @@ export const Header: React.FC<HeaderProps> = ({
         <NavLink
           to="landing"
           onNavigate={handleNav}
-          className="flex items-center gap-2.5 min-h-[44px] shrink-0 text-slate-900 text-[20px] font-semibold tracking-[-0.01em] leading-none"
+          className="flex items-center gap-2 min-h-[44px] shrink-0"
           aria-label="OwnersMarket home"
         >
-          <img src="/logo.png" alt="" width={30} height={30} className="w-[30px] h-[30px]" />
-          <span>OwnersMarket</span>
+          <Wordmark />
         </NavLink>
 
         {/* Phones: one row. The links live in the menu; "Sell" stays in sight. */}
@@ -123,7 +123,7 @@ export const Header: React.FC<HeaderProps> = ({
             to="wizard"
             onNavigate={handleNav}
             aria-current={currentTab === 'wizard' ? 'page' : undefined}
-            className={`om-btn om-btn-dark !min-h-[44px] !px-4 sm:!px-5 !text-[15px] whitespace-nowrap ${isGuest ? '' : 'max-md:hidden'}`}
+            className={`om-btn om-btn-primary !min-h-[44px] !px-4 sm:!px-5 !text-[15px] whitespace-nowrap ${isGuest ? '' : 'max-md:hidden'}`}
           >
             {hasDraft ? (
               <>

@@ -41,24 +41,24 @@ export function coachListing(l: CoachInput): CoachTip[] {
   const add = (id: string, level: CoachTip['level'], text: string, step: number) => tips.push({ id, level, text, step });
 
   // Details buyers always ask about
-  if (!l.sqft) add('sqft', 'important', 'Add the floor area (square feet). It’s one of the first things buyers filter by.', 2);
-  if (!l.yearBuilt) add('year', 'important', 'Add the year the home was built.', 2);
-  if (!l.propertyTaxesAnnual) add('taxes', 'important', 'Add your annual property taxes. Buyers use them to work out their monthly costs.', 2);
+  if (!l.sqft) add('sqft', 'important', 'Add the floor area (square feet). It’s one of the first things buyers filter by.', 3);
+  if (!l.yearBuilt) add('year', 'important', 'Add the year the home was built.', 3);
+  if (!l.propertyTaxesAnnual) add('taxes', 'important', 'Add your annual property taxes. Buyers use them to work out their monthly costs.', 3);
   if (STRATA_TYPES.includes(l.propertyType) && !l.strataFee)
-    add('strata', 'important', 'Add your monthly strata or condo fee. Buyers of townhouses and condos always ask for it.', 2);
+    add('strata', 'important', 'Add your monthly strata or condo fee. Buyers of townhouses and condos always ask for it.', 3);
   if (['Single Family Detached', 'Acreage / Farm', 'Duplex / Half-Duplex'].includes(l.propertyType) && !l.lotSqft && !l.lotAcres)
-    add('lot', 'suggestion', 'Add the lot size. Buyers of houses want to know how much yard comes with it.', 2);
+    add('lot', 'suggestion', 'Add the lot size. Buyers of houses want to know how much yard comes with it.', 3);
 
   // Photos
   const n = l.photos.length;
-  if (n < 10) add('photo-count', 'important', `You have ${n} ${n === 1 ? 'photo' : 'photos'}. Add at least 10 so buyers can see every main room: the front, kitchen, living areas, bedrooms, bathrooms and yard.`, 3);
-  else if (n < 15) add('photo-rooms', 'suggestion', 'Check your photos cover the front of the home, kitchen, living areas, every bedroom and bathroom, and the yard or balcony.', 3);
+  if (n < 10) add('photo-count', 'important', `You have ${n} ${n === 1 ? 'photo' : 'photos'}. Add at least 10 so buyers can see every main room: the front, kitchen, living areas, bedrooms, bathrooms and yard.`, 2);
+  else if (n < 15) add('photo-rooms', 'suggestion', 'Check your photos cover the front of the home, kitchen, living areas, every bedroom and bathroom, and the yard or balcony.', 2);
   if (l.darkPhotos && l.darkPhotos > 0)
-    add('photo-dark', 'suggestion', `${l.darkPhotos} ${l.darkPhotos === 1 ? 'photo looks' : 'photos look'} dark. Retake ${l.darkPhotos === 1 ? 'it' : 'them'} in daylight with the lights on and blinds open.`, 3);
+    add('photo-dark', 'suggestion', `${l.darkPhotos} ${l.darkPhotos === 1 ? 'photo looks' : 'photos look'} dark. Retake ${l.darkPhotos === 1 ? 'it' : 'them'} in daylight with the lights on and blinds open.`, 2);
   const small = l.photos.filter((p) => p.width && p.width < 1200).length;
-  if (small > 0) add('photo-small', 'suggestion', `${small} ${small === 1 ? 'photo is' : 'photos are'} small (under 1200 pixels wide) and may look blurry on a big screen.`, 3);
+  if (small > 0) add('photo-small', 'suggestion', `${small} ${small === 1 ? 'photo is' : 'photos are'} small (under 1200 pixels wide) and may look blurry on a big screen.`, 2);
   const upright = l.photos.filter((p) => p.width && p.height && p.height > p.width).length;
-  if (upright >= 3) add('photo-portrait', 'suggestion', `${upright} photos were taken upright. Sideways (landscape) photos fill the listing better and show more of each room.`, 3);
+  if (upright >= 3) add('photo-portrait', 'suggestion', `${upright} photos were taken upright. Sideways (landscape) photos fill the listing better and show more of each room.`, 2);
 
   // Words
   const headline = l.headline.trim();

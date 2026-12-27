@@ -14,7 +14,7 @@ const soldMonth = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { m
 
 /** A small "Sold" label in the sign yellow. */
 const SoldRider = () => (
-  <div className="absolute top-3 left-3 bg-sign text-slate-900 font-semibold text-[14px] leading-none px-3 py-1.5 rounded-full">
+  <div className="absolute top-3 left-3 om-rider om-sign">
     Sold
   </div>
 );

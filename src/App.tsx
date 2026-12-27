@@ -20,7 +20,6 @@ import { SetupNotice } from './components/SetupNotice';
 import { PromoBar } from './components/PromoBar';
 import type { HomepagePromo } from './lib/promo';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { savePendingAction, takePendingAction } from './lib/pendingAction';
 import { TAB_PATHS, pathFor } from './lib/routes';
 import { openedFromConfirmLink } from './lib/pendingSignup';
 import { initAnalytics, trackEvent, trackPageView } from './lib/analytics';
@@ -353,25 +352,12 @@ function MainApp() {
     if (currentTab === 'landing' && draftHasContent(db.getDraft())) handleNavigate('wizard');
   }, [activeUser.id]);
 
-  // A home someone tried to save while signed out is saved once they're in
-  useEffect(() => {
-    if (isGuestUser(activeUser) || !dataReady) return;
-    const id = takePendingAction((a) => a.action === 'save')?.listingId;
-    if (!id || db.getSavedIds().includes(id)) return;
-    db.toggleFavorite(id)
-      .then(() => showToast('Saved. Find it under Saved homes.'))
-      .catch((err) => showToast(err?.message || 'Could not update your saved homes.'));
-  }, [activeUser.id, dataReady]);
-
   const handleToggleFavorite = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    if (isGuestUser(activeUser)) {
-      savePendingAction(id, 'save');
-      handleOpenAuth('signup', { title: 'Create a free account to save this home', subtitle: 'We’ll keep it in your saved homes and tell you if the price drops.' });
-      return;
-    }
+    const firstGuestSave = isGuestUser(activeUser) && db.getSavedIds().length === 0;
     try {
       await db.toggleFavorite(id);
+      if (firstGuestSave) showToast('Saved on this device. Find it under Saved homes in the menu.');
     } catch (err: any) {
       showToast(err.message || 'Could not update your saved homes.');
     }
@@ -527,16 +513,25 @@ function MainApp() {
             ))}
 
           {currentTab === 'saved' &&
-            (signedIn ? (
+            (dataReady ? (
               <SavedPage
                 listings={listings.filter((l) => isListingLive(l))}
                 savedIds={savedIds}
                 onToggleFavorite={handleToggleFavorite}
                 onSelectListing={handleSelectListing}
                 onNavigate={handleNavigate}
+                onSignUp={
+                  signedIn
+                    ? undefined
+                    : () =>
+                        handleOpenAuth('signup', {
+                          title: 'Create a free account to keep your saved homes',
+                          subtitle: 'They move to your account, and we email you if a price drops.',
+                        })
+                }
               />
             ) : (
-              needsSignIn
+              <Loading label="Loading your saved homes…" />
             ))}
 
           {currentTab === 'not-found' && (
@@ -582,7 +577,7 @@ function MainApp() {
           {currentTab === 'calculator' && (
             <div className="max-w-[1000px] mx-auto px-4 sm:px-6 py-8">
               <div className="mb-6">
-                <h1 className="text-[38px] font-semibold text-slate-900 leading-[1.1]">
+                <h1 className="om-title text-slate-900">
                   Real estate commission calculator
                 </h1>
                 <p className="text-base text-slate-600 mt-3 max-w-[40em]">
@@ -602,7 +597,7 @@ function MainApp() {
       </main>
 
       <Footer onNavigate={handleNavigate} />
-      <CookieConsentBanner onNavigateLegal={handleNavigate} />
+      <CookieConsentBanner onNavigateLegal={handleNavigate} aboveBar={currentTab === 'detail' && !!currentListing} />
 
       <AuthModal
         isOpen={authModalOpen}
@@ -617,7 +612,7 @@ function MainApp() {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-6 left-1/2 z-[90] -translate-x-1/2 rounded-lg bg-slate-900 px-4 py-3 text-sm text-white shadow-xl"
+          className="fixed top-[76px] lg:top-auto lg:bottom-6 left-1/2 z-[90] w-max max-w-[calc(100vw-32px)] sm:max-w-md -translate-x-1/2 rounded-lg bg-slate-900 px-4 py-3 text-sm text-white shadow-xl"
         >
           {toast}
         </div>

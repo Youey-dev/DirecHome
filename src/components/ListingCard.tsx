@@ -81,7 +81,10 @@ export const ListingCard: React.FC<ListingCardProps> = ({
           </div>
         )}
 
-        <div className="absolute bottom-3 left-3 right-3 flex flex-wrap gap-1.5">
+        <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-end gap-1.5">
+          {listing.ownerFirstName && !listing.isExample && (
+            <span className="om-rider om-sign max-w-full truncate">Listed by {listing.ownerFirstName}</span>
+          )}
           {openHouse && (
             <span className={badge}>
               Open house {shortDay(openHouse.startsAt, listing)} · {timeRange(openHouse, listing)}
@@ -93,7 +96,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
           {listing.agentsWelcome && (
             <span className={badge}>Agents welcome</span>
           )}
-          {listing.photos.length > 0 && !openHouse && !drop && !listing.agentsWelcome && (
+          {listing.photos.length > 0 && !openHouse && !drop && !listing.agentsWelcome && !listing.ownerFirstName && (
             <span className={badge}>
               {listing.photos.length} {listing.photos.length === 1 ? 'photo' : 'photos'}
             </span>

@@ -70,7 +70,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({ guide, onNavigate }) => {
       <section className="bg-mist border-b border-slate-200">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-10 flex flex-col gap-4">
           <span className="text-[15px] text-slate-600">{guide.eyebrow}</span>
-          <h1 className="font-semibold text-[37px] sm:text-[51px] leading-[1.05] text-slate-900 max-w-[14em]">
+          <h1 className="om-title text-slate-900 max-w-[17em]">
             {guide.title}
           </h1>
           <p className="text-[18px] sm:text-[19px] leading-relaxed text-slate-700 max-w-[38em]">{guide.lead}</p>
@@ -207,7 +207,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({ guide, onNavigate }) => {
             <NavLink
               to={guide.cta.tab}
               onNavigate={onNavigate}
-              className="self-start sm:self-auto om-btn om-btn-dark"
+              className="self-start sm:self-auto om-btn om-btn-primary"
             >
               {guide.cta.button}
             </NavLink>

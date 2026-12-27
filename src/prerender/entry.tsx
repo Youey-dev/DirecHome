@@ -23,6 +23,7 @@ import { ArticlePage, GuidesIndexPage } from '../pages/ArticlePage';
 import { ARTICLES } from '../content/articles';
 import { TAB_PATHS } from '../lib/routes';
 import { Footer } from '../components/Footer';
+import { Wordmark } from '../components/Brand';
 
 const noop = () => {};
 
@@ -44,9 +45,8 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div className="min-h-screen flex flex-col bg-white text-slate-900">
     <header>
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-x-7 gap-y-1">
-        <a href="/" className="flex items-center gap-2.5 min-h-[44px] text-[20px] font-semibold tracking-[-0.01em] leading-none text-slate-900">
-          <img src="/logo.png" alt="" width={30} height={30} className="w-[30px] h-[30px]" />
-          OwnersMarket
+        <a href="/" className="flex items-center gap-2 min-h-[44px]">
+          <Wordmark />
         </a>
         <nav aria-label="Main" className="hidden sm:flex gap-7 text-[16px] text-slate-900">
           {NAV.slice(0, 4).map(([href, label]) => (
@@ -71,7 +71,7 @@ const PAGES: Record<string, () => React.ReactElement> = {
   [TAB_PATHS.calculator]: () => (
     <div className="max-w-[1000px] mx-auto px-4 sm:px-6 py-8">
       <div className="mb-6">
-        <h1 className="text-[38px] font-semibold text-slate-900 leading-[1.1]">Real estate commission calculator</h1>
+        <h1 className="om-title text-slate-900">Real estate commission calculator</h1>
         <p className="text-base text-slate-600 mt-3 max-w-[40em]">
           Estimate what you could save using an example commission rate. Commission rates vary by province and are negotiable. All figures
           are estimates.

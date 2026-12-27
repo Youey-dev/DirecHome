@@ -42,6 +42,8 @@ export interface PendingEdit {
   neighborhoodHighlights?: string;
   recentUpgrades: string[];
   inclusions: string[];
+  ownerFirstName?: string;
+  ownerLoves?: string;
   city: string;
   province: string;
   postalFsa?: string;
@@ -157,6 +159,10 @@ export interface Listing {
   sellerName: string;
   sellerEmail: string;
   sellerPhone: string;
+  /** The first name the owner chose to show everyone (optional). */
+  ownerFirstName?: string;
+  /** One line from the owner: what they love about the home (optional). */
+  ownerLoves?: string;
   status: ListingStatus;
   createdAt: string;
   updatedAt: string;

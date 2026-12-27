@@ -25,6 +25,9 @@ export function runReviewTests() {
 
   check(!editNeedsReview(same, current), 'Saving with only price or detail changes stays live');
   check(!editNeedsReview({ ...same, photos: [photos[1], { ...photos[0], isCover: false }] }, current), 'Reordering photos or changing the cover stays live');
+  check(editNeedsReview({ ...same, ownerFirstName: 'Dana' }, current), 'Adding a first name goes back to review');
+  check(editNeedsReview({ ...same, ownerLoves: 'The morning light' }, current), 'A new "what I love" line goes back to review');
+  check(!editNeedsReview({ ...same, ownerFirstName: '', ownerLoves: '' }, current), 'Leaving the name and "what I love" line empty stays live');
   check(editNeedsReview({ ...same, headline: 'New headline here' }, current), 'A new headline goes back to review');
   check(editNeedsReview({ ...same, description: 'Different text entirely, call me.' }, current), 'A new description goes back to review');
   check(editNeedsReview({ ...same, streetAddress: '125 Test St' }, current), 'A new street address goes back to review');

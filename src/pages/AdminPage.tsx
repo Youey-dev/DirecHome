@@ -496,6 +496,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ activeUser, onNavigate, on
       ['Highlights', l.neighborhoodHighlights ?? '', e.neighborhoodHighlights ?? ''],
       ['Upgrades', list(l.recentUpgrades), list(e.recentUpgrades)],
       ['Included', list(l.inclusions), list(e.inclusions)],
+      ['First name shown', l.ownerFirstName ?? '', e.ownerFirstName ?? ''],
+      ['What they love', l.ownerLoves ?? '', e.ownerLoves ?? ''],
       ['City', `${l.city}, ${l.province}`, `${e.city}, ${e.province}`],
       ['Address', address(l.streetAddress, l.unitNumber, l.postalCode), address(e.streetAddress, e.unitNumber, e.postalCode)],
     ];

@@ -17,7 +17,7 @@ export const SellerPrompt: React.FC<{ title?: string; onNavigate: (tab: string) 
       </p>
     </div>
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2 shrink-0">
-      <NavLink to="wizard" onNavigate={onNavigate} className="om-btn om-btn-dark">
+      <NavLink to="wizard" onNavigate={onNavigate} className="om-btn om-btn-primary">
         List your home
       </NavLink>
       <NavLink to="calculator" onNavigate={onNavigate} className="om-link min-h-[44px] inline-flex items-center">

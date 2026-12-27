@@ -2,7 +2,8 @@
 @source not "../.netlify";
 
 /*
- * OwnersMarket theme (Draft 1, "one question": minimal, one typeface).
+ * OwnersMarket theme: a minimal layout wearing the lawn sign. Hanken Grotesk for everything people
+ * read; the sign's lettering (Barlow Condensed) for the name, page headlines and yellow labels.
  * The emerald and slate scales are remapped so every existing screen
  * (dashboard, wizard, billing, admin) picks up the brand without code changes:
  *   emerald = conifer green from the logo, slate = green-grey ink and mist.
@@ -48,8 +49,8 @@
   --color-hairline: #C9D6CC;
   --color-hairline-strong: #B5C2B9;
 
-  /* One typeface for everything. "font-display" is kept as a name so existing
-     headings still work, but it is the same face with tight spacing (see below). */
+  /* The reading face. "font-display" is kept as a name so existing headings still work, but it
+     is the same face with tight spacing. The sign's lettering is .om-sign, below. */
   --font-sans: 'Hanken Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-display: 'Hanken Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
@@ -129,8 +130,6 @@ body {
 }
 .om-btn-primary { background: var(--color-brand); color: #fff; }
 .om-btn-primary:hover { background: var(--color-brand-hover); }
-.om-btn-dark { background: var(--color-ink); color: #fff; }
-.om-btn-dark:hover { background: #0E1913; }
 .om-btn-outline { background: #fff; color: var(--color-ink); border: 1.5px solid var(--color-ink); }
 .om-btn-outline:hover { background: var(--color-mist); }
 .om-link { color: var(--color-brand); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
@@ -149,6 +148,33 @@ select.om-chip {
   background-repeat: no-repeat; background-position: right 0.9rem center;
 }
 }
+
+/* The lawn sign's lettering. Outside the layers so it wins over text utilities on the same element. */
+.om-sign, .om-title {
+  font-family: 'Barlow Condensed', 'Arial Narrow', 'Hanken Grotesk', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+/* Page headlines: condensed letters are narrower, so they can be larger in the same space */
+.om-title { font-size: 44px; line-height: 1; text-wrap: balance; }
+@media (min-width: 640px) { .om-title { font-size: 62px; } }
+
+/* The hanging sign on the homepage */
+.om-board { border: 8px solid var(--color-brand); border-radius: 12px; overflow: hidden; background: #fff; text-align: left; }
+.om-board-title { display: block; padding: 0.24em 0.3em 0.26em; font-size: clamp(36px, 12.8vw, 62px); line-height: 0.93; text-transform: uppercase; }
+.om-board-strip { display: block; background: var(--color-sign); padding: 0.42em 0.66em 0.46em; font-size: 23px; line-height: 1.15; }
+.om-board-strip::first-letter { text-transform: uppercase; }
+.om-posts { display: flex; justify-content: space-between; width: 56%; margin: 0 auto; }
+.om-posts i { width: 8px; height: 22px; background: var(--color-brand); }
+@media (min-width: 640px) {
+  .om-board { border-width: 12px; border-radius: 16px; }
+  .om-board-title { font-size: 98px; }
+  .om-board-strip { font-size: 34px; padding-inline: 0.86em; }
+  .om-posts i { width: 12px; height: 34px; }
+}
+
+/* A yellow label, like the rider under a lawn sign */
+.om-rider { display: inline-block; background: var(--color-sign); color: var(--color-ink); border-radius: 6px; padding: 6px 10px 7px; font-size: 18px; line-height: 1; }
 
 /* Custom scrollbars for photo carousels */
 .no-scrollbar::-webkit-scrollbar {

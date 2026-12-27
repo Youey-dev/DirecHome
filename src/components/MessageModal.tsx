@@ -4,11 +4,15 @@ import { savePendingMessage } from '../lib/pendingMessage';
 import { trackEvent } from '../lib/analytics';
 import { Listing, UserProfile, ConversationThread } from '../types/listing';
 import { db, isGuestUser } from '../lib/db';
-import { Send, X, ShieldAlert, Sparkles, AlertCircle } from 'lucide-react';
-import { stripHtml, stripHtmlKeepLines } from '../lib/security';
+import { AlertCircle, House, X } from 'lucide-react';
+import { formatCAD } from '../lib/commissionCalc';
+import { stripHtmlKeepLines } from '../lib/security';
 import { findLink, linkBlockedMessage } from '../lib/linkGuard';
-import { ScamWarning } from './ScamWarning';
+import { ScamNote } from './ScamWarning';
 import { ConversationSafetyActions, HeldMessageNote, MessagingBlockedNotice } from './ConversationSafety';
+
+/** Tap to start a message with one of these. */
+const STARTERS = ['Is it still available?', 'Can I see it this weekend?', 'Why are you selling?', 'What are the monthly bills like?'];
 
 interface MessageModalProps {
   listing: Listing;
@@ -33,6 +37,7 @@ export const MessageModal: React.FC<MessageModalProps> = ({
   const [sending, setSending] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -95,102 +100,90 @@ export const MessageModal: React.FC<MessageModalProps> = ({
     }
   };
 
+  const owner = listing.ownerFirstName;
+  const messages = currentThread?.messages ?? [];
+  const started = messages.length > 0;
+  const addQuestion = (q: string) => {
+    setInputText((t) => (t.includes(q) ? t : t.trim() ? `${t.trim()} ${q}` : `Hi${owner ? ` ${owner}` : ''}, ${q.charAt(0).toLowerCase()}${q.slice(1)}`));
+    inputRef.current?.focus();
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="message-title" className="outline-none bg-white rounded-2xl max-w-lg w-full h-[600px] max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
-        
-        {/* Header */}
-        <div className="px-6 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-emerald-700 text-white font-bold flex items-center justify-center text-sm shadow-sm">
-              {(listing.sellerName || 'H').charAt(0).toUpperCase()}
-            </div>
-            <div>
-              <div id="message-title" className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <span>{listing.sellerName}</span>
-                <span className="text-[13px] font-semibold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded">
-                  Homeowner
-                </span>
-              </div>
-              <div className="text-[13px] text-slate-500 truncate max-w-[220px]">
-                {listing.neighborhood}, {listing.city}
-              </div>
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/60 animate-fadeIn">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="message-title"
+        className={`outline-none bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[94dvh] flex flex-col overflow-hidden ${started ? 'h-[640px]' : ''}`}
+      >
+        {/* Who and what this is about */}
+        <div className="px-5 py-3.5 flex items-center gap-3 border-b border-hairline">
+          <div aria-hidden="true" className="w-12 h-12 shrink-0 rounded-full bg-fern text-emerald-700 om-sign text-[24px] flex items-center justify-center">
+            {owner ? owner.charAt(0).toUpperCase() : <House className="w-5 h-5" />}
+          </div>
+          <div className="flex-1 min-w-0">
+            <h2 id="message-title" className="text-[18px] font-semibold leading-tight text-slate-900">
+              {owner ? `Message ${owner}, the owner` : 'Message the owner'}
+            </h2>
+            <div className="text-[15px] text-slate-600 truncate">
+              {formatCAD(listing.price)} · {listing.neighborhood}, {listing.city}
             </div>
           </div>
+          <button
+            onClick={onClose}
+            className="-mr-2 w-11 h-11 shrink-0 text-slate-600 hover:text-slate-900 rounded-full flex items-center justify-center cursor-pointer"
+            aria-label="Close"
+          >
+            <X className="w-5 h-5" aria-hidden="true" />
+          </button>
+        </div>
 
-          <div className="flex items-center gap-1">
-          {currentThread && !isGuest && (
+        {/* Their own row: beside the name they squeeze it onto four lines on a phone */}
+        {currentThread && !isGuest && (
+          <div className="px-5 py-1.5 flex justify-end border-b border-hairline">
             <ConversationSafetyActions
               conversationId={currentThread.id}
               otherUserId={listing.userId}
-              otherName={listing.sellerName || 'the owner'}
+              otherName={owner || 'the owner'}
               onDone={setInfo}
             />
-          )}
-          <button
-            onClick={onClose}
-            className="p-2 text-slate-500 hover:text-slate-600 rounded-lg min-h-[44px] min-w-[44px] flex items-center justify-center"
-            aria-label="Close"
-          >
-            <X className="w-5 h-5" />
-          </button>
           </div>
-        </div>
+        )}
 
-        <ScamWarning />
-
-        {/* Rate limit status alert if approaching limit */}
-        {!currentThread && (
-          <div className="px-4 py-2 bg-slate-100/80 border-b border-slate-200 text-[13px] text-slate-600 flex items-center justify-between">
-            <span className="flex items-center gap-1.5">
-              <ShieldAlert className="w-3.5 h-3.5 text-slate-500" />
-              <span>Messages go directly to the homeowner. To prevent spam, new conversations are limited to 5 per hour (2 for accounts under a day old).</span>
-            </span>
+        {started && (
+          <div className="px-4 pt-3">
+            <ScamNote />
           </div>
         )}
 
         {info && (
-          <div role="status" className="p-3 bg-emerald-50 border-b border-emerald-200 text-[13px] text-emerald-900">
+          <div role="status" className="px-5 py-3 bg-emerald-50 border-b border-emerald-200 text-[14px] text-emerald-900">
             {info}
           </div>
         )}
 
         {rateLimitError && (
-          <div className="p-3 bg-rose-50 border-b border-rose-200 text-[13px] text-rose-800 flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+          <div role="alert" className="px-5 py-3 bg-rose-50 border-b border-rose-200 text-[14px] text-rose-800 flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
             <p>{rateLimitError}</p>
           </div>
         )}
 
-        {/* Messages Body */}
-        <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/50">
-          {(!currentThread || currentThread.messages.length === 0) ? (
-            <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500 space-y-2">
-              <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
-                <Sparkles className="w-6 h-6" />
-              </div>
-              <div className="text-sm font-semibold text-slate-700">Start a direct conversation</div>
-              <p className="text-[13px] text-slate-500 max-w-xs">
-                Ask about heating bills, recent upgrades, strata rules, or preferred possession dates directly.
-              </p>
-            </div>
-          ) : (
-            currentThread.messages.map((msg) => {
+        {/* The conversation so far */}
+        {started && (
+          <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/50">
+            {messages.map((msg) => {
               const isMe = msg.senderId === activeUser.id;
-
               return (
-                <div
-                  key={msg.id}
-                  className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
-                >
+                <div key={msg.id} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
                   <div className="text-[13px] text-slate-500 mb-1 px-1">
-                    {msg.senderName} · {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    {isMe ? 'You' : owner || msg.senderName} · {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </div>
                   <div
-                    className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-sm whitespace-pre-wrap break-words ${
-                      isMe
-                        ? 'bg-emerald-700 text-white rounded-br-none'
-                        : 'bg-white text-slate-900 border border-slate-200 rounded-bl-none'
+                    className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed whitespace-pre-wrap break-words ${
+                      isMe ? 'bg-emerald-700 text-white rounded-br-none' : 'bg-white text-slate-900 border border-slate-200 rounded-bl-none'
                     }`}
                   >
                     {msg.content}
@@ -198,52 +191,64 @@ export const MessageModal: React.FC<MessageModalProps> = ({
                   {isMe && msg.held && <HeldMessageNote />}
                 </div>
               );
-            })
-          )}
-          <div ref={messagesEndRef} />
-        </div>
-
-        {/* Active Account Identity */}
-        <div className="px-4 py-1.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[13px] text-slate-500">
-          <span className="flex items-center gap-1.5 truncate">
-            <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
-            {isGuest ? (
-              <span>Write your message, then create a free account (or sign in) to send it. Your message is kept.</span>
-            ) : (
-              <span>Sending as: <strong className="text-slate-800">{activeUser.name}</strong> ({activeUser.email || 'your account'})</span>
-            )}
-          </span>
-          <span className="text-[13px] text-slate-500 shrink-0">Direct to owner</span>
-        </div>
-
-        {/* Input Footer */}
-        {suspended || blockedOwner ? (
-          <MessagingBlockedNotice kind={suspended ? 'suspended' : 'blocked'} otherName={listing.sellerName} />
-        ) : (
-        <>
-        {linkFound && (
-          <p role="alert" className="px-4 pt-2 bg-white border-t border-slate-200 text-[13px] text-rose-700">
-            Links can’t be sent in messages, for everyone’s safety. Please remove “{linkFound}”.
-          </p>
+            })}
+            <div ref={messagesEndRef} />
+          </div>
         )}
-        <form onSubmit={handleSend} className={`p-3 bg-white flex items-center gap-2 ${linkFound ? '' : 'border-t border-slate-200'}`}>
-          <input
-            type="text"
-            placeholder={`Message ${listing.sellerName}...`}
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            className="flex-1 px-4 py-2.5 bg-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white transition-all min-h-[44px]"
-          />
-          <button
-            type="submit"
-            disabled={!inputText.trim() || sending || !!linkFound}
-            className="w-11 h-11 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-white flex items-center justify-center transition-all cursor-pointer shrink-0"
-            aria-label="Send message"
-          >
-            <Send className="w-4 h-4" />
-          </button>
-        </form>
-        </>
+
+        {suspended || blockedOwner ? (
+          <MessagingBlockedNotice kind={suspended ? 'suspended' : 'blocked'} otherName={owner || 'the owner'} />
+        ) : (
+          <form onSubmit={handleSend} className={`px-5 py-4 flex flex-col gap-3.5 ${started ? 'border-t border-hairline' : 'overflow-y-auto'}`}>
+            {!started && listing.ownerLoves && (
+              <figure className="rounded-xl bg-mist px-4 py-3">
+                <figcaption className="text-[14px] font-semibold text-slate-900">What {owner || 'the owner'} loves about it</figcaption>
+                <blockquote className="text-[17px] leading-snug text-slate-800 mt-0.5 break-words">“{listing.ownerLoves}”</blockquote>
+              </figure>
+            )}
+
+            {!started && (
+              <div role="group" aria-label="Questions to start with" className="flex flex-wrap gap-2">
+                {STARTERS.map((q) => (
+                  <button key={q} type="button" onClick={() => addQuestion(q)} className="om-chip !min-h-[40px] !px-3.5">
+                    {q}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <label className="flex flex-col">
+              <span className="sr-only">Your message</span>
+              <textarea
+                ref={inputRef}
+                rows={started ? 2 : 4}
+                placeholder={started ? 'Write a reply' : 'Ask a question, or say when you’d like to visit'}
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                className="w-full px-4 py-3 bg-white border-[1.5px] border-slate-900 rounded-xl text-[16px] leading-normal text-slate-900 placeholder:text-slate-500 resize-none"
+              />
+            </label>
+
+            {linkFound && (
+              <p role="alert" className="text-[14px] text-rose-700">
+                Links can’t be sent in messages, for everyone’s safety. Please remove “{linkFound}”.
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={!inputText.trim() || sending || !!linkFound}
+              className="w-full om-btn om-btn-primary !min-h-[52px] !text-[17px] disabled:opacity-50 disabled:cursor-default"
+            >
+              {sending ? 'Sending…' : `Send to ${owner || 'the owner'}`}
+            </button>
+
+            {isGuest && (
+              <p className="-mt-1.5 text-center text-[14px] text-slate-600">You’ll create a free account or sign in next. Your message is kept.</p>
+            )}
+
+            {!started && <ScamNote />}
+          </form>
         )}
       </div>
     </div>

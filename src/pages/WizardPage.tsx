@@ -37,7 +37,8 @@ import { isGuestUser } from '../lib/db';
 import { loadDraftPhotos, saveDraftPhotos } from '../lib/draftPhotos';
 import { trackEvent } from '../lib/analytics';
 import { openedFromConfirmLink } from '../lib/pendingSignup';
-import { draftHasContent, resumeStep, takePrefill } from '../lib/listingDraft';
+import { draftHasContent, draftStep, resumeStep, STEP_ORDER, takePrefill } from '../lib/listingDraft';
+import { findLink } from '../lib/linkGuard';
 import { ListingDetailPage } from './ListingDetailPage';
 interface WizardPageProps {
   activeUser: UserProfile;
@@ -49,11 +50,11 @@ interface WizardPageProps {
 }
 
 const STEPS = [
-  { id: 1, title: 'Address and type', subtitle: 'Where is your home located?' },
-  { id: 2, title: 'Details and price', subtitle: 'Size, rooms and asking price' },
-  { id: 3, title: 'Photos', subtitle: 'Your first photo is the one buyers see in search' },
+  { id: 1, title: 'Your home', subtitle: 'What kind of home it is, and the area it’s in' },
+  { id: 2, title: 'Photos', subtitle: 'Your first photo is the one buyers see in search' },
+  { id: 3, title: 'Details and price', subtitle: 'Size, rooms and asking price' },
   { id: 4, title: 'Description', subtitle: 'What makes your home special?' },
-  { id: 5, title: 'Buyers and agents', subtitle: 'Optional: whether buyers’ agents are welcome' },
+  { id: 5, title: 'Address and agents', subtitle: 'Your street address stays private unless you choose to show it' },
   { id: 6, title: 'Review and submit', subtitle: 'Confirm and send your listing for review' }
 ];
 
@@ -135,6 +136,9 @@ export const WizardPage: React.FC<WizardPageProps> = ({
   // "Agents welcome": the seller's own buyer's agent commission offer
   const [agentsWelcome, setAgentsWelcome] = useState(false);
   const [showAddress, setShowAddress] = useState(false);
+  // Shown to everyone when filled in (optional)
+  const [ownerFirstName, setOwnerFirstName] = useState('');
+  const [ownerLoves, setOwnerLoves] = useState('');
   const [agentCommissionType, setAgentCommissionType] = useState<AgentCommissionType>('negotiable');
   const [agentCommissionValue, setAgentCommissionValue] = useState<number | ''>('');
 
@@ -165,7 +169,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
       setEditingId(draft.id);
       listingIdRef.current = draft.id;
     }
-    if (!editListing && draftHasContent(draft)) resumeAt.current = Number(draft.step) || 1;
+    if (!editListing && draftHasContent(draft)) resumeAt.current = draftStep(draft);
     if (draft.streetAddress) setStreetAddress(draft.streetAddress);
     if (draft.unitNumber) setUnitNumber(draft.unitNumber);
     if (draft.city) setCity(draft.city);
@@ -201,6 +205,8 @@ export const WizardPage: React.FC<WizardPageProps> = ({
     if (draft.cashbackAmount) setCashbackAmount(draft.cashbackAmount);
     if (typeof draft.agentsWelcome === 'boolean') setAgentsWelcome(draft.agentsWelcome);
     if (typeof draft.showAddress === 'boolean') setShowAddress(draft.showAddress);
+    if (draft.ownerFirstName) setOwnerFirstName(draft.ownerFirstName);
+    if (draft.ownerLoves) setOwnerLoves(draft.ownerLoves);
     if (draft.agentCommissionType) setAgentCommissionType(draft.agentCommissionType);
     if (draft.agentCommissionValue) setAgentCommissionValue(Number(draft.agentCommissionValue));
     // Only photos that are already uploaded come back; new photos are not stored on the device
@@ -262,6 +268,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
     const timer = setTimeout(() => {
       const draft = {
         step: resumeAt.current ?? currentStep,
+        stepOrder: STEP_ORDER,
         streetAddress,
         unitNumber,
         city,
@@ -293,7 +300,9 @@ export const WizardPage: React.FC<WizardPageProps> = ({
         agentsWelcome,
         agentCommissionType,
         agentCommissionValue,
-        showAddress
+        showAddress,
+        ownerFirstName,
+        ownerLoves
       };
       // Opening the form isn't a draft yet: wait until something has been filled in
       if (!draftHasContent(draft) && !db.getDraft()) return;
@@ -306,7 +315,7 @@ export const WizardPage: React.FC<WizardPageProps> = ({
     streetAddress, unitNumber, city, province, postalCode, neighborhood, propertyType, lat, lng,
     price, bedrooms, bathrooms, sqft, lotSqft, lotAcres, yearBuilt, parkingSpaces, strataFee, propertyTaxesAnnual,
     headline, description, neighborhoodHighlights, upgradesInput, inclusionsInput, photos,
-    offersCashback, cashbackType, cashbackAmount, agentsWelcome, agentCommissionType, agentCommissionValue, showAddress, editingId, isSubmittedSuccess, currentStep
+    offersCashback, cashbackType, cashbackAmount, agentsWelcome, agentCommissionType, agentCommissionValue, showAddress, ownerFirstName, ownerLoves, editingId, isSubmittedSuccess, currentStep
   ]);
 
   // Live Commission calculations
@@ -413,40 +422,50 @@ export const WizardPage: React.FC<WizardPageProps> = ({
     darkPhotos,
   });
 
+  /** What still needs fixing on a step, in plain words, or null. Checked on Continue and again before submitting. */
+  const stepProblem = (step: number): string | null => {
+    if (step === 1) {
+      if (!city.trim()) return 'Please enter your city or town.';
+      if (!province) return 'Please choose your province or territory.';
+      if (CLOSED_PROVINCES.includes(province as any)) return QUEBEC_COMING_SOON;
+      if (!neighborhood.trim()) return 'Please enter your neighbourhood name (shown publicly instead of your street address).';
+    }
+    if (step === 2 && photos.length < 2) return 'Please add at least 2 photos (10 to 40 is best) so buyers can see your home.';
+    if (step === 3) {
+      if (price <= 50000) return 'Please enter your asking price (minimum $50,000).';
+      if (sqft <= 100) return 'Please enter interior square footage (e.g. 1,800 sq ft).';
+      if (yearBuilt < 1800 || yearBuilt > new Date().getFullYear() + 1) return 'Please enter the year the home was built (e.g. 1998).';
+    }
+    if (step === 4) {
+      if (headline.trim().length < 5 || headline.trim().length > 150) return 'Please write a headline for your listing (5 to 150 characters).';
+      if (description.trim().length < 30) return 'Please write at least a few sentences describing your home and neighbourhood.';
+      const link = findLink(ownerFirstName) ?? findLink(ownerLoves);
+      if (link) return `Links can’t be shown with your name or in what you love about your home. Please remove “${link}”.`;
+    }
+    if (step === 5) {
+      if (!streetAddress.trim()) return 'Please enter your street address.';
+      if (postalInClosedProvince(postalCode)) return QUEBEC_COMING_SOON;
+      if (!validateCanadianPostalCode(postalCode).valid) return 'Please enter a valid Canadian postal code (e.g. V2Y 3K9).';
+      if (!validateCanadianPostalCode(postalCode, province).valid)
+        return `That postal code doesn’t match ${provinceName(province)}. Please check it, or go back to the first step to change the province.`;
+      return validateAgentOffer({ agentsWelcome, agentCommissionType, agentCommissionValue: Number(agentCommissionValue) || undefined });
+    }
+    return null;
+  };
+
   // Step Navigation Validation
   const handleNext = async () => {
     setAttempt((n) => n + 1);
     setValidationError(null);
 
-    if (currentStep === 1) {
-      if (!streetAddress.trim()) {
-        setValidationError('Please enter your street address.');
-        return;
-      }
-      if (!city.trim()) {
-        setValidationError('Please enter your city or town.');
-        return;
-      }
-      if (!province) {
-        setValidationError('Please choose your province or territory.');
-        return;
-      }
-      if (CLOSED_PROVINCES.includes(province as any) || postalInClosedProvince(postalCode)) {
-        setValidationError(QUEBEC_COMING_SOON);
-        return;
-      }
-      if (!validateCanadianPostalCode(postalCode).valid) {
-        setValidationError('Please enter a valid Canadian postal code (e.g. V2Y 3K9).');
-        return;
-      }
-      if (!validateCanadianPostalCode(postalCode, province).valid) {
-        setValidationError(`That postal code doesn’t match ${provinceName(province)}. Please check the province or the postal code.`);
-        return;
-      }
-      if (!neighborhood.trim()) {
-        setValidationError('Please enter your neighbourhood name (shown publicly instead of your street address).');
-        return;
-      }
+    // Photos can wait: the last step asks for them if they're still missing
+    const problem = currentStep === 2 ? null : stepProblem(currentStep);
+    if (problem) {
+      setValidationError(problem);
+      return;
+    }
+
+    if (currentStep === 5) {
       // Place the home on the map. Falls back to the city centre if the lookup is unavailable.
       const key = `${streetAddress.trim()}|${city.trim()}|${province}|${postalCode.trim()}`;
       if (geoKey !== key) {
@@ -456,47 +475,6 @@ export const WizardPage: React.FC<WizardPageProps> = ({
         setLng(g.lng);
         setGeoKey(key);
         setLocating(false);
-      }
-    }
-
-    if (currentStep === 2) {
-      if (price <= 50000) {
-        setValidationError('Please enter your asking price (minimum $50,000).');
-        return;
-      }
-      if (sqft <= 100) {
-        setValidationError('Please enter interior square footage (e.g. 1,800 sq ft).');
-        return;
-      }
-      if (yearBuilt < 1800 || yearBuilt > new Date().getFullYear() + 1) {
-        setValidationError('Please enter the year the home was built (e.g. 1998).');
-        return;
-      }
-    }
-
-    if (currentStep === 3) {
-      if (photos.length < 2) {
-        setValidationError('Please include at least 2 photos (recommended 10-40) so buyers can appreciate your home.');
-        return;
-      }
-    }
-
-    if (currentStep === 4) {
-      if (headline.trim().length < 5 || headline.trim().length > 150) {
-        setValidationError('Please write a headline for your listing (5 to 150 characters).');
-        return;
-      }
-      if (description.trim().length < 30) {
-        setValidationError('Please write at least a few sentences describing your home and neighbourhood.');
-        return;
-      }
-    }
-
-    if (currentStep === 5) {
-      const agentError = validateAgentOffer({ agentsWelcome, agentCommissionType, agentCommissionValue: Number(agentCommissionValue) || undefined });
-      if (agentError) {
-        setValidationError(agentError);
-        return;
       }
     }
 
@@ -552,6 +530,8 @@ export const WizardPage: React.FC<WizardPageProps> = ({
     agentCommissionType: agentsWelcome ? agentCommissionType : undefined,
     agentCommissionValue: agentsWelcome && agentCommissionType !== 'negotiable' ? Number(agentCommissionValue) || undefined : undefined,
     showAddress,
+    ownerFirstName: ownerFirstName.trim() || undefined,
+    ownerLoves: ownerLoves.trim() || undefined,
     photos: [...photos].sort((a, b) => Number(b.isCover) - Number(a.isCover)),
     headline: headline || 'Your headline',
     description: stripHtmlKeepLines(description),
@@ -580,6 +560,15 @@ export const WizardPage: React.FC<WizardPageProps> = ({
   // Final submit: saves everything to the database and sends the listing to the review queue
   const handleFinalSubmit = async () => {
     if (submitting) return;
+    // Photos can be skipped earlier, and a reopened draft can be missing things: go to the first gap
+    const gap = [1, 2, 3, 4, 5].find((n) => stepProblem(n));
+    if (gap) {
+      setAttempt((n) => n + 1);
+      setValidationError(stepProblem(gap));
+      setResumed(false);
+      setCurrentStep(gap);
+      return;
+    }
     if (isGuest) {
       askToSignUp();
       return;
@@ -627,6 +616,8 @@ export const WizardPage: React.FC<WizardPageProps> = ({
         agentCommissionType: agentsWelcome ? agentCommissionType : undefined,
         agentCommissionValue: agentsWelcome && agentCommissionType !== 'negotiable' ? Number(agentCommissionValue) : undefined,
         showAddress,
+        ownerFirstName: stripHtml(ownerFirstName).trim() || undefined,
+        ownerLoves: stripHtml(ownerLoves).trim() || undefined,
         headline: stripHtml(headline),
         description: stripHtmlKeepLines(description),
         neighborhoodHighlights: neighborhoodHighlights ? stripHtmlKeepLines(neighborhoodHighlights) : undefined,
@@ -778,14 +769,14 @@ export const WizardPage: React.FC<WizardPageProps> = ({
         )}
 
         {/* They confirmed their email in a different browser or on another device: say where the listing is */}
-        {openedFromConfirmLink && !isGuest && !editListing && !resumed && currentStep === 1 && !streetAddress && (
+        {openedFromConfirmLink && !isGuest && !editListing && !resumed && currentStep === 1 && !city && (
           <p role="status" className="p-4 bg-amber-50 border border-amber-200 rounded-xl text-[15px] text-amber-950">
             Your email is confirmed. Already started a listing? It’s saved in the browser where you started it. Go back to that page and
             sign in there to finish it.
           </p>
         )}
 
-        {/* ---------------- STEP 1: Address & Property Type ---------------- */}
+        {/* ---------------- STEP 1: Home type and area ---------------- */}
         {currentStep === 1 && (
           <div className="space-y-6">
             {!editListing && (
@@ -796,38 +787,37 @@ export const WizardPage: React.FC<WizardPageProps> = ({
               </ul>
             )}
 
-            {/* Street Address */}
+            {/* Property Type Radio Cards */}
             <div>
-              <label htmlFor="wizard-street-address" className="block text-sm font-semibold text-slate-900 mb-1">
-                Street address
-              </label>
-              <input
-                id="wizard-street-address"
-                type="text"
-                placeholder="e.g. 20876 77A Avenue"
-                autoComplete="address-line1"
-                value={streetAddress}
-                onChange={(e) => setStreetAddress(e.target.value)}
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white min-h-[44px]"
-              />
-              <span className="text-[13px] text-slate-500 mt-1 block">
-                Private until you confirm a viewing, unless you choose to show it below. Buyers see your neighbourhood and an approximate map area.
+              <span className="block text-[13px] font-semibold text-slate-700 mb-2">
+                Property type
               </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {[
+                  'Single Family Detached',
+                  'Townhouse',
+                  'Condo / Apartment',
+                  'Duplex / Half-Duplex',
+                  'Acreage / Farm'
+                ].map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setPropertyType(t as PropertyType)}
+                    className={`p-3.5 rounded-xl border text-left text-sm font-semibold transition-all min-h-[48px] flex items-center justify-between ${
+                      propertyType === t
+                        ? 'border-emerald-700 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-700'
+                        : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span>{t}</span>
+                    {propertyType === t && <span className="text-emerald-700 font-bold">✓</span>}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="wizard-unit-number" className="block text-[13px] font-semibold text-slate-700 mb-1">Unit / suite # (optional)</label>
-                <input
-                  id="wizard-unit-number"
-                  type="text"
-                  placeholder="e.g. 104"
-                  value={unitNumber}
-                  onChange={(e) => setUnitNumber(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm min-h-[44px]"
-                />
-              </div>
-
               <div>
                 <label htmlFor="wizard-city-input" className="block text-[13px] font-semibold text-slate-700 mb-1">City or town</label>
                 <input
@@ -864,18 +854,6 @@ export const WizardPage: React.FC<WizardPageProps> = ({
                 <p className="mt-1 text-[13px] text-slate-500">{QUEBEC_COMING_SOON}</p>
               </div>
 
-              <div>
-                <label htmlFor="wizard-postal-code" className="block text-[13px] font-semibold text-slate-700 mb-1">Postal code</label>
-                <input
-                  id="wizard-postal-code"
-                  type="text"
-                  placeholder="e.g. V2Y 3K9"
-                  autoComplete="postal-code"
-                  value={postalCode}
-                  onChange={(e) => setPostalCode(e.target.value.toUpperCase())}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm min-h-[44px]"
-                />
-              </div>
             </div>
 
             {/* Neighborhood */}
@@ -891,61 +869,195 @@ export const WizardPage: React.FC<WizardPageProps> = ({
                 onChange={(e) => setNeighborhood(e.target.value)}
                 className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm min-h-[44px]"
               />
+              <span className="text-[13px] text-slate-500 mt-1 block">Buyers see this instead of your street address.</span>
             </div>
 
-            {/* Show the exact address to everyone (off by default) */}
-            <div className="rounded-xl border border-slate-200 p-4 space-y-2">
-              <label className="flex items-start gap-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={showAddress}
-                  onChange={(e) => setShowAddress(e.target.checked)}
-                  className="mt-1 w-5 h-5 accent-emerald-700 shrink-0"
-                />
-                <span>
-                  <span className="block text-sm font-semibold text-slate-900">Show my exact address on the listing</span>
-                  <span className="block text-[13px] text-slate-600 leading-relaxed mt-0.5">
-                    Anyone can then see your street address and where your home is on the map, and can drive by before booking a viewing. Leave
-                    it off to show only your neighbourhood and an approximate area. You can change this any time by editing your listing.
-                  </span>
-                </span>
+          </div>
+        )}
+
+        {/* ---------------- STEP 2: Photos (Direct & Resized) ---------------- */}
+        {currentStep === 2 && (
+          <div className="space-y-6">
+            <p className="text-[15px] leading-relaxed text-slate-600">
+              Phone photos are fine. Shoot in daylight, hold the phone sideways, and show the front, kitchen, living areas, bedrooms,
+              bathrooms and yard.
+            </p>
+
+            {/* Upload Drop Zone / Button */}
+            <div
+              onDragOver={(e) => {
+                if (!e.dataTransfer.types.includes('Files')) return;
+                e.preventDefault();
+                setFilesOver(true);
+              }}
+              onDragLeave={() => setFilesOver(false)}
+              onDrop={(e) => {
+                if (!e.dataTransfer.types.includes('Files')) return;
+                e.preventDefault();
+                setFilesOver(false);
+                void addPhotos(Array.from(e.dataTransfer.files) as File[]);
+              }}
+              className={`border-2 border-dashed rounded-2xl text-center transition-colors focus-within:border-emerald-700 focus-within:ring-2 focus-within:ring-emerald-700 ${
+                filesOver ? 'border-emerald-700 bg-emerald-50' : 'border-slate-300 hover:border-emerald-700 bg-slate-50/50'
+              }`}
+            >
+              <input
+                id="photo-input"
+                type="file"
+                multiple
+                accept="image/*"
+                onChange={handlePhotoUpload}
+                className="sr-only"
+              />
+              <label
+                htmlFor="photo-input"
+                className="cursor-pointer p-6 sm:p-8 flex flex-col items-center justify-center space-y-3"
+              >
+                <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shadow-sm">
+                  <Camera className="w-6 h-6" />
+                </div>
+                <div>
+                  <div className="text-[17px] font-semibold text-slate-900">
+                    Add your photos<span className="hidden sm:inline">, or drop them here</span>
+                  </div>
+                  <div className="text-[14px] text-slate-600 mt-0.5">
+                    10 to 40 is best. No photos yet? Continue and add them before you submit.
+                  </div>
+                </div>
+                <div className="px-4 py-2 bg-emerald-700 text-white rounded-xl text-[13px] font-semibold shadow-sm">
+                  Choose photos
+                </div>
               </label>
             </div>
 
-            {/* Property Type Radio Cards */}
-            <div>
-              <span className="block text-[13px] font-semibold text-slate-700 mb-2">
-                Property type
-              </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {[
-                  'Single Family Detached',
-                  'Townhouse',
-                  'Condo / Apartment',
-                  'Duplex / Half-Duplex',
-                  'Acreage / Farm'
-                ].map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setPropertyType(t as PropertyType)}
-                    className={`p-3.5 rounded-xl border text-left text-sm font-semibold transition-all min-h-[48px] flex items-center justify-between ${
-                      propertyType === t
-                        ? 'border-emerald-700 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-700'
-                        : 'border-slate-200 text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    <span>{t}</span>
-                    {propertyType === t && <span className="text-emerald-700 font-bold">✓</span>}
-                  </button>
+            {/* Uploading progress indicators */}
+            {Object.keys(uploadingProgress).length > 0 && (
+              <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-[13px] text-emerald-900 space-y-2">
+                <div className="font-semibold flex items-center gap-2">
+                  <Upload className="w-4 h-4 animate-bounce text-emerald-700" />
+                  <span>Getting your photos ready…</span>
+                </div>
+                {Object.entries(uploadingProgress).map(([id, prog]) => (
+                  <div key={id} className="w-full bg-emerald-200 rounded-full h-1.5 overflow-hidden">
+                    <div className="bg-emerald-700 h-full transition-all" style={{ width: `${prog}%` }} />
+                  </div>
                 ))}
               </div>
+            )}
+
+            {/* Current Photos Grid */}
+            <div>
+              <div className="flex items-center justify-between mb-3 text-[13px]">
+                <span className="font-semibold text-slate-700">
+                  {photos.length} {photos.length === 1 ? 'photo' : 'photos'} uploaded
+                </span>
+                <span className="text-slate-500 text-right">
+                  The first photo is your cover. Use the arrows{' '}
+                  <span className="hidden sm:inline">or drag photos </span>to change the order.
+                </span>
+              </div>
+
+              <ol className="grid grid-cols-2 sm:grid-cols-3 gap-3" aria-label="Your photos, in the order buyers will see them">
+                {photos.map((photo, index) => (
+                  <li
+                    key={photo.id}
+                    draggable
+                    onDragStart={(e) => {
+                      setDragFrom(index);
+                      e.dataTransfer.effectAllowed = 'move';
+                    }}
+                    onDragOver={(e) => {
+                      if (dragFrom === null) return;
+                      e.preventDefault();
+                      if (dragOver !== index) setDragOver(index);
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      if (dragFrom !== null) moveTo(dragFrom, index);
+                      setDragFrom(null);
+                      setDragOver(null);
+                    }}
+                    onDragEnd={() => {
+                      setDragFrom(null);
+                      setDragOver(null);
+                    }}
+                    className={`rounded-xl overflow-hidden bg-white border flex flex-col sm:cursor-grab ${
+                      dragOver === index && dragFrom !== index ? 'border-emerald-600 ring-2 ring-emerald-600' : 'border-slate-200'
+                    } ${dragFrom === index ? 'opacity-50' : ''}`}
+                  >
+                    <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
+                      <img
+                        src={photo.thumbnailUrl || photo.url}
+                        alt={photo.caption || `Photo ${index + 1}`}
+                        referrerPolicy="no-referrer"
+                        draggable={false}
+                        className="absolute inset-0 w-full h-full object-cover"
+                      />
+                      <span className="absolute top-2 left-2 bg-white/95 text-slate-900 text-[13px] font-bold min-w-[22px] h-[22px] px-1.5 rounded-full shadow-sm flex items-center justify-center tabular-nums">
+                        {index + 1}
+                      </span>
+                      {index === 0 && (
+                        <span className="absolute top-2 left-9 bg-emerald-700 text-white text-[13px] font-bold px-2 py-0.5 rounded-full shadow-sm flex items-center gap-1">
+                          <Star className="w-3 h-3 fill-white" aria-hidden="true" />
+                          Cover
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Always visible, so they work on phones too */}
+                    <div className="flex items-center justify-between px-0.5 py-0.5 border-t border-slate-100">
+                      <div className="flex items-center">
+                        <button
+                          type="button"
+                          onClick={() => moveTo(index, index - 1)}
+                          disabled={index === 0}
+                          aria-label={`Move photo ${index + 1} earlier`}
+                          className="w-9 h-10 flex items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 disabled:opacity-25 disabled:cursor-default cursor-pointer"
+                        >
+                          <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveTo(index, index + 1)}
+                          disabled={index === photos.length - 1}
+                          aria-label={`Move photo ${index + 1} later`}
+                          className="w-9 h-10 flex items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 disabled:opacity-25 disabled:cursor-default cursor-pointer"
+                        >
+                          <ChevronRight className="w-5 h-5" aria-hidden="true" />
+                        </button>
+                      </div>
+                      <div className="flex items-center">
+                        {index !== 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setCoverPhoto(photo.id)}
+                            aria-label={`Make photo ${index + 1} the cover`}
+                            title="Make cover"
+                            className="w-9 h-10 flex items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer"
+                          >
+                            <Star className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => removePhoto(photo.id)}
+                          aria-label={`Remove photo ${index + 1}`}
+                          title="Remove photo"
+                          className="w-9 h-10 flex items-center justify-center rounded-lg text-rose-700 hover:bg-rose-50 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
         )}
 
-        {/* ---------------- STEP 2: Details & Price ---------------- */}
-        {currentStep === 2 && (
+        {/* ---------------- STEP 3: Details & Price ---------------- */}
+        {currentStep === 3 && (
           <div className="space-y-6">
             {/* Price */}
             <div>
@@ -1119,187 +1231,6 @@ export const WizardPage: React.FC<WizardPageProps> = ({
           </div>
         )}
 
-        {/* ---------------- STEP 3: Photos (Direct & Resized) ---------------- */}
-        {currentStep === 3 && (
-          <div className="space-y-6">
-            <p className="text-[15px] leading-relaxed text-slate-600">
-              Phone photos are fine. Shoot in daylight, hold the phone sideways, and show the front, kitchen, living areas, bedrooms,
-              bathrooms and yard.
-            </p>
-
-            {/* Upload Drop Zone / Button */}
-            <div
-              onDragOver={(e) => {
-                if (!e.dataTransfer.types.includes('Files')) return;
-                e.preventDefault();
-                setFilesOver(true);
-              }}
-              onDragLeave={() => setFilesOver(false)}
-              onDrop={(e) => {
-                if (!e.dataTransfer.types.includes('Files')) return;
-                e.preventDefault();
-                setFilesOver(false);
-                void addPhotos(Array.from(e.dataTransfer.files) as File[]);
-              }}
-              className={`border-2 border-dashed rounded-2xl text-center transition-colors focus-within:border-emerald-700 focus-within:ring-2 focus-within:ring-emerald-700 ${
-                filesOver ? 'border-emerald-700 bg-emerald-50' : 'border-slate-300 hover:border-emerald-700 bg-slate-50/50'
-              }`}
-            >
-              <input
-                id="photo-input"
-                type="file"
-                multiple
-                accept="image/*"
-                onChange={handlePhotoUpload}
-                className="sr-only"
-              />
-              <label
-                htmlFor="photo-input"
-                className="cursor-pointer p-6 sm:p-8 flex flex-col items-center justify-center space-y-3"
-              >
-                <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shadow-sm">
-                  <Camera className="w-6 h-6" />
-                </div>
-                <div>
-                  <div className="text-[17px] font-semibold text-slate-900">
-                    Add your photos<span className="hidden sm:inline">, or drop them here</span>
-                  </div>
-                  <div className="text-[14px] text-slate-600 mt-0.5">
-                    10 to 40 is best. You need at least 2.
-                  </div>
-                </div>
-                <div className="px-4 py-2 bg-emerald-700 text-white rounded-xl text-[13px] font-semibold shadow-sm">
-                  Choose photos
-                </div>
-              </label>
-            </div>
-
-            {/* Uploading progress indicators */}
-            {Object.keys(uploadingProgress).length > 0 && (
-              <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-[13px] text-emerald-900 space-y-2">
-                <div className="font-semibold flex items-center gap-2">
-                  <Upload className="w-4 h-4 animate-bounce text-emerald-700" />
-                  <span>Getting your photos ready…</span>
-                </div>
-                {Object.entries(uploadingProgress).map(([id, prog]) => (
-                  <div key={id} className="w-full bg-emerald-200 rounded-full h-1.5 overflow-hidden">
-                    <div className="bg-emerald-700 h-full transition-all" style={{ width: `${prog}%` }} />
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Current Photos Grid */}
-            <div>
-              <div className="flex items-center justify-between mb-3 text-[13px]">
-                <span className="font-semibold text-slate-700">
-                  {photos.length} {photos.length === 1 ? 'photo' : 'photos'} uploaded
-                </span>
-                <span className="text-slate-500 text-right">
-                  The first photo is your cover. Use the arrows{' '}
-                  <span className="hidden sm:inline">or drag photos </span>to change the order.
-                </span>
-              </div>
-
-              <ol className="grid grid-cols-2 sm:grid-cols-3 gap-3" aria-label="Your photos, in the order buyers will see them">
-                {photos.map((photo, index) => (
-                  <li
-                    key={photo.id}
-                    draggable
-                    onDragStart={(e) => {
-                      setDragFrom(index);
-                      e.dataTransfer.effectAllowed = 'move';
-                    }}
-                    onDragOver={(e) => {
-                      if (dragFrom === null) return;
-                      e.preventDefault();
-                      if (dragOver !== index) setDragOver(index);
-                    }}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      if (dragFrom !== null) moveTo(dragFrom, index);
-                      setDragFrom(null);
-                      setDragOver(null);
-                    }}
-                    onDragEnd={() => {
-                      setDragFrom(null);
-                      setDragOver(null);
-                    }}
-                    className={`rounded-xl overflow-hidden bg-white border flex flex-col sm:cursor-grab ${
-                      dragOver === index && dragFrom !== index ? 'border-emerald-600 ring-2 ring-emerald-600' : 'border-slate-200'
-                    } ${dragFrom === index ? 'opacity-50' : ''}`}
-                  >
-                    <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
-                      <img
-                        src={photo.thumbnailUrl || photo.url}
-                        alt={photo.caption || `Photo ${index + 1}`}
-                        referrerPolicy="no-referrer"
-                        draggable={false}
-                        className="absolute inset-0 w-full h-full object-cover"
-                      />
-                      <span className="absolute top-2 left-2 bg-white/95 text-slate-900 text-[13px] font-bold min-w-[22px] h-[22px] px-1.5 rounded-full shadow-sm flex items-center justify-center tabular-nums">
-                        {index + 1}
-                      </span>
-                      {index === 0 && (
-                        <span className="absolute top-2 left-9 bg-emerald-700 text-white text-[13px] font-bold px-2 py-0.5 rounded-full shadow-sm flex items-center gap-1">
-                          <Star className="w-3 h-3 fill-white" aria-hidden="true" />
-                          Cover
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Always visible, so they work on phones too */}
-                    <div className="flex items-center justify-between px-0.5 py-0.5 border-t border-slate-100">
-                      <div className="flex items-center">
-                        <button
-                          type="button"
-                          onClick={() => moveTo(index, index - 1)}
-                          disabled={index === 0}
-                          aria-label={`Move photo ${index + 1} earlier`}
-                          className="w-9 h-10 flex items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 disabled:opacity-25 disabled:cursor-default cursor-pointer"
-                        >
-                          <ChevronLeft className="w-5 h-5" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => moveTo(index, index + 1)}
-                          disabled={index === photos.length - 1}
-                          aria-label={`Move photo ${index + 1} later`}
-                          className="w-9 h-10 flex items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 disabled:opacity-25 disabled:cursor-default cursor-pointer"
-                        >
-                          <ChevronRight className="w-5 h-5" aria-hidden="true" />
-                        </button>
-                      </div>
-                      <div className="flex items-center">
-                        {index !== 0 && (
-                          <button
-                            type="button"
-                            onClick={() => setCoverPhoto(photo.id)}
-                            aria-label={`Make photo ${index + 1} the cover`}
-                            title="Make cover"
-                            className="w-9 h-10 flex items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer"
-                          >
-                            <Star className="w-4 h-4" aria-hidden="true" />
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => removePhoto(photo.id)}
-                          aria-label={`Remove photo ${index + 1}`}
-                          title="Remove photo"
-                          className="w-9 h-10 flex items-center justify-center rounded-lg text-rose-700 hover:bg-rose-50 cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-        )}
-
         {/* ---------------- STEP 4: Description with Guided Prompts ---------------- */}
         {currentStep === 4 && (
           <div className="space-y-6">
@@ -1343,6 +1274,42 @@ export const WizardPage: React.FC<WizardPageProps> = ({
                 </details>
               )}
             </div>
+
+            {/* The owner's own voice: optional, and only once the database has the fields */}
+            {db.ownerIntroReady() && (
+              <fieldset className="rounded-xl bg-fern p-4 sm:p-5 space-y-4">
+                <legend className="sr-only">About you, optional</legend>
+                <p className="text-[15px] leading-relaxed text-slate-900">
+                  <b className="font-semibold">Let buyers know who they’re writing to.</b> Both are optional. Everyone can see them on your listing.
+                </p>
+                <div>
+                  <label htmlFor="wizard-owner-first-name" className="block text-[14px] font-semibold text-slate-900 mb-1">Your first name</label>
+                  <input
+                    id="wizard-owner-first-name"
+                    type="text"
+                    maxLength={30}
+                    autoComplete="given-name"
+                    placeholder="e.g. Dana"
+                    value={ownerFirstName}
+                    onChange={(e) => setOwnerFirstName(e.target.value)}
+                    className="w-full sm:w-64 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm min-h-[44px]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="wizard-owner-loves" className="block text-[14px] font-semibold text-slate-900 mb-1">What do you love about your home?</label>
+                  <textarea
+                    id="wizard-owner-loves"
+                    rows={2}
+                    maxLength={160}
+                    placeholder="e.g. The kitchen gets sun all morning, and the school is a five minute walk."
+                    value={ownerLoves}
+                    onChange={(e) => setOwnerLoves(e.target.value.replace(/\n/g, ' '))}
+                    className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm leading-relaxed resize-none"
+                  />
+                  <span className="block text-right text-[13px] text-slate-600 tabular-nums">{ownerLoves.length} of 160</span>
+                </div>
+              </fieldset>
+            )}
 
             {/* Prompt helpers */}
             <div className="space-y-4 pt-2 border-t border-slate-100">
@@ -1391,9 +1358,75 @@ export const WizardPage: React.FC<WizardPageProps> = ({
           </div>
         )}
 
-        {/* ---------------- STEP 5: Buyers' agents ---------------- */}
+        {/* ---------------- STEP 5: Address and buyers' agents ---------------- */}
         {currentStep === 5 && (
           <div className="space-y-6">
+            {/* Street Address */}
+            <div>
+              <label htmlFor="wizard-street-address" className="block text-sm font-semibold text-slate-900 mb-1">
+                Street address
+              </label>
+              <input
+                id="wizard-street-address"
+                type="text"
+                placeholder="e.g. 20876 77A Avenue"
+                autoComplete="address-line1"
+                value={streetAddress}
+                onChange={(e) => setStreetAddress(e.target.value)}
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white min-h-[44px]"
+              />
+              <span className="text-[13px] text-slate-500 mt-1 block">
+                Private until you confirm a viewing, unless you choose to show it below. Until then, buyers see your neighbourhood and an approximate map area.
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="wizard-unit-number" className="block text-[13px] font-semibold text-slate-700 mb-1">Unit / suite # (optional)</label>
+                <input
+                  id="wizard-unit-number"
+                  type="text"
+                  placeholder="e.g. 104"
+                  value={unitNumber}
+                  onChange={(e) => setUnitNumber(e.target.value)}
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm min-h-[44px]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="wizard-postal-code" className="block text-[13px] font-semibold text-slate-700 mb-1">Postal code</label>
+                <input
+                  id="wizard-postal-code"
+                  type="text"
+                  placeholder="e.g. V2Y 3K9"
+                  autoComplete="postal-code"
+                  value={postalCode}
+                  onChange={(e) => setPostalCode(e.target.value.toUpperCase())}
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm min-h-[44px]"
+                />
+              </div>
+            </div>
+
+            {/* Show the exact address to everyone (off by default) */}
+            <div className="rounded-xl border border-slate-200 p-4 space-y-2">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={showAddress}
+                  onChange={(e) => setShowAddress(e.target.checked)}
+                  className="mt-1 w-5 h-5 accent-emerald-700 shrink-0"
+                />
+                <span>
+                  <span className="block text-sm font-semibold text-slate-900">Show my exact address on the listing</span>
+                  <span className="block text-[13px] text-slate-600 leading-relaxed mt-0.5">
+                    Anyone can then see your street address and where your home is on the map, and can drive by before booking a viewing. Leave
+                    it off to show only your neighbourhood and an approximate area. You can change this any time by editing your listing.
+                  </span>
+                </span>
+              </label>
+            </div>
+
+
             {/* Agents welcome */}
             <div className="space-y-4">
               <div className="flex items-start justify-between gap-4 p-4 bg-slate-50 rounded-xl border border-slate-200">
