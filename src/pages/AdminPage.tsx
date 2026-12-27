@@ -5,6 +5,7 @@ import { ADMIN_DISPLAY_NAME, db, type AdminUserRow } from '../lib/db';
 import { formatCAD } from '../lib/commissionCalc';
 import { AdminPromotions } from '../components/AdminPromotions';
 import { AdminSafety } from '../components/AdminSafety';
+import { AdminShare } from '../components/AdminShare';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -21,6 +22,7 @@ import {
   Search,
   Ticket,
   Send,
+  Share2,
   ShieldCheck,
   ShieldAlert,
   Ban,
@@ -37,7 +39,7 @@ interface AdminPageProps {
   onEditListing?: (listing: Listing) => void;
 }
 
-type AdminTab = 'overview' | 'listings' | 'review' | 'people' | 'messages' | 'reports' | 'safety' | 'promotions';
+type AdminTab = 'overview' | 'listings' | 'share' | 'review' | 'people' | 'messages' | 'reports' | 'safety' | 'promotions';
 
 /** What the admin is about to do, shown in the dialog. */
 /** "Feb 11, 2027" */
@@ -324,6 +326,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ activeUser, onNavigate, on
   const tabs: { id: AdminTab; label: string; icon: React.ReactNode; badge?: number }[] = [
     { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="w-4 h-4" /> },
     { id: 'listings', label: 'All listings', icon: <Home className="w-4 h-4" />, badge: listings.length },
+    { id: 'share', label: 'Share', icon: <Share2 className="w-4 h-4" /> },
     { id: 'review', label: 'Review queue', icon: <ShieldCheck className="w-4 h-4" />, badge: reviewQueue.length + editQueue.length },
     { id: 'people', label: 'People', icon: <Users className="w-4 h-4" />, badge: people.length },
     { id: 'messages', label: 'Messages', icon: <MessageSquare className="w-4 h-4" />, badge: unreadAdmin },
@@ -748,6 +751,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ activeUser, onNavigate, on
 
       {/* Overview */}
       {tab === 'promotions' && <AdminPromotions />}
+
+      {tab === 'share' && <AdminShare listings={listings} />}
 
       {tab === 'safety' && (
         <AdminSafety
