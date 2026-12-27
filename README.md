@@ -41,7 +41,7 @@
    - In-app messaging with anti-spam rate limiting; admins can read conversations and remove rule-breaking messages.
    - Viewing requests with preferred date and time.
    - In-site notifications (bell, badges) plus email notifications through Resend; email preferences saved on the person's profile (CASL).
-7. **Admin console:** overview, listings, review queue (new listings and edits), people, messages, reports, and promotions (promo codes and the homepage promo message).
+7. **Admin console:** overview, listings, ready-made social posts for live homes (Share), review queue (new listings and edits), people, messages, reports, and promotions (promo codes and the homepage promo message).
 8. **Link previews & SEO:** Netlify edge functions give each listing and page its own title and preview image, and serve the sitemap; pages are prerendered at build time.
 
 ---
