@@ -155,6 +155,26 @@ function renderCta(md) {
   return `<div class="om-cta">${renderMarkdown(lines.join('\n'))}</div>`;
 }
 
+/** Plain text from a line of Markdown: links become their words, emphasis marks go. */
+const plainText = (md) =>
+  md
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\*\*|__|\*|`/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** The questions and answers under "## Frequently asked questions", for FAQ structured data. */
+function faqPairs(md) {
+  const section = md.split(/^(?=## )/m).find((part) => /^## Frequently asked questions\s*$/m.test(part.split('\n')[0]));
+  if (!section) return [];
+  const pairs = [];
+  for (const block of section.split(/\n\s*\n/)) {
+    const m = block.trim().match(/^\*\*(.+?\?)\*\*\s*\n([\s\S]+)$/);
+    if (m) pairs.push({ question: plainText(m[1]), answer: plainText(m[2]) });
+  }
+  return pairs;
+}
+
 const articles = [];
 for (const file of readdirSync(SRC).filter((f) => f.endsWith('.md')).sort()) {
   const raw = readFileSync(join(SRC, file), 'utf8');
@@ -182,6 +202,7 @@ for (const file of readdirSync(SRC).filter((f) => f.endsWith('.md')).sort()) {
     .trim();
 
   articles.push({
+    faq: faqPairs(text),
     slug,
     path,
     title: header.title,
@@ -223,12 +244,12 @@ const out = (file, content) => {
 
 out(
   'src/content/articles.ts',
-  `${banner}import type { Article } from './articleTypes';\n\nexport const ARTICLES: Article[] = ${JSON.stringify(articles, null, 2)};\n`,
+  `${banner}import type { Article } from './articleTypes';\n\nexport const ARTICLES: Article[] = ${JSON.stringify(articles.map(({ faq: _faq, ...a }) => a), null, 2)};\n`,
 );
 out(
   'netlify/edge-functions/lib/articles.ts',
-  `${banner}// Titles, descriptions and dates of the seller guides, for page titles, the sitemap and structured data.\n\nexport interface ArticleMeta {\n  path: string;\n  title: string;\n  description: string;\n  h1: string;\n  published: string;\n  modified: string;\n}\n\nexport const ARTICLE_META: ArticleMeta[] = ${JSON.stringify(
-    articles.map(({ path, title, description, h1, published, modified }) => ({ path, title, description, h1, published, modified })),
+  `${banner}// Titles, descriptions and dates of the seller guides, for page titles, the sitemap and structured data.\n\nexport interface ArticleMeta {\n  path: string;\n  title: string;\n  description: string;\n  h1: string;\n  published: string;\n  modified: string;\n  faq: { question: string; answer: string }[];\n}\n\nexport const ARTICLE_META: ArticleMeta[] = ${JSON.stringify(
+    articles.map(({ path, title, description, h1, published, modified, faq }) => ({ path, title, description, h1, published, modified, faq })),
     null,
     2,
   )};\n`,

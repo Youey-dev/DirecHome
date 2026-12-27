@@ -7,7 +7,7 @@ main_keyword: selling a house with a mortgage
 related_keywords: selling a house with a mortgage still on it; selling a house with a mortgage to buy another house; mortgage prepayment penalty when selling; port mortgage when selling; mortgage payout statement; can I sell my house if I still owe on the mortgage
 reading_time: About a 7-minute read
 last_checked: October 30, 2026
-updated: December 24, 2026
+updated: December 27, 2026
 internal_links:
   links to: /guides/selling-your-home (step 2), /guides/what-a-real-estate-lawyer-does-when-you-sell, /guides/cost-to-sell-a-house-in-bc, /guides/cost-to-sell-a-house-in-ontario, /guides/cost-to-sell-a-house-in-alberta, /calculator, /sell
   should link here: /guides/selling-your-home (step 2, lender paragraph), the three cost pages (section 4), /guides/what-a-real-estate-lawyer-does-when-you-sell (section 5)
@@ -18,6 +18,18 @@ internal_links:
 # Selling a house with a mortgage still on it
 
 **Short answer:** yes, you can sell a house that still has a mortgage. Most Canadian sellers do. On closing day your lawyer (or, in BC, your lawyer or notary) uses the buyer's money to pay off your mortgage, then sends you what's left. The things to sort out early are your **payout amount**, any **prepayment penalty** for breaking the mortgage before its term ends, and whether you can **port** the mortgage to your next home.
+
+### Selling with a mortgage at a glance
+
+| What | What to expect |
+|---|---|
+| Who pays off the mortgage? | Your lawyer (or BC notary), from the buyer's money on closing day |
+| Prepayment penalty (closed mortgage, before the term ends) | Usually the higher of three months' interest or the interest rate differential (IRD) |
+| Example | Three months' interest on $300,000 at 5% is about $3,750 |
+| Open mortgage | Usually no penalty |
+| Discharge fee | From nothing up to about $400, according to the Financial Consumer Agency of Canada |
+| HELOC on the home | Must be paid off at closing too |
+| Ways to lower the penalty | Port the mortgage, use prepayment privileges, time the sale near renewal |
 
 ---
 
