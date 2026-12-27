@@ -11,6 +11,7 @@ import type { UserProfile } from '../types/listing';
 import { supabase } from '../lib/supabase';
 import { db, GUEST_USER, TERMS_VERSION } from '../lib/db';
 import { stripHtml, validateEmail } from '../lib/security';
+import { clearPendingSignup, savePendingSignup } from '../lib/pendingSignup';
 
 interface AuthResult {
   success: boolean;
@@ -36,6 +37,9 @@ interface AuthContextType {
     password: string,
     captchaToken?: string
   ) => Promise<AuthResult>;
+  /** Confirms a new account with the code from the email, without leaving the page. */
+  confirmEmail: (email: string, code: string) => Promise<AuthResult>;
+  resendConfirmation: (email: string, captchaToken?: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
   resetPassword: (email: string, captchaToken?: string) => Promise<AuthResult>;
   updatePassword: (newPassword: string) => Promise<AuthResult>;
@@ -48,7 +52,10 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const friendlyAuthError = (message: string): string => {
   const m = message.toLowerCase();
   if (m.includes('invalid login')) return 'That email or password is not correct.';
-  if (m.includes('email not confirmed')) return 'Please confirm your email first — check your inbox for our message.';
+  if (m.includes('email not confirmed')) return 'Please confirm your email first. Check your inbox for our message.';
+  if (m.includes('expired') || m.includes('token is invalid') || m.includes('invalid token'))
+    return 'That code is wrong or has expired. Check the newest email from us, or send a new code.';
+  if (m.includes('security purposes')) return 'We just sent you an email. Please wait a minute before asking for another.';
   if (m.includes('already registered') || m.includes('already been registered'))
     return 'An account with this email already exists. Try signing in instead.';
   if (m.includes('rate limit') || m.includes('too many'))
@@ -67,6 +74,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const loadingProfileFor = useRef<string | null>(null);
 
   const applyUser = useCallback((profile: UserProfile) => {
+    if (!profile.isGuest) clearPendingSignup();
     setUser(profile);
     db.setUser(profile);
   }, []);
@@ -145,6 +153,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         password,
         options: captchaToken ? { captchaToken } : undefined,
       });
+      if (err?.code === 'email_not_confirmed' || err?.message.toLowerCase().includes('email not confirmed')) {
+        savePendingSignup(email);
+        return { success: false, needsEmailConfirmation: true };
+      }
       if (err) throw new Error(friendlyAuthError(err.message));
       return { success: true };
     } catch (e: any) {
@@ -186,7 +198,42 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
         throw new Error('An account with this email already exists. Try signing in instead.');
       }
+      if (!data.session) savePendingSignup(email);
       return { success: true, needsEmailConfirmation: !data.session };
+    } catch (e: any) {
+      setError(e.message);
+      return { success: false, error: e.message };
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const confirmEmail: AuthContextType['confirmEmail'] = async (email, code) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const { error: err } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' });
+      if (err) throw new Error(friendlyAuthError(err.message));
+      return { success: true };
+    } catch (e: any) {
+      setError(e.message);
+      return { success: false, error: e.message };
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const resendConfirmation: AuthContextType['resendConfirmation'] = async (email, captchaToken) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const { error: err } = await supabase.auth.resend({
+        type: 'signup',
+        email,
+        options: { emailRedirectTo: window.location.origin + window.location.pathname + window.location.search, captchaToken },
+      });
+      if (err) throw new Error(friendlyAuthError(err.message));
+      return { success: true };
     } catch (e: any) {
       setError(e.message);
       return { success: false, error: e.message };
@@ -240,6 +287,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         recoveryMode,
         signIn,
         signUp,
+        confirmEmail,
+        resendConfirmation,
         signOut,
         resetPassword,
         updatePassword,

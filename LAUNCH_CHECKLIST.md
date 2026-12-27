@@ -14,6 +14,7 @@ Items marked *(built)* are finished in the code; whatever is left is a setup ste
 - [x] Table permissions run (`20261013_table_permissions.sql`)
 - [ ] Confirm every later migration has been run, in filename order: `20261014_one_account_and_notifications.sql` through `20261044_scam_protections.sql` (there are two `20261036_…` files; run both)
 - [x] Email confirmation ON, password minimum 10+ characters
+- [ ] Supabase → Authentication → Email Templates → **Confirm sign up**: subject `{{ .Token }} is your OwnersMarket code`, body from `emails/supabase-auth/confirm-signup.html`. People type this code on the site, so do it right after the site version with the code box is published
 - [x] Admin account created (only one admin; check with `select email, role from public.users;`)
 - [ ] Turn on 2-factor authentication on your own Supabase login
 - [ ] Verify daily backups: Supabase → Database → Backups

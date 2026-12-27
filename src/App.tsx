@@ -22,6 +22,7 @@ import type { HomepagePromo } from './lib/promo';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { savePendingAction, takePendingAction } from './lib/pendingAction';
 import { TAB_PATHS, pathFor } from './lib/routes';
+import { openedFromConfirmLink } from './lib/pendingSignup';
 import { initAnalytics, trackEvent, trackPageView } from './lib/analytics';
 
 // Every page except the homepage loads only when visited (keeps the first page load fast).
@@ -343,6 +344,14 @@ function MainApp() {
       handleNavigate('dashboard');
     }
   };
+
+  // The confirmation link can land on the homepage: take people who were mid-listing back to it
+  const returnedToDraft = useRef(false);
+  useEffect(() => {
+    if (!openedFromConfirmLink || returnedToDraft.current || isGuestUser(activeUser)) return;
+    returnedToDraft.current = true;
+    if (currentTab === 'landing' && draftHasContent(db.getDraft())) handleNavigate('wizard');
+  }, [activeUser.id]);
 
   // A home someone tried to save while signed out is saved once they're in
   useEffect(() => {

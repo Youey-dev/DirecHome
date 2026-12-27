@@ -61,6 +61,7 @@ export function runEmailTests() {
   }
   for (const t of AUTH_TEMPLATES) {
     if (!t.html.includes('href="{{ .ConfirmationURL }}"')) fail(`${t.file}: needs the Supabase link`);
+    if (t.file === 'confirm-signup' && !t.html.includes('{{ .Token }}</td>')) fail('The sign-up email needs the code people type in');
     if (readFileSync(`emails/supabase-auth/${t.file}.html`, 'utf8') !== t.html + '\n') fail(`emails/supabase-auth/${t.file}.html is out of date: run npm run emails`);
   }
   console.log('✅ Notification emails: safe text, right links, turn-off link in every email\n');
